@@ -22,6 +22,13 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
+    // Adicionais são públicos para leitura
+    // Apenas admin pode escrever
+    match /addons/{addonId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     // Configurações (API Keys)
     match /settings/{document=**} {
       allow read: if true;

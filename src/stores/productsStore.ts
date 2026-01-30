@@ -11,6 +11,7 @@ export interface Product {
     category: string;
     image: string;
     available: boolean;
+    addonIds?: string[];
 }
 
 export interface CartItem {

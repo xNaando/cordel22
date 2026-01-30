@@ -92,6 +92,20 @@
                 <q-toggle v-model="form.available" label="Disponível para venda" />
               </div>
               
+              <div class="col-12">
+                <q-select
+                  v-model="form.addonIds"
+                  :options="addonOptions"
+                  label="Acréscimos Disponíveis"
+                  outlined
+                  multiple
+                  use-chips
+                  stack-label
+                  emit-value
+                  map-options
+                />
+              </div>
+              
               <!-- Image Upload -->
               <div class="col-12">
                 <p class="text-subtitle2 q-mb-sm">Imagem do Produto</p>
@@ -148,15 +162,18 @@ import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
+import { useAddonsStore } from 'src/stores/addonsStore';
 import { uploadImageToImgBB } from 'src/services/imgbb';
 
 const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
+const addonsStore = useAddonsStore();
 
-const loading = computed(() => productsStore.isLoading || categoriesStore.isLoading);
+const loading = computed(() => productsStore.isLoading || categoriesStore.isLoading || addonsStore.isLoading);
 const products = computed(() => productsStore.products);
 const categories = computed(() => categoriesStore.categories);
+const addons = computed(() => addonsStore.addons);
 
 const dialogVisible = ref(false);
 const confirmDeleteVisible = ref(false);
@@ -168,7 +185,14 @@ const imageFile = ref<File | null>(null);
 const categoryOptions = computed(() => {
   return categories.value.map(cat => ({
     label: cat.name,
-    value: cat.id // Saving ID instead of slug
+    value: cat.id 
+  }));
+});
+
+const addonOptions = computed(() => {
+  return addons.value.map(addon => ({
+    label: `${addon.name} (+${formatCurrency(addon.price)})`,
+    value: addon.id
   }));
 });
 
@@ -176,9 +200,10 @@ const form = reactive<Omit<Product, 'id'>>({
   name: '',
   description: '',
   price: 0,
-  category: '', // Will store ID
+  category: '', 
   image: '',
-  available: true
+  available: true,
+  addonIds: []
 });
 
 const editingId = ref<string | null>(null);
@@ -187,11 +212,13 @@ const isEditing = computed(() => !!editingId.value);
 onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
+  addonsStore.startAddonsListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
   categoriesStore.stopCategoriesListener();
+  addonsStore.stopAddonsListener();
 });
 
 const formatCurrency = (value: number) => {
@@ -210,6 +237,7 @@ const resetForm = () => {
   form.category = '';
   form.image = '';
   form.available = true;
+  form.addonIds = [];
   editingId.value = null;
   imageFile.value = null;
 };
@@ -224,6 +252,7 @@ const openDialog = (product?: Product) => {
     form.category = product.category;
     form.image = product.image;
     form.available = product.available;
+    form.addonIds = product.addonIds || [];
   }
   dialogVisible.value = true;
 };

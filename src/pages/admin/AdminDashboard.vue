@@ -27,6 +27,14 @@
             <q-btn
               flat
               color="white"
+              label="Acréscimos"
+              icon="extension"
+              to="/admin/addons"
+              class="q-mr-sm"
+            />
+            <q-btn
+              flat
+              color="white"
               label="Configurações"
               icon="settings"
               to="/admin/settings"
