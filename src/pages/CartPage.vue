@@ -146,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore } from 'src/stores/productsStore';
@@ -182,9 +182,36 @@ const removeItem = (productId: string) => {
 };
 
 const submitOrder = async () => {
+  // Verificar se o usuário está autenticado
+  if (!authStore.isAuthenticated) {
+    $q.notify({
+      message: 'Aguarde, conectando...',
+      color: 'warning',
+      icon: 'hourglass_empty',
+      position: 'top'
+    });
+    
+    // Tentar fazer login anônimo
+    loading.value = true;
+    const authResult = await authStore.loginAnonymous();
+    loading.value = false;
+    
+    if (!authResult.success) {
+      $q.notify({
+        message: 'Erro ao conectar. Tente novamente.',
+        color: 'negative',
+        icon: 'error'
+      });
+      return;
+    }
+    
+    // Aguardar um pouco para garantir que o userId está disponível
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+
   if (!authStore.userId) {
     $q.notify({
-      message: 'Erro ao identificar usuário',
+      message: 'Erro ao identificar usuário. Recarregue a página.',
       color: 'negative',
       icon: 'error'
     });
@@ -193,34 +220,51 @@ const submitOrder = async () => {
 
   loading.value = true;
 
-  const result = await ordersStore.createOrder(
-    authStore.userId,
-    customerName.value,
-    customerPhone.value,
-    customerAddress.value,
-    cart.value
-  );
+  try {
+    const result = await ordersStore.createOrder(
+      authStore.userId,
+      customerName.value,
+      customerPhone.value,
+      customerAddress.value,
+      cart.value
+    );
 
-  loading.value = false;
+    loading.value = false;
 
-  if (result.success && result.orderId) {
+    if (result.success && result.orderId) {
+      $q.notify({
+        message: 'Pedido realizado com sucesso!',
+        color: 'positive',
+        icon: 'check_circle',
+        position: 'top'
+      });
+
+      productsStore.clearCart();
+      router.push(`/pedido/${result.orderId}`);
+    } else {
+      $q.notify({
+        message: result.error || 'Erro ao criar pedido. Tente novamente.',
+        color: 'negative',
+        icon: 'error'
+      });
+    }
+  } catch (error: any) {
+    loading.value = false;
+    console.error('Erro ao criar pedido:', error);
     $q.notify({
-      message: 'Pedido realizado com sucesso!',
-      color: 'positive',
-      icon: 'check_circle',
-      position: 'top'
-    });
-
-    productsStore.clearCart();
-    router.push(`/pedido/${result.orderId}`);
-  } else {
-    $q.notify({
-      message: 'Erro ao criar pedido. Tente novamente.',
+      message: 'Erro ao criar pedido: ' + (error.message || 'Erro desconhecido'),
       color: 'negative',
       icon: 'error'
     });
   }
 };
+
+// Garantir que o usuário está autenticado quando a página carrega
+onMounted(async () => {
+  if (!authStore.isAuthenticated && !authStore.isAdmin) {
+    await authStore.loginAnonymous();
+  }
+});
 </script>
 
 <style scoped lang="scss">

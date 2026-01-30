@@ -20,6 +20,26 @@ interface ProductsState {
     cart: CartItem[];
 }
 
+// Helper para carregar carrinho do localStorage
+const loadCartFromStorage = (): CartItem[] => {
+    try {
+        const savedCart = localStorage.getItem('cordel-luzia-cart');
+        return savedCart ? JSON.parse(savedCart) : [];
+    } catch (error) {
+        console.error('Erro ao carregar carrinho:', error);
+        return [];
+    }
+};
+
+// Helper para salvar carrinho no localStorage
+const saveCartToStorage = (cart: CartItem[]) => {
+    try {
+        localStorage.setItem('cordel-luzia-cart', JSON.stringify(cart));
+    } catch (error) {
+        console.error('Erro ao salvar carrinho:', error);
+    }
+};
+
 export const useProductsStore = defineStore('products', {
     state: (): ProductsState => ({
         products: [
@@ -117,7 +137,7 @@ export const useProductsStore = defineStore('products', {
                 available: true
             }
         ],
-        cart: []
+        cart: loadCartFromStorage()
     }),
 
     getters: {
@@ -147,6 +167,8 @@ export const useProductsStore = defineStore('products', {
             } else {
                 this.cart.push({ product, quantity });
             }
+
+            saveCartToStorage(this.cart);
         },
 
         removeFromCart(productId: string) {
@@ -154,6 +176,8 @@ export const useProductsStore = defineStore('products', {
             if (index > -1) {
                 this.cart.splice(index, 1);
             }
+
+            saveCartToStorage(this.cart);
         },
 
         updateQuantity(productId: string, quantity: number) {
@@ -165,10 +189,13 @@ export const useProductsStore = defineStore('products', {
                     item.quantity = quantity;
                 }
             }
+
+            saveCartToStorage(this.cart);
         },
 
         clearCart() {
             this.cart = [];
+            saveCartToStorage(this.cart);
         }
     }
 });
