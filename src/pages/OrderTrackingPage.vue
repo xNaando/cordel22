@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useOrdersStore } from 'src/stores/ordersStore';
 import { Timestamp } from 'firebase/firestore';
@@ -101,9 +101,10 @@ const route = useRoute();
 const ordersStore = useOrdersStore();
 
 const loading = ref(true);
-const currentOrder = ref(ordersStore.currentOrder);
+const currentOrder = computed(() => ordersStore.currentOrder);
 
 const formatDate = (timestamp: Timestamp): string => {
+  if (!timestamp) return '';
   const date = timestamp.toDate();
   return date.toLocaleString('pt-BR', {
     day: '2-digit',
@@ -114,23 +115,18 @@ const formatDate = (timestamp: Timestamp): string => {
   });
 };
 
+// Observar o estado de carregamento
+watch(() => ordersStore.currentOrder, (newOrder) => {
+  if (newOrder) {
+    loading.value = false;
+  }
+});
+
 onMounted(() => {
   const orderId = route.params.id as string;
   if (orderId) {
+    loading.value = true;
     ordersStore.startCurrentOrderListener(orderId);
-    
-    // Watch for changes in the store
-    const interval = setInterval(() => {
-      currentOrder.value = ordersStore.currentOrder;
-      if (currentOrder.value) {
-        loading.value = false;
-      }
-    }, 100);
-
-    setTimeout(() => {
-      loading.value = false;
-      clearInterval(interval);
-    }, 3000);
   }
 });
 
