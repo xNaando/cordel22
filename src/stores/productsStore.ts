@@ -49,6 +49,7 @@ export const useProductsStore = defineStore('products', {
     state: (): ProductsState => ({
         products: [],
         cart: loadCartFromStorage(),
+        isLoading: false,
         unsubscribe: null as Unsubscribe | null
     }),
 
@@ -108,8 +109,7 @@ export const useProductsStore = defineStore('products', {
         async addProduct(product: Omit<Product, 'id'>) {
             try {
                 const docRef = await addDoc(collection(db, 'products'), product);
-                const newProduct = { id: docRef.id, ...product };
-                this.products.push(newProduct);
+                // Listener handles state update
                 return { success: true, id: docRef.id };
             } catch (error) {
                 console.error('Erro ao adicionar produto:', error);
@@ -121,11 +121,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const productRef = doc(db, 'products', id);
                 await updateDoc(productRef, updates);
-
-                const index = this.products.findIndex(p => p.id === id);
-                if (index !== -1) {
-                    this.products[index] = { ...this.products[index], ...updates } as Product;
-                }
+                // Listener handles state update
                 return { success: true };
             } catch (error) {
                 console.error('Erro ao atualizar produto:', error);
@@ -136,7 +132,7 @@ export const useProductsStore = defineStore('products', {
         async deleteProduct(id: string) {
             try {
                 await deleteDoc(doc(db, 'products', id));
-                this.products = this.products.filter(p => p.id !== id);
+                // Listener handles state update
                 return { success: true };
             } catch (error) {
                 console.error('Erro ao excluir produto:', error);
