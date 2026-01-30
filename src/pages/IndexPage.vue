@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
@@ -102,7 +102,11 @@ const $q = useQuasar();
 const productsStore = useProductsStore();
 
 onMounted(() => {
-  productsStore.fetchProducts();
+  productsStore.startProductsListener();
+});
+
+onUnmounted(() => {
+  productsStore.stopProductsListener();
 });
 
 const acaiProducts = computed(() => productsStore.productsByCategory('acai'));

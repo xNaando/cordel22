@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { db } from 'src/boot/firebase';
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { Notify } from 'quasar';
 
 export interface Product {
@@ -22,6 +22,7 @@ interface ProductsState {
     products: Product[];
     cart: CartItem[];
     isLoading: boolean;
+    unsubscribe: Unsubscribe | null;
 }
 
 // Helper para carregar carrinho do localStorage
@@ -48,7 +49,7 @@ export const useProductsStore = defineStore('products', {
     state: (): ProductsState => ({
         products: [],
         cart: loadCartFromStorage(),
-        isLoading: false
+        unsubscribe: null as Unsubscribe | null
     }),
 
     getters: {
@@ -70,23 +71,37 @@ export const useProductsStore = defineStore('products', {
     },
 
     actions: {
-        async fetchProducts() {
+        startProductsListener() {
+            if (this.unsubscribe) return;
+
             this.isLoading = true;
             try {
                 const q = query(collection(db, 'products'));
-                const querySnapshot = await getDocs(q);
-                this.products = querySnapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                })) as Product[];
-            } catch (error) {
-                console.error('Erro ao buscar produtos:', error);
-                Notify.create({
-                    message: 'Erro ao carregar produtos',
-                    color: 'negative'
+
+                this.unsubscribe = onSnapshot(q, (snapshot) => {
+                    this.products = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    })) as Product[];
+                    this.isLoading = false;
+                }, (error) => {
+                    console.error('Erro no listener de produtos:', error);
+                    Notify.create({
+                        message: 'Erro ao sincronizar produtos',
+                        color: 'negative'
+                    });
+                    this.isLoading = false;
                 });
-            } finally {
+            } catch (error) {
+                console.error('Erro ao iniciar listener:', error);
                 this.isLoading = false;
+            }
+        },
+
+        stopProductsListener() {
+            if (this.unsubscribe) {
+                this.unsubscribe();
+                this.unsubscribe = null;
             }
         },
 

@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
 import { uploadImageToImgBB } from 'src/services/imgbb';
@@ -181,7 +181,11 @@ const editingId = ref<string | null>(null);
 const isEditing = computed(() => !!editingId.value);
 
 onMounted(() => {
-  productsStore.fetchProducts();
+  productsStore.startProductsListener();
+});
+
+onUnmounted(() => {
+  productsStore.stopProductsListener();
 });
 
 const formatCurrency = (value: number) => {
