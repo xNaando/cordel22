@@ -78,6 +78,7 @@ export const useOrdersStore = defineStore('orders', {
             customerAddress: string,
             cartItems: CartItem[]
         ) {
+            console.log('[OrdersStore] createOrder chamado para userId:', userId);
             this.loading = true;
             try {
                 const items: OrderItem[] = cartItems.map(item => ({
@@ -101,20 +102,27 @@ export const useOrdersStore = defineStore('orders', {
                     updatedAt: Timestamp.now()
                 };
 
+                console.log('[OrdersStore] Tentando adicionar documento ao Firestore...', orderData);
                 const docRef = await addDoc(collection(db, 'orders'), orderData);
+                console.log('[OrdersStore] Documento criado com sucesso. ID:', docRef.id);
 
                 return {
                     success: true,
                     orderId: docRef.id
                 };
             } catch (error: any) {
-                console.error('Erro ao criar pedido:', error);
+                console.error('[OrdersStore] Erro FATAL ao criar pedido:', error);
+                console.error('[OrdersStore] Detalhes do erro:', JSON.stringify(error, null, 2));
+                if (error.code === 'permission-denied') {
+                    console.error('[OrdersStore] ERRO DE PERMISSÃO: Verifique as regras do Firestore no Console do Firebase!');
+                }
                 return {
                     success: false,
                     error: error.message
                 };
             } finally {
                 this.loading = false;
+                console.log('[OrdersStore] Finalizado createOrder');
             }
         },
 

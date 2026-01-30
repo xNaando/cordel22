@@ -182,45 +182,60 @@ const removeItem = (productId: string) => {
 };
 
 const submitOrder = async () => {
+  console.log('Iniciando submitOrder');
+  
   // Verificar se o usuário está autenticado
   if (!authStore.isAuthenticated) {
+    console.log('Usuário não autenticado. Tentando login anônimo...');
     $q.notify({
       message: 'Aguarde, conectando...',
       color: 'warning',
       icon: 'hourglass_empty',
-      position: 'top'
+      position: 'top',
+      timeout: 1000
     });
     
     // Tentar fazer login anônimo
     loading.value = true;
-    const authResult = await authStore.loginAnonymous();
-    loading.value = false;
-    
-    if (!authResult.success) {
-      $q.notify({
-        message: 'Erro ao conectar. Tente novamente.',
-        color: 'negative',
-        icon: 'error'
-      });
+    try {
+      const authResult = await authStore.loginAnonymous();
+      console.log('Resultado login anônimo:', authResult);
+      
+      if (!authResult.success) {
+        $q.notify({
+          message: 'Erro ao conectar: ' + (authResult.error || 'Desconhecido'),
+          color: 'negative',
+          icon: 'error'
+        });
+        loading.value = false;
+        return;
+      }
+      
+      // Aguardar um pouco para garantir que o userId está disponível
+      await new Promise(resolve => setTimeout(resolve, 500));
+    } catch (e) {
+      console.error('Exceção no login anônimo:', e);
+      loading.value = false;
       return;
     }
-    
-    // Aguardar um pouco para garantir que o userId está disponível
-    await new Promise(resolve => setTimeout(resolve, 500));
   }
 
+  console.log('UserId:', authStore.userId);
   if (!authStore.userId) {
+    console.error('UserId não encontrado após tentativa de login');
     $q.notify({
-      message: 'Erro ao identificar usuário. Recarregue a página.',
+      message: 'Erro ao identificar usuário. Tente recarregar a página.',
       color: 'negative',
       icon: 'error'
     });
+    loading.value = false;
     return;
   }
 
   loading.value = true;
 
   try {
+    console.log('Enviando pedido para store...');
     const result = await ordersStore.createOrder(
       authStore.userId,
       customerName.value,
@@ -228,10 +243,12 @@ const submitOrder = async () => {
       customerAddress.value,
       cart.value
     );
+    console.log('Resultado createOrder:', result);
 
     loading.value = false;
 
     if (result.success && result.orderId) {
+      console.log('Pedido criado com sucesso ID:', result.orderId);
       $q.notify({
         message: 'Pedido realizado com sucesso!',
         color: 'positive',
@@ -242,17 +259,18 @@ const submitOrder = async () => {
       productsStore.clearCart();
       router.push(`/pedido/${result.orderId}`);
     } else {
+      console.error('Falha ao criar pedido:', result.error);
       $q.notify({
-        message: result.error || 'Erro ao criar pedido. Tente novamente.',
+        message: result.error || 'Erro ao criar pedido.',
         color: 'negative',
         icon: 'error'
       });
     }
   } catch (error: any) {
     loading.value = false;
-    console.error('Erro ao criar pedido:', error);
+    console.error('Erro crítico no submitOrder:', error);
     $q.notify({
-      message: 'Erro ao criar pedido: ' + (error.message || 'Erro desconhecido'),
+      message: 'Erro inesperado: ' + (error.message || error),
       color: 'negative',
       icon: 'error'
     });
