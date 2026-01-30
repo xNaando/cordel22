@@ -1,0 +1,247 @@
+<template>
+  <q-page class="dashboard-page">
+    <div class="page-header">
+      <div class="container">
+        <div class="row items-center justify-between">
+          <div>
+            <h1 class="text-h3 text-weight-bold text-white q-mb-xs">Dashboard</h1>
+            <p class="text-subtitle1 text-white-70">Gerenciamento de Pedidos em Tempo Real</p>
+          </div>
+          <q-btn
+            color="white"
+            text-color="primary"
+            label="Sair"
+            icon="logout"
+            @click="handleLogout"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="container q-pa-md">
+      <!-- Stats Cards -->
+      <div class="row q-col-gutter-md q-mb-lg">
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-card class="stat-card stat-pending">
+            <q-card-section>
+              <div class="row items-center">
+                <q-icon name="schedule" size="48px" class="q-mr-md" />
+                <div>
+                  <div class="text-h4 text-weight-bold">{{ pendingCount }}</div>
+                  <div class="text-caption">Pendentes</div>
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-card class="stat-card stat-preparing">
+            <q-card-section>
+              <div class="row items-center">
+                <q-icon name="restaurant" size="48px" class="q-mr-md" />
+                <div>
+                  <div class="text-h4 text-weight-bold">{{ preparingCount }}</div>
+                  <div class="text-caption">Em Preparo</div>
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-card class="stat-card stat-delivery">
+            <q-card-section>
+              <div class="row items-center">
+                <q-icon name="delivery_dining" size="48px" class="q-mr-md" />
+                <div>
+                  <div class="text-h4 text-weight-bold">{{ deliveryCount }}</div>
+                  <div class="text-caption">Em Entrega</div>
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <q-card class="stat-card stat-total">
+            <q-card-section>
+              <div class="row items-center">
+                <q-icon name="receipt_long" size="48px" class="q-mr-md" />
+                <div>
+                  <div class="text-h4 text-weight-bold">{{ totalOrders }}</div>
+                  <div class="text-caption">Total Hoje</div>
+                </div>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <q-card class="q-mb-md">
+        <q-tabs
+          v-model="filterTab"
+          dense
+          class="text-grey"
+          active-color="primary"
+          indicator-color="primary"
+          align="justify"
+        >
+          <q-tab name="all" label="Todos" />
+          <q-tab name="pendente" label="Pendentes" />
+          <q-tab name="preparando" label="Em Preparo" />
+          <q-tab name="saiu_para_entrega" label="Em Entrega" />
+          <q-tab name="entregue" label="Entregues" />
+        </q-tabs>
+      </q-card>
+
+      <!-- Orders List -->
+      <div v-if="filteredOrders.length === 0" class="text-center q-pa-xl">
+        <q-icon name="inbox" size="120px" color="grey-5" />
+        <h3 class="text-h5 text-grey-7 q-mt-md">Nenhum pedido encontrado</h3>
+      </div>
+
+      <div v-else class="row q-col-gutter-md">
+        <div
+          v-for="order in filteredOrders"
+          :key="order.id"
+          class="col-12 col-md-6 col-lg-4"
+        >
+          <order-card
+            :order="order"
+            :show-actions="true"
+            @update-status="handleUpdateStatus"
+          />
+        </div>
+      </div>
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { useQuasar } from 'quasar';
+import { useAuthStore } from 'src/stores/authStore';
+import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
+import OrderCard from 'src/components/OrderCard.vue';
+
+const router = useRouter();
+const $q = useQuasar();
+const authStore = useAuthStore();
+const ordersStore = useOrdersStore();
+
+const filterTab = ref<string>('all');
+
+// Computed properties
+const orders = computed(() => ordersStore.orders);
+
+const filteredOrders = computed(() => {
+  if (filterTab.value === 'all') {
+    return orders.value;
+  }
+  return ordersStore.ordersByStatus(filterTab.value as OrderStatus);
+});
+
+const pendingCount = computed(() => ordersStore.pendingOrdersCount);
+const preparingCount = computed(() => ordersStore.preparingOrdersCount);
+const deliveryCount = computed(() => ordersStore.ordersByStatus('saiu_para_entrega').length);
+const totalOrders = computed(() => orders.value.length);
+
+// Methods
+const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
+  const result = await ordersStore.updateOrderStatus(orderId, newStatus);
+  
+  if (result.success) {
+    $q.notify({
+      message: 'Status atualizado com sucesso!',
+      color: 'positive',
+      icon: 'check_circle',
+      position: 'top'
+    });
+  } else {
+    $q.notify({
+      message: 'Erro ao atualizar status',
+      color: 'negative',
+      icon: 'error'
+    });
+  }
+};
+
+const handleLogout = async () => {
+  const result = await authStore.logout();
+  if (result.success) {
+    $q.notify({
+      message: 'Logout realizado com sucesso',
+      color: 'info',
+      icon: 'info'
+    });
+    router.push('/admin/login');
+  }
+};
+
+// Lifecycle
+onMounted(() => {
+  // Start listening to orders in real-time
+  ordersStore.startOrdersListener();
+});
+
+onUnmounted(() => {
+  // Clean up listeners when leaving the page
+  ordersStore.stopOrdersListener();
+});
+</script>
+
+<style scoped lang="scss">
+.dashboard-page {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 30px 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.text-white-70 {
+  opacity: 0.9;
+}
+
+.stat-card {
+  border-radius: 12px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  &.stat-pending {
+    background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
+    color: white;
+  }
+
+  &.stat-preparing {
+    background: linear-gradient(135deg, #42A5F5 0%, #1E88E5 100%);
+    color: white;
+  }
+
+  &.stat-delivery {
+    background: linear-gradient(135deg, #AB47BC 0%, #8E24AA 100%);
+    color: white;
+  }
+
+  &.stat-total {
+    background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%);
+    color: white;
+  }
+}
+</style>

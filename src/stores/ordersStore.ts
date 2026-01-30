@@ -1,0 +1,202 @@
+import { defineStore } from 'pinia';
+import { db } from 'src/boot/firebase';
+import {
+    collection,
+    addDoc,
+    updateDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy,
+    Timestamp,
+    Unsubscribe,
+    where
+} from 'firebase/firestore';
+import { CartItem } from './productsStore';
+
+export type OrderStatus = 'pendente' | 'preparando' | 'saiu_para_entrega' | 'entregue' | 'cancelado';
+
+export interface OrderItem {
+    productId: string;
+    productName: string;
+    quantity: number;
+    price: number;
+}
+
+export interface Order {
+    id: string;
+    userId: string;
+    customerName: string;
+    customerPhone: string;
+    customerAddress: string;
+    items: OrderItem[];
+    total: number;
+    status: OrderStatus;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+}
+
+interface OrdersState {
+    orders: Order[];
+    currentOrder: Order | null;
+    loading: boolean;
+    unsubscribeOrders: Unsubscribe | null;
+    unsubscribeCurrentOrder: Unsubscribe | null;
+}
+
+export const useOrdersStore = defineStore('orders', {
+    state: (): OrdersState => ({
+        orders: [],
+        currentOrder: null,
+        loading: false,
+        unsubscribeOrders: null,
+        unsubscribeCurrentOrder: null
+    }),
+
+    getters: {
+        ordersByStatus: (state) => {
+            return (status: OrderStatus) => {
+                return state.orders.filter(order => order.status === status);
+            };
+        },
+
+        pendingOrdersCount: (state) => {
+            return state.orders.filter(order => order.status === 'pendente').length;
+        },
+
+        preparingOrdersCount: (state) => {
+            return state.orders.filter(order => order.status === 'preparando').length;
+        }
+    },
+
+    actions: {
+        // Criar novo pedido
+        async createOrder(
+            userId: string,
+            customerName: string,
+            customerPhone: string,
+            customerAddress: string,
+            cartItems: CartItem[]
+        ) {
+            this.loading = true;
+            try {
+                const items: OrderItem[] = cartItems.map(item => ({
+                    productId: item.product.id,
+                    productName: item.product.name,
+                    quantity: item.quantity,
+                    price: item.product.price
+                }));
+
+                const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+                const orderData = {
+                    userId,
+                    customerName,
+                    customerPhone,
+                    customerAddress,
+                    items,
+                    total,
+                    status: 'pendente' as OrderStatus,
+                    createdAt: Timestamp.now(),
+                    updatedAt: Timestamp.now()
+                };
+
+                const docRef = await addDoc(collection(db, 'orders'), orderData);
+
+                return {
+                    success: true,
+                    orderId: docRef.id
+                };
+            } catch (error: any) {
+                console.error('Erro ao criar pedido:', error);
+                return {
+                    success: false,
+                    error: error.message
+                };
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        // Atualizar status do pedido (apenas admin)
+        async updateOrderStatus(orderId: string, newStatus: OrderStatus) {
+            try {
+                const orderRef = doc(db, 'orders', orderId);
+                await updateDoc(orderRef, {
+                    status: newStatus,
+                    updatedAt: Timestamp.now()
+                });
+                return { success: true };
+            } catch (error: any) {
+                console.error('Erro ao atualizar status:', error);
+                return { success: false, error: error.message };
+            }
+        },
+
+        // Listener em tempo real para todos os pedidos (admin)
+        startOrdersListener() {
+            // Se já existe um listener, não criar outro
+            if (this.unsubscribeOrders) {
+                return;
+            }
+
+            const ordersQuery = query(
+                collection(db, 'orders'),
+                orderBy('createdAt', 'desc')
+            );
+
+            this.unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
+                this.orders = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                } as Order));
+            }, (error) => {
+                console.error('Erro no listener de pedidos:', error);
+            });
+        },
+
+        // Parar listener de todos os pedidos
+        stopOrdersListener() {
+            if (this.unsubscribeOrders) {
+                this.unsubscribeOrders();
+                this.unsubscribeOrders = null;
+            }
+        },
+
+        // Listener em tempo real para um pedido específico (cliente)
+        startCurrentOrderListener(orderId: string) {
+            // Se já existe um listener, parar primeiro
+            if (this.unsubscribeCurrentOrder) {
+                this.stopCurrentOrderListener();
+            }
+
+            const orderRef = doc(db, 'orders', orderId);
+
+            this.unsubscribeCurrentOrder = onSnapshot(orderRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    this.currentOrder = {
+                        id: snapshot.id,
+                        ...snapshot.data()
+                    } as Order;
+                }
+            }, (error) => {
+                console.error('Erro no listener do pedido:', error);
+            });
+        },
+
+        // Parar listener do pedido atual
+        stopCurrentOrderListener() {
+            if (this.unsubscribeCurrentOrder) {
+                this.unsubscribeCurrentOrder();
+                this.unsubscribeCurrentOrder = null;
+            }
+            this.currentOrder = null;
+        },
+
+        // Limpar todos os listeners
+        cleanup() {
+            this.stopOrdersListener();
+            this.stopCurrentOrderListener();
+        }
+    }
+});

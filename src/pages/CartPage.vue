@@ -1,0 +1,258 @@
+<template>
+  <q-page class="cart-page">
+    <div class="page-header">
+      <h1 class="text-h3 text-weight-bold text-white">Carrinho</h1>
+    </div>
+
+    <div class="container q-pa-md">
+      <div v-if="cart.length === 0" class="empty-cart">
+        <q-icon name="shopping_cart" size="120px" color="grey-5" />
+        <h3 class="text-h5 text-grey-7 q-mt-md">Seu carrinho está vazio</h3>
+        <q-btn
+          color="primary"
+          label="Ver Cardápio"
+          icon="restaurant_menu"
+          @click="$router.push('/')"
+          class="q-mt-md"
+          size="lg"
+        />
+      </div>
+
+      <div v-else class="row q-col-gutter-lg">
+        <!-- Cart Items -->
+        <div class="col-12 col-md-7">
+          <q-card class="cart-items-card">
+            <q-card-section>
+              <h2 class="text-h5 text-weight-bold">Itens do Pedido</h2>
+            </q-card-section>
+
+            <q-separator />
+
+            <q-list>
+              <q-item v-for="item in cart" :key="item.product.id">
+                <q-item-section avatar>
+                  <q-avatar rounded size="80px">
+                    <img :src="item.product.image" :alt="item.product.name" />
+                  </q-avatar>
+                </q-item-section>
+
+                <q-item-section>
+                  <q-item-label class="text-weight-bold">{{ item.product.name }}</q-item-label>
+                  <q-item-label caption>R$ {{ item.product.price.toFixed(2) }}</q-item-label>
+                </q-item-section>
+
+                <q-item-section side>
+                  <div class="row items-center q-gutter-sm">
+                    <q-btn
+                      round
+                      dense
+                      flat
+                      icon="remove"
+                      @click="updateQuantity(item.product.id, item.quantity - 1)"
+                    />
+                    <span class="text-h6">{{ item.quantity }}</span>
+                    <q-btn
+                      round
+                      dense
+                      flat
+                      icon="add"
+                      @click="updateQuantity(item.product.id, item.quantity + 1)"
+                    />
+                    <q-btn
+                      round
+                      dense
+                      flat
+                      icon="delete"
+                      color="negative"
+                      @click="removeItem(item.product.id)"
+                    />
+                  </div>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-card>
+        </div>
+
+        <!-- Order Form -->
+        <div class="col-12 col-md-5">
+          <q-card class="order-form-card">
+            <q-card-section>
+              <h2 class="text-h5 text-weight-bold q-mb-md">Dados para Entrega</h2>
+
+              <q-form @submit="submitOrder" class="q-gutter-md">
+                <q-input
+                  v-model="customerName"
+                  label="Nome Completo"
+                  outlined
+                  :rules="[val => !!val || 'Nome é obrigatório']"
+                >
+                  <template v-slot:prepend>
+                    <q-icon name="person" />
+                  </template>
+                </q-input>
+
+                <q-input
+                  v-model="customerPhone"
+                  label="Telefone"
+                  outlined
+                  mask="(##) #####-####"
+                  :rules="[val => !!val || 'Telefone é obrigatório']"
+                >
+                  <template v-slot:prepend>
+                    <q-icon name="phone" />
+                  </template>
+                </q-input>
+
+                <q-input
+                  v-model="customerAddress"
+                  label="Endereço Completo"
+                  outlined
+                  type="textarea"
+                  rows="3"
+                  :rules="[val => !!val || 'Endereço é obrigatório']"
+                >
+                  <template v-slot:prepend>
+                    <q-icon name="location_on" />
+                  </template>
+                </q-input>
+
+                <q-separator />
+
+                <div class="total-section">
+                  <div class="row items-center justify-between q-mb-md">
+                    <span class="text-h6">Total</span>
+                    <span class="text-h5 text-primary text-weight-bold">
+                      R$ {{ cartTotal.toFixed(2) }}
+                    </span>
+                  </div>
+
+                  <q-btn
+                    type="submit"
+                    color="primary"
+                    label="Finalizar Pedido"
+                    icon="check_circle"
+                    size="lg"
+                    class="full-width"
+                    :loading="loading"
+                  />
+                </div>
+              </q-form>
+            </q-card-section>
+          </q-card>
+        </div>
+      </div>
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { useQuasar } from 'quasar';
+import { useProductsStore } from 'src/stores/productsStore';
+import { useOrdersStore } from 'src/stores/ordersStore';
+import { useAuthStore } from 'src/stores/authStore';
+
+const router = useRouter();
+const $q = useQuasar();
+const productsStore = useProductsStore();
+const ordersStore = useOrdersStore();
+const authStore = useAuthStore();
+
+const cart = computed(() => productsStore.cart);
+const cartTotal = computed(() => productsStore.cartTotal);
+
+const customerName = ref('');
+const customerPhone = ref('');
+const customerAddress = ref('');
+const loading = ref(false);
+
+const updateQuantity = (productId: string, quantity: number) => {
+  productsStore.updateQuantity(productId, quantity);
+};
+
+const removeItem = (productId: string) => {
+  productsStore.removeFromCart(productId);
+  $q.notify({
+    message: 'Item removido do carrinho',
+    color: 'info',
+    icon: 'info',
+    position: 'top'
+  });
+};
+
+const submitOrder = async () => {
+  if (!authStore.userId) {
+    $q.notify({
+      message: 'Erro ao identificar usuário',
+      color: 'negative',
+      icon: 'error'
+    });
+    return;
+  }
+
+  loading.value = true;
+
+  const result = await ordersStore.createOrder(
+    authStore.userId,
+    customerName.value,
+    customerPhone.value,
+    customerAddress.value,
+    cart.value
+  );
+
+  loading.value = false;
+
+  if (result.success && result.orderId) {
+    $q.notify({
+      message: 'Pedido realizado com sucesso!',
+      color: 'positive',
+      icon: 'check_circle',
+      position: 'top'
+    });
+
+    productsStore.clearCart();
+    router.push(`/pedido/${result.orderId}`);
+  } else {
+    $q.notify({
+      message: 'Erro ao criar pedido. Tente novamente.',
+      color: 'negative',
+      icon: 'error'
+    });
+  }
+};
+</script>
+
+<style scoped lang="scss">
+.cart-page {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40px 24px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.cart-items-card,
+.order-form-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.total-section {
+  padding-top: 16px;
+}
+</style>

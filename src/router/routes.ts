@@ -1,10 +1,29 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
+  // Customer routes
   {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
-    children: [{ path: '', component: () => import('pages/IndexPage.vue') }],
+    children: [
+      { path: '', component: () => import('pages/IndexPage.vue') },
+      { path: 'carrinho', component: () => import('pages/CartPage.vue') },
+      { path: 'pedido/:id', component: () => import('pages/OrderTrackingPage.vue') }
+    ],
+  },
+
+  // Admin routes
+  {
+    path: '/admin',
+    component: () => import('layouts/AdminLayout.vue'),
+    children: [
+      { path: 'login', component: () => import('pages/admin/AdminLoginPage.vue') },
+      {
+        path: 'dashboard',
+        component: () => import('pages/admin/AdminDashboard.vue'),
+        meta: { requiresAuth: true }
+      }
+    ],
   },
 
   // Always leave this as last one,

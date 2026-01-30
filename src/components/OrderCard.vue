@@ -1,0 +1,159 @@
+<template>
+  <q-card class="order-card">
+    <q-card-section class="bg-primary text-white">
+      <div class="row items-center justify-between">
+        <div>
+          <div class="text-h6">Pedido #{{ order.id.slice(-6).toUpperCase() }}</div>
+          <div class="text-caption">{{ formatDate(order.createdAt) }}</div>
+        </div>
+        <q-chip
+          :color="getStatusColor(order.status)"
+          text-color="white"
+          :icon="getStatusIcon(order.status)"
+        >
+          {{ getStatusLabel(order.status) }}
+        </q-chip>
+      </div>
+    </q-card-section>
+
+    <q-card-section>
+      <div class="text-subtitle2 text-weight-bold q-mb-sm">Cliente</div>
+      <div class="q-mb-xs"><q-icon name="person" /> {{ order.customerName }}</div>
+      <div class="q-mb-xs"><q-icon name="phone" /> {{ order.customerPhone }}</div>
+      <div><q-icon name="location_on" /> {{ order.customerAddress }}</div>
+    </q-card-section>
+
+    <q-separator />
+
+    <q-card-section>
+      <div class="text-subtitle2 text-weight-bold q-mb-sm">Itens do Pedido</div>
+      <q-list dense>
+        <q-item v-for="item in order.items" :key="item.productId">
+          <q-item-section>
+            <q-item-label>{{ item.quantity }}x {{ item.productName }}</q-item-label>
+          </q-item-section>
+          <q-item-section side>
+            <q-item-label>R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-card-section>
+
+    <q-separator />
+
+    <q-card-section>
+      <div class="row items-center justify-between">
+        <div class="text-h6 text-weight-bold">Total</div>
+        <div class="text-h6 text-primary text-weight-bold">
+          R$ {{ order.total.toFixed(2) }}
+        </div>
+      </div>
+    </q-card-section>
+
+    <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md">
+      <q-btn-dropdown
+        color="primary"
+        label="Alterar Status"
+        icon="update"
+        class="full-width"
+      >
+        <q-list>
+          <q-item
+            v-for="status in availableStatuses"
+            :key="status.value"
+            clickable
+            v-close-popup
+            @click="$emit('update-status', order.id, status.value)"
+          >
+            <q-item-section avatar>
+              <q-icon :name="status.icon" :color="status.color" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label>{{ status.label }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-btn-dropdown>
+    </q-card-actions>
+  </q-card>
+</template>
+
+<script setup lang="ts">
+import { Order, OrderStatus } from 'src/stores/ordersStore';
+import { Timestamp } from 'firebase/firestore';
+
+interface Props {
+  order: Order;
+  showActions?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showActions: false
+});
+
+const emit = defineEmits(['update-status']);
+
+const availableStatuses = [
+  { value: 'pendente', label: 'Pendente', icon: 'schedule', color: 'orange' },
+  { value: 'preparando', label: 'Preparando', icon: 'restaurant', color: 'blue' },
+  { value: 'saiu_para_entrega', label: 'Saiu para Entrega', icon: 'delivery_dining', color: 'purple' },
+  { value: 'entregue', label: 'Entregue', icon: 'check_circle', color: 'green' },
+  { value: 'cancelado', label: 'Cancelado', icon: 'cancel', color: 'red' }
+];
+
+const getStatusColor = (status: OrderStatus): string => {
+  const colors: Record<OrderStatus, string> = {
+    pendente: 'orange',
+    preparando: 'blue',
+    saiu_para_entrega: 'purple',
+    entregue: 'green',
+    cancelado: 'red'
+  };
+  return colors[status];
+};
+
+const getStatusIcon = (status: OrderStatus): string => {
+  const icons: Record<OrderStatus, string> = {
+    pendente: 'schedule',
+    preparando: 'restaurant',
+    saiu_para_entrega: 'delivery_dining',
+    entregue: 'check_circle',
+    cancelado: 'cancel'
+  };
+  return icons[status];
+};
+
+const getStatusLabel = (status: OrderStatus): string => {
+  const labels: Record<OrderStatus, string> = {
+    pendente: 'Pendente',
+    preparando: 'Preparando',
+    saiu_para_entrega: 'Saiu para Entrega',
+    entregue: 'Entregue',
+    cancelado: 'Cancelado'
+  };
+  return labels[status];
+};
+
+const formatDate = (timestamp: Timestamp): string => {
+  const date = timestamp.toDate();
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
+</script>
+
+<style scoped lang="scss">
+.order-card {
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+}
+</style>
