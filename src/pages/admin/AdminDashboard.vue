@@ -19,6 +19,14 @@
             <q-btn
               flat
               color="white"
+              label="Categorias"
+              icon="category"
+              to="/admin/categories"
+              class="q-mr-sm"
+            />
+            <q-btn
+              flat
+              color="white"
               label="Configurações"
               icon="settings"
               to="/admin/settings"

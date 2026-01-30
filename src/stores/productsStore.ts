@@ -8,7 +8,7 @@ export interface Product {
     name: string;
     description: string;
     price: number;
-    category: 'acai' | 'suco' | 'adicional';
+    category: string;
     image: string;
     available: boolean;
 }

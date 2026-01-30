@@ -31,8 +31,8 @@
             </q-card-section>
 
             <q-card-section class="q-pt-none">
-              <q-chip size="sm" :color="getCategoryColor(product.category)" text-color="white">
-                {{ product.category }}
+              <q-chip size="sm" color="primary" text-color="white">
+                {{ getCategoryName(product.category) }}
               </q-chip>
               <q-chip size="sm" :color="product.available ? 'green' : 'red'" text-color="white">
                 {{ product.available ? 'Disponível' : 'Indisponível' }}
@@ -147,13 +147,16 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
+import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { uploadImageToImgBB } from 'src/services/imgbb';
 
 const $q = useQuasar();
 const productsStore = useProductsStore();
+const categoriesStore = useCategoriesStore();
 
-const loading = computed(() => productsStore.isLoading);
+const loading = computed(() => productsStore.isLoading || categoriesStore.isLoading);
 const products = computed(() => productsStore.products);
+const categories = computed(() => categoriesStore.categories);
 
 const dialogVisible = ref(false);
 const confirmDeleteVisible = ref(false);
@@ -162,17 +165,18 @@ const uploadingImage = ref(false);
 const productToDelete = ref<Product | null>(null);
 const imageFile = ref<File | null>(null);
 
-const categoryOptions = [
-  { label: 'Açaí', value: 'acai' },
-  { label: 'Sucos', value: 'suco' },
-  { label: 'Adicionais', value: 'adicional' }
-];
+const categoryOptions = computed(() => {
+  return categories.value.map(cat => ({
+    label: cat.name,
+    value: cat.id // Saving ID instead of slug
+  }));
+});
 
 const form = reactive<Omit<Product, 'id'>>({
   name: '',
   description: '',
   price: 0,
-  category: 'acai',
+  category: '', // Will store ID
   image: '',
   available: true
 });
@@ -182,30 +186,28 @@ const isEditing = computed(() => !!editingId.value);
 
 onMounted(() => {
   productsStore.startProductsListener();
+  categoriesStore.startCategoriesListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
+  categoriesStore.stopCategoriesListener();
 });
 
 const formatCurrency = (value: number) => {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 };
 
-const getCategoryColor = (category: string) => {
-  const colors: Record<string, string> = {
-    acai: 'purple',
-    suco: 'orange',
-    adicional: 'teal'
-  };
-  return colors[category] || 'grey';
+const getCategoryName = (categoryId: string) => {
+  const cat = categories.value.find(c => c.id === categoryId);
+  return cat ? cat.name : 'Desconhecida';
 };
 
 const resetForm = () => {
   form.name = '';
   form.description = '';
   form.price = 0;
-  form.category = 'acai';
+  form.category = '';
   form.image = '';
   form.available = true;
   editingId.value = null;

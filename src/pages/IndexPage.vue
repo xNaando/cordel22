@@ -6,65 +6,64 @@
     </div>
 
     <div class="container q-pa-md">
-      <!-- Açaí -->
-      <section class="q-mb-xl">
-        <h2 class="text-h4 text-weight-bold q-mb-md">
-          <q-icon name="icecream" color="primary" size="md" />
-          Açaí
-        </h2>
-        <div class="row q-col-gutter-md">
-          <div
-            v-for="product in acaiProducts"
-            :key="product.id"
-            class="col-12 col-sm-6 col-md-4"
+      
+      <!-- Categories Filter (Bolotas) -->
+      <div class="categories-wrapper q-mb-xl">
+        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center">
+          
+          <!-- Static "Todos" Category -->
+          <div 
+            class="category-item column items-center cursor-pointer"
+            :class="{ 'active': selectedCategory === 'all' }"
+            @click="selectCategory('all')"
           >
-            <product-card
-              :product="product"
-              @add-to-cart="handleAddToCart"
-            />
+            <q-avatar size="80px" class="category-avatar shadow-2">
+              <img src="/images/acai-300.jpg" style="object-fit: cover;">
+            </q-avatar>
+            <span class="q-mt-sm text-weight-bold">Todos</span>
           </div>
-        </div>
-      </section>
 
-      <!-- Sucos -->
-      <section class="q-mb-xl">
-        <h2 class="text-h4 text-weight-bold q-mb-md">
-          <q-icon name="local_drink" color="primary" size="md" />
-          Sucos
-        </h2>
-        <div class="row q-col-gutter-md">
-          <div
-            v-for="product in sucoProducts"
-            :key="product.id"
-            class="col-12 col-sm-6 col-md-4"
+          <!-- Dynamic Categories -->
+          <div 
+            v-for="category in categories"
+            :key="category.id"
+            class="category-item column items-center cursor-pointer"
+            :class="{ 'active': selectedCategory === category.id }"
+            @click="selectCategory(category.id)"
           >
-            <product-card
-              :product="product"
-              @add-to-cart="handleAddToCart"
-            />
+            <q-avatar size="80px" class="category-avatar shadow-2">
+              <img :src="category.image" style="object-fit: cover;">
+            </q-avatar>
+            <span class="q-mt-sm text-weight-bold">{{ category.name }}</span>
           </div>
-        </div>
-      </section>
 
-      <!-- Adicionais -->
-      <section class="q-mb-xl">
-        <h2 class="text-h4 text-weight-bold q-mb-md">
-          <q-icon name="add_circle" color="primary" size="md" />
-          Adicionais
-        </h2>
-        <div class="row q-col-gutter-md">
-          <div
-            v-for="product in adicionalProducts"
-            :key="product.id"
-            class="col-12 col-sm-6 col-md-3"
-          >
-            <product-card
-              :product="product"
-              @add-to-cart="handleAddToCart"
-            />
-          </div>
         </div>
-      </section>
+      </div>
+
+      <!-- Products Display -->
+      
+      <!-- State 1: "Todos" Selected - Show All grouped or grid? 
+           User said: "filtrar os produtos que estao naquela categoria"
+           Let's show a single grid for simplicity and cleaner UI given dynamic nature.
+      -->
+      
+      <div v-if="filteredProducts.length === 0" class="text-center q-pa-xl">
+        <h3 class="text-h5 text-grey-7">Nenhum produto encontrado nesta categoria.</h3>
+      </div>
+
+      <div v-else class="row q-col-gutter-md">
+        <div
+          v-for="product in filteredProducts"
+          :key="product.id"
+          class="col-12 col-sm-6 col-md-4"
+        >
+          <product-card
+            :product="product"
+            @add-to-cart="handleAddToCart"
+          />
+        </div>
+      </div>
+
     </div>
 
     <!-- Floating Cart Button -->
@@ -91,28 +90,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
+import { useCategoriesStore } from 'src/stores/categoriesStore';
 import ProductCard from 'src/components/ProductCard.vue';
 
 const router = useRouter();
 const $q = useQuasar();
 const productsStore = useProductsStore();
+const categoriesStore = useCategoriesStore();
+
+const selectedCategory = ref('all');
+
+// Bindable data
+const categories = computed(() => categoriesStore.categories);
+const products = computed(() => productsStore.products);
+const cartItemsCount = computed(() => productsStore.cartItemsCount);
+
+const filteredProducts = computed(() => {
+  if (selectedCategory.value === 'all') {
+    return products.value;
+  }
+  return products.value.filter(p => p.category === selectedCategory.value);
+});
 
 onMounted(() => {
   productsStore.startProductsListener();
+  categoriesStore.startCategoriesListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
+  categoriesStore.stopCategoriesListener();
 });
 
-const acaiProducts = computed(() => productsStore.productsByCategory('acai'));
-const sucoProducts = computed(() => productsStore.productsByCategory('suco'));
-const adicionalProducts = computed(() => productsStore.productsByCategory('adicional'));
-const cartItemsCount = computed(() => productsStore.cartItemsCount);
+const selectCategory = (id: string) => {
+  selectedCategory.value = id;
+};
 
 const handleAddToCart = (product: Product) => {
   productsStore.addToCart(product);
@@ -161,6 +177,37 @@ const goToCart = () => {
   margin: 0 auto;
 }
 
+/* Category Filter Styles */
+.categories-wrapper {
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.category-item {
+  opacity: 0.7;
+  transition: all 0.3s ease;
+  min-width: 100px;
+  
+  &:hover {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+
+  &.active {
+    opacity: 1;
+    
+    .category-avatar {
+      border: 3px solid #764ba2; // Primary color
+      transform: scale(1.1);
+    }
+  }
+}
+
+.category-avatar {
+  transition: all 0.3s ease;
+  border: 3px solid transparent;
+}
+
 .cart-fab {
   box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
   transition: all 0.3s ease;
@@ -168,6 +215,15 @@ const goToCart = () => {
   &:hover {
     transform: scale(1.1);
   }
+}
+
+/* Hide Scrollbar but allow scroll */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
 

@@ -15,6 +15,13 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
+    // Categorias são públicas para leitura
+    // Apenas admin pode escrever
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     // Configurações (API Keys)
     match /settings/{document=**} {
       allow read: if true;
