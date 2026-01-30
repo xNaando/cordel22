@@ -85,41 +85,102 @@
               <h2 class="text-h5 text-weight-bold q-mb-md">Dados para Entrega</h2>
 
               <q-form @submit="submitOrder" class="q-gutter-md">
-                <q-input
-                  v-model="customerName"
-                  label="Nome Completo"
-                  outlined
-                  :rules="[val => !!val || 'Nome é obrigatório']"
-                >
-                  <template v-slot:prepend>
-                    <q-icon name="person" />
-                  </template>
-                </q-input>
+                <div class="row q-col-gutter-sm">
+                  <div class="col-12">
+                    <q-input
+                      v-model="customerName"
+                      label="Nome Completo"
+                      outlined
+                      :rules="[val => !!val || 'Nome é obrigatório']"
+                    >
+                      <template v-slot:prepend>
+                        <q-icon name="person" />
+                      </template>
+                    </q-input>
+                  </div>
+                </div>
 
-                <q-input
-                  v-model="customerPhone"
-                  label="Telefone"
-                  outlined
-                  mask="(##) #####-####"
-                  :rules="[val => !!val || 'Telefone é obrigatório']"
-                >
-                  <template v-slot:prepend>
-                    <q-icon name="phone" />
-                  </template>
-                </q-input>
+                <div class="row q-col-gutter-sm">
+                  <div class="col-12">
+                    <q-input
+                      v-model="customerPhone"
+                      label="Telefone"
+                      outlined
+                      mask="(##) #####-####"
+                      :rules="[val => !!val || 'Telefone é obrigatório']"
+                    >
+                      <template v-slot:prepend>
+                        <q-icon name="phone" />
+                      </template>
+                    </q-input>
+                  </div>
+                </div>
 
-                <q-input
-                  v-model="customerAddress"
-                  label="Endereço Completo"
-                  outlined
-                  type="textarea"
-                  rows="3"
-                  :rules="[val => !!val || 'Endereço é obrigatório']"
-                >
-                  <template v-slot:prepend>
-                    <q-icon name="location_on" />
-                  </template>
-                </q-input>
+                <div class="row q-col-gutter-sm">
+                  <div class="col-12 col-md-5">
+                    <q-input
+                      v-model="addressCep"
+                      label="CEP"
+                      outlined
+                      mask="#####-###"
+                      unmasked-value
+                      :rules="[val => !!val || 'CEP obrigatório', val => val.length === 8 || 'CEP inválido']"
+                    >
+                      <template v-slot:append>
+                        <q-btn flat round icon="search" @click="fetchAddress" :loading="searchingCep" />
+                      </template>
+                    </q-input>
+                  </div>
+                  <div class="col-12 col-md-7">
+                     <q-input
+                      v-model="addressCity"
+                      label="Cidade"
+                      outlined
+                      :rules="[val => !!val || 'Cidade é obrigatória']"
+                    />
+                  </div>
+                </div>
+
+                <div class="row q-col-gutter-sm">
+                   <div class="col-12 col-md-9">
+                    <q-input
+                      v-model="addressStreet"
+                      label="Rua / Avenida"
+                      outlined
+                      :rules="[val => !!val || 'Rua é obrigatória']"
+                    />
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <q-input
+                      v-model="addressNumber"
+                      label="Nº"
+                      outlined
+                      :rules="[val => !!val || 'Obrigatório']"
+                    />
+                  </div>
+                </div>
+
+                <div class="row q-col-gutter-sm">
+                  <div class="col-12 col-md-6">
+                    <q-input
+                      v-model="addressNeighborhood"
+                      label="Bairro"
+                      outlined
+                      :rules="[val => !!val || 'Bairro é obrigatório']"
+                    />
+                  </div>
+                   <div class="col-12 col-md-6">
+                    <q-input
+                      v-model="addressComplement"
+                      label="Complemento (Opcional)"
+                      outlined
+                    />
+                  </div>
+                </div>
+
+                <div class="hidden">
+                    <q-input v-model="addressState" />
+                </div>
 
                 <q-separator />
 
@@ -157,6 +218,7 @@ import { useQuasar } from 'quasar';
 import { useProductsStore } from 'src/stores/productsStore';
 import { useOrdersStore } from 'src/stores/ordersStore';
 import { useAuthStore } from 'src/stores/authStore';
+import axios from 'axios';
 
 const router = useRouter();
 const $q = useQuasar();
@@ -169,8 +231,18 @@ const cartTotal = computed(() => productsStore.cartTotal);
 
 const customerName = ref('');
 const customerPhone = ref('');
-const customerAddress = ref('');
+
+// Address Fields
+const addressCep = ref('');
+const addressStreet = ref('');
+const addressNumber = ref('');
+const addressNeighborhood = ref('');
+const addressCity = ref('');
+const addressState = ref('');
+const addressComplement = ref('');
+
 const loading = ref(false);
+const searchingCep = ref(false);
 
 const updateQuantity = (index: number, quantity: number) => {
   productsStore.updateQuantity(index, quantity);
@@ -186,8 +258,42 @@ const removeItem = (index: number) => {
   });
 };
 
+const fetchAddress = async () => {
+  if (!addressCep.value || addressCep.value.length !== 8) {
+      $q.notify({ message: 'Digite um CEP válido', color: 'warning' });
+      return;
+  }
+
+  searchingCep.value = true;
+  try {
+    const { data } = await axios.get(`https://viacep.com.br/ws/${addressCep.value}/json/`);
+    if (data.erro) {
+       $q.notify({ message: 'CEP não encontrado', color: 'negative' });
+    } else {
+       addressStreet.value = data.logradouro;
+       addressNeighborhood.value = data.bairro;
+       addressCity.value = data.localidade;
+       addressState.value = data.uf;
+       // Focus on Number field properly if possible, or just notify
+       $q.notify({ message: 'Endereço encontrado!', color: 'positive', position: 'top' });
+    }
+  } catch (error) {
+    $q.notify({ message: 'Erro ao buscar CEP', color: 'negative' });
+  } finally {
+    searchingCep.value = false;
+  }
+};
+
 const submitOrder = async () => {
+  if (!customerName.value || !customerPhone.value || !addressStreet.value || !addressNumber.value || !addressNeighborhood.value) {
+      $q.notify({ message: 'Preencha todos os campos obrigatórios', color: 'warning' });
+      return;
+  }
+  
   console.log('Iniciando submitOrder');
+  
+  const formattedAddress = `${addressStreet.value}, ${addressNumber.value} - ${addressNeighborhood.value}, ${addressCity.value} - ${addressState.value}` + (addressComplement.value ? ` (${addressComplement.value})` : '');
+
   
   // Verificar se o usuário está autenticado
   if (!authStore.isAuthenticated) {
@@ -245,8 +351,8 @@ const submitOrder = async () => {
       authStore.userId,
       customerName.value,
       customerPhone.value,
-      customerAddress.value,
-      cart.value
+      formattedAddress,
+      JSON.parse(JSON.stringify(cart.value)) // Clone to avoid Proxy issues
     );
     console.log('Resultado createOrder:', result);
 
