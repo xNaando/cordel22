@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
@@ -100,6 +100,10 @@ import ProductCard from 'src/components/ProductCard.vue';
 const router = useRouter();
 const $q = useQuasar();
 const productsStore = useProductsStore();
+
+onMounted(() => {
+  productsStore.fetchProducts();
+});
 
 const acaiProducts = computed(() => productsStore.productsByCategory('acai'));
 const sucoProducts = computed(() => productsStore.productsByCategory('suco'));

@@ -17,10 +17,23 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     component: () => import('layouts/AdminLayout.vue'),
     children: [
-      { path: 'login', component: () => import('pages/admin/AdminLoginPage.vue') },
+      {
+        path: 'login',
+        component: () => import('pages/admin/AdminLoginPage.vue')
+      },
       {
         path: 'dashboard',
         component: () => import('pages/admin/AdminDashboard.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'products',
+        component: () => import('pages/admin/AdminProductsPage.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'settings',
+        component: () => import('pages/admin/AdminSettingsPage.vue'),
         meta: { requiresAuth: true }
       }
     ],

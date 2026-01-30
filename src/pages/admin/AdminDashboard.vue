@@ -7,13 +7,31 @@
             <h1 class="text-h3 text-weight-bold text-white q-mb-xs">Dashboard</h1>
             <p class="text-subtitle1 text-white-70">Gerenciamento de Pedidos em Tempo Real</p>
           </div>
-          <q-btn
-            color="white"
-            text-color="primary"
-            label="Sair"
-            icon="logout"
-            @click="handleLogout"
-          />
+          <div>
+            <q-btn
+              flat
+              color="white"
+              label="Produtos"
+              icon="inventory_2"
+              to="/admin/products"
+              class="q-mr-sm"
+            />
+            <q-btn
+              flat
+              color="white"
+              label="Configurações"
+              icon="settings"
+              to="/admin/settings"
+              class="q-mr-sm"
+            />
+            <q-btn
+              color="white"
+              text-color="primary"
+              label="Sair"
+              icon="logout"
+              @click="handleLogout"
+            />
+          </div>
         </div>
       </div>
     </div>

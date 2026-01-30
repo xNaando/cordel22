@@ -1,4 +1,7 @@
 import { defineStore } from 'pinia';
+import { db } from 'src/boot/firebase';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query } from 'firebase/firestore';
+import { Notify } from 'quasar';
 
 export interface Product {
     id: string;
@@ -18,6 +21,7 @@ export interface CartItem {
 interface ProductsState {
     products: Product[];
     cart: CartItem[];
+    isLoading: boolean;
 }
 
 // Helper para carregar carrinho do localStorage
@@ -42,102 +46,9 @@ const saveCartToStorage = (cart: CartItem[]) => {
 
 export const useProductsStore = defineStore('products', {
     state: (): ProductsState => ({
-        products: [
-            // Açaí
-            {
-                id: '1',
-                name: 'Açaí 300ml',
-                description: 'Açaí puro batido na hora',
-                price: 12.00,
-                category: 'acai',
-                image: '/images/acai-300.jpg',
-                available: true
-            },
-            {
-                id: '2',
-                name: 'Açaí 500ml',
-                description: 'Açaí puro batido na hora',
-                price: 18.00,
-                category: 'acai',
-                image: '/images/acai-500.jpg',
-                available: true
-            },
-            {
-                id: '3',
-                name: 'Açaí 700ml',
-                description: 'Açaí puro batido na hora',
-                price: 24.00,
-                category: 'acai',
-                image: '/images/acai-700.jpg',
-                available: true
-            },
-            // Sucos
-            {
-                id: '4',
-                name: 'Suco de Laranja 500ml',
-                description: 'Suco natural de laranja',
-                price: 8.00,
-                category: 'suco',
-                image: '/images/suco-laranja.jpg',
-                available: true
-            },
-            {
-                id: '5',
-                name: 'Suco de Morango 500ml',
-                description: 'Suco natural de morango',
-                price: 10.00,
-                category: 'suco',
-                image: '/images/suco-morango.jpg',
-                available: true
-            },
-            {
-                id: '6',
-                name: 'Suco de Abacaxi 500ml',
-                description: 'Suco natural de abacaxi',
-                price: 8.00,
-                category: 'suco',
-                image: '/images/suco-abacaxi.jpg',
-                available: true
-            },
-            // Adicionais
-            {
-                id: '7',
-                name: 'Granola',
-                description: 'Porção de granola crocante',
-                price: 3.00,
-                category: 'adicional',
-                image: '/images/granola.jpg',
-                available: true
-            },
-            {
-                id: '8',
-                name: 'Leite em Pó',
-                description: 'Leite em pó Ninho',
-                price: 2.50,
-                category: 'adicional',
-                image: '/images/leite-po.jpg',
-                available: true
-            },
-            {
-                id: '9',
-                name: 'Banana',
-                description: 'Banana fatiada',
-                price: 2.00,
-                category: 'adicional',
-                image: '/images/banana.jpg',
-                available: true
-            },
-            {
-                id: '10',
-                name: 'Morango',
-                description: 'Morangos frescos',
-                price: 4.00,
-                category: 'adicional',
-                image: '/images/morango.jpg',
-                available: true
-            }
-        ],
-        cart: loadCartFromStorage()
+        products: [],
+        cart: loadCartFromStorage(),
+        isLoading: false
     }),
 
     getters: {
@@ -159,6 +70,65 @@ export const useProductsStore = defineStore('products', {
     },
 
     actions: {
+        async fetchProducts() {
+            this.isLoading = true;
+            try {
+                const q = query(collection(db, 'products'));
+                const querySnapshot = await getDocs(q);
+                this.products = querySnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                })) as Product[];
+            } catch (error) {
+                console.error('Erro ao buscar produtos:', error);
+                Notify.create({
+                    message: 'Erro ao carregar produtos',
+                    color: 'negative'
+                });
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        async addProduct(product: Omit<Product, 'id'>) {
+            try {
+                const docRef = await addDoc(collection(db, 'products'), product);
+                const newProduct = { id: docRef.id, ...product };
+                this.products.push(newProduct);
+                return { success: true, id: docRef.id };
+            } catch (error) {
+                console.error('Erro ao adicionar produto:', error);
+                return { success: false, error };
+            }
+        },
+
+        async updateProduct(id: string, updates: Partial<Product>) {
+            try {
+                const productRef = doc(db, 'products', id);
+                await updateDoc(productRef, updates);
+
+                const index = this.products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    this.products[index] = { ...this.products[index], ...updates } as Product;
+                }
+                return { success: true };
+            } catch (error) {
+                console.error('Erro ao atualizar produto:', error);
+                return { success: false, error };
+            }
+        },
+
+        async deleteProduct(id: string) {
+            try {
+                await deleteDoc(doc(db, 'products', id));
+                this.products = this.products.filter(p => p.id !== id);
+                return { success: true };
+            } catch (error) {
+                console.error('Erro ao excluir produto:', error);
+                return { success: false, error };
+            }
+        },
+
         addToCart(product: Product, quantity: number = 1) {
             const existingItem = this.cart.find(item => item.product.id === product.id);
 
