@@ -75,7 +75,10 @@
           <q-card class="status-card">
             <q-card-section>
               <h2 class="text-h5 text-weight-bold q-mb-md">Status do Pedido</h2>
-              <order-status-timeline :status="currentOrder.status" />
+              <order-status-timeline 
+                :status="currentOrder.status" 
+                :updated-at="currentOrder.updatedAt"
+              />
             </q-card-section>
           </q-card>
 

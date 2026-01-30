@@ -53,6 +53,9 @@
       >
         <div class="text-caption text-grey-7">
           Pedido entregue com sucesso. Bom apetite! 🎉
+          <div v-if="currentStep === 4 && formattedDate" class="text-weight-bold q-mt-xs text-primary">
+            Entregue em: {{ formattedDate }}
+          </div>
         </div>
       </q-step>
     </q-stepper>
@@ -71,9 +74,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { OrderStatus } from 'src/stores/ordersStore';
+import { Timestamp } from 'firebase/firestore';
 
 interface Props {
   status: OrderStatus;
+  updatedAt?: Timestamp;
 }
 
 const props = defineProps<Props>();
@@ -93,6 +98,17 @@ const stepDone = (step: number): boolean => {
   if (props.status === 'cancelado') return false;
   return currentStep.value > step;
 };
+
+const formattedDate = computed(() => {
+  if (!props.updatedAt) return '';
+  const date = props.updatedAt.toDate();
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+});
 </script>
 
 <style scoped lang="scss">
