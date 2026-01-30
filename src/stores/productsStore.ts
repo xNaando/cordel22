@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { db } from 'src/boot/firebase';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { Notify } from 'quasar';
+import { Addon } from './addonsStore';
 
 export interface Product {
     id: string;
@@ -14,9 +15,14 @@ export interface Product {
     addonIds?: string[];
 }
 
+export interface CartAddon extends Addon {
+    quantity: number;
+}
+
 export interface CartItem {
     product: Product;
     quantity: number;
+    selectedAddons: CartAddon[];
 }
 
 interface ProductsState {
@@ -30,7 +36,14 @@ interface ProductsState {
 const loadCartFromStorage = (): CartItem[] => {
     try {
         const savedCart = localStorage.getItem('cordel-luzia-cart');
-        return savedCart ? JSON.parse(savedCart) : [];
+        if (!savedCart) return [];
+
+        const parsedCart = JSON.parse(savedCart);
+        // Sanitize cart items to ensure selectedAddons exists
+        return parsedCart.map((item: any) => ({
+            ...item,
+            selectedAddons: Array.isArray(item.selectedAddons) ? item.selectedAddons : []
+        }));
     } catch (error) {
         console.error('Erro ao carregar carrinho:', error);
         return [];
@@ -57,7 +70,9 @@ export const useProductsStore = defineStore('products', {
     getters: {
         cartTotal: (state) => {
             return state.cart.reduce((total, item) => {
-                return total + (item.product.price * item.quantity);
+                const addons = item.selectedAddons || [];
+                const addonsTotal = addons.reduce((acc, addon) => acc + (addon.price * addon.quantity), 0);
+                return total + ((item.product.price + addonsTotal) * item.quantity);
             }, 0);
         },
 
@@ -141,34 +156,50 @@ export const useProductsStore = defineStore('products', {
             }
         },
 
-        addToCart(product: Product, quantity: number = 1) {
-            const existingItem = this.cart.find(item => item.product.id === product.id);
+        addToCart(product: Product, quantity: number = 1, selectedAddons: CartAddon[] = []) {
+            // Check for existing item with SAME product ID AND SAME addons (ids and quantities)
+            const existingItem = this.cart.find(item => {
+                if (item.product.id !== product.id) return false;
+
+                // Compare addons: same length
+                if (item.selectedAddons.length !== selectedAddons.length) return false;
+
+                // Sort and compare each addon
+                const itemAddons = [...item.selectedAddons].sort((a, b) => a.id.localeCompare(b.id));
+                const newAddons = [...selectedAddons].sort((a, b) => a.id.localeCompare(b.id));
+
+                return itemAddons.every((addon, index) => {
+                    const newAddon = newAddons[index];
+                    return newAddon && addon.id === newAddon.id && addon.quantity === newAddon.quantity;
+                });
+            });
 
             if (existingItem) {
                 existingItem.quantity += quantity;
             } else {
-                this.cart.push({ product, quantity });
+                this.cart.push({ product, quantity, selectedAddons });
             }
 
             saveCartToStorage(this.cart);
         },
 
-        removeFromCart(productId: string) {
-            const index = this.cart.findIndex(item => item.product.id === productId);
-            if (index > -1) {
+        removeFromCart(index: number) {
+            if (index > -1 && index < this.cart.length) {
                 this.cart.splice(index, 1);
             }
 
             saveCartToStorage(this.cart);
         },
 
-        updateQuantity(productId: string, quantity: number) {
-            const item = this.cart.find(item => item.product.id === productId);
-            if (item) {
+        updateQuantity(index: number, quantity: number) {
+            if (index > -1 && index < this.cart.length) {
                 if (quantity <= 0) {
-                    this.removeFromCart(productId);
+                    this.removeFromCart(index);
                 } else {
-                    item.quantity = quantity;
+                    const item = this.cart[index];
+                    if (item) {
+                        item.quantity = quantity;
+                    }
                 }
             }
 

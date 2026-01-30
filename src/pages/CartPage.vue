@@ -29,7 +29,7 @@
             <q-separator />
 
             <q-list>
-              <q-item v-for="item in cart" :key="item.product.id">
+              <q-item v-for="(item, index) in cart" :key="index">
                 <q-item-section avatar>
                   <q-avatar rounded size="80px">
                     <img :src="item.product.image" :alt="item.product.name" />
@@ -38,7 +38,12 @@
 
                 <q-item-section>
                   <q-item-label class="text-weight-bold">{{ item.product.name }}</q-item-label>
-                  <q-item-label caption>R$ {{ item.product.price.toFixed(2) }}</q-item-label>
+                  <div v-if="item.selectedAddons?.length > 0" class="text-caption text-grey">
+                    <div v-for="addon in item.selectedAddons" :key="addon.id">
+                        + {{ addon.quantity }}x {{ addon.name }}
+                    </div>
+                  </div>
+                  <q-item-label caption>R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}</q-item-label>
                 </q-item-section>
 
                 <q-item-section side>
@@ -48,7 +53,7 @@
                       dense
                       flat
                       icon="remove"
-                      @click="updateQuantity(item.product.id, item.quantity - 1)"
+                      @click="updateQuantity(index, item.quantity - 1)"
                     />
                     <span class="text-h6">{{ item.quantity }}</span>
                     <q-btn
@@ -56,7 +61,7 @@
                       dense
                       flat
                       icon="add"
-                      @click="updateQuantity(item.product.id, item.quantity + 1)"
+                      @click="updateQuantity(index, item.quantity + 1)"
                     />
                     <q-btn
                       round
@@ -64,7 +69,7 @@
                       flat
                       icon="delete"
                       color="negative"
-                      @click="removeItem(item.product.id)"
+                      @click="removeItem(index)"
                     />
                   </div>
                 </q-item-section>
@@ -167,12 +172,12 @@ const customerPhone = ref('');
 const customerAddress = ref('');
 const loading = ref(false);
 
-const updateQuantity = (productId: string, quantity: number) => {
-  productsStore.updateQuantity(productId, quantity);
+const updateQuantity = (index: number, quantity: number) => {
+  productsStore.updateQuantity(index, quantity);
 };
 
-const removeItem = (productId: string) => {
-  productsStore.removeFromCart(productId);
+const removeItem = (index: number) => {
+  productsStore.removeFromCart(index);
   $q.notify({
     message: 'Item removido do carrinho',
     color: 'info',

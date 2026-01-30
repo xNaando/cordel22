@@ -59,12 +59,79 @@
         >
           <product-card
             :product="product"
-            @add-to-cart="handleAddToCart"
+            @add-to-cart="openProductDialog"
           />
         </div>
       </div>
 
     </div>
+
+    <!-- Product Details Dialog -->
+    <q-dialog v-model="dialogVisible" position="bottom">
+      <q-card style="width: 100%; max-width: 500px; border-radius: 20px 20px 0 0;">
+        <q-img :src="selectedProduct?.image" :ratio="16/9" style="height: 200px;">
+          <div class="absolute-bottom text-h6">
+            {{ selectedProduct?.name }}
+          </div>
+        </q-img>
+
+        <q-card-section>
+          <div class="text-subtitle1 q-mb-sm">{{ selectedProduct?.description }}</div>
+          <div class="text-h6 text-primary">{{ formatCurrency(basePrice) }}</div>
+        </q-card-section>
+
+        <q-separator />
+
+        <q-card-section v-if="productAddons.length > 0">
+          <div class="text-subtitle2 text-weight-bold q-mb-sm">Adicionais</div>
+          <q-list separator>
+            <q-item v-for="addon in productAddons" :key="addon.id">
+              <q-item-section>
+                <q-item-label>{{ addon.name }}</q-item-label>
+                <q-item-label caption>+ {{ formatCurrency(addon.price) }}</q-item-label>
+              </q-item-section>
+              
+              <q-item-section side>
+                <div class="row items-center q-gutter-sm">
+                    <q-btn 
+                        round dense flat icon="remove_circle_outline" 
+                        color="grey-7"
+                        @click="updateAddonQuantity(addon.id, -1)"
+                        :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
+                    />
+                    <span class="text-subtitle1 text-weight-bold" style="min-width: 20px; text-align: center;">
+                        {{ selectedAddonsQuantities[addon.id] || 0 }}
+                    </span>
+                    <q-btn 
+                        round dense flat icon="add_circle_outline" 
+                        color="primary"
+                        @click="updateAddonQuantity(addon.id, 1)"
+                    />
+                </div>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-card-section>
+
+        <q-separator />
+
+        <q-card-actions align="between" class="q-pa-md">
+           <div class="row items-center">
+             <q-btn round flat icon="remove" @click="quantity > 1 ? quantity-- : null" :disable="quantity <= 1" />
+             <span class="text-h6 q-mx-md">{{ quantity }}</span>
+             <q-btn round flat icon="add" @click="quantity++" />
+           </div>
+
+           <q-btn 
+            color="primary" 
+            rounded 
+            :label="`Adicionar - ${formatCurrency(totalPrice)}`"
+            @click="confirmAddToCart"
+            class="q-px-xl"
+           />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
 
     <!-- Floating Cart Button -->
     <q-page-sticky position="bottom-right" :offset="[18, 18]">
@@ -93,16 +160,25 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
-import { useProductsStore, Product } from 'src/stores/productsStore';
+import { useProductsStore, Product, CartAddon } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
+import { useAddonsStore, Addon } from 'src/stores/addonsStore';
 import ProductCard from 'src/components/ProductCard.vue';
 
 const router = useRouter();
 const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
+const addonsStore = useAddonsStore();
 
 const selectedCategory = ref('all');
+
+// Dialog State
+const dialogVisible = ref(false);
+const selectedProduct = ref<Product | null>(null);
+// Map addonId -> quantity
+const selectedAddonsQuantities = ref<Record<string, number>>({});
+const quantity = ref(1);
 
 // Bindable data
 const categories = computed(() => categoriesStore.categories);
@@ -116,29 +192,80 @@ const filteredProducts = computed(() => {
   return products.value.filter(p => p.category === selectedCategory.value);
 });
 
+const productAddons = computed(() => {
+  if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
+  // Filter addons that match the IDs in product.addonIds
+  return addonsStore.addons.filter(addon => 
+    selectedProduct.value?.addonIds?.includes(addon.id) && addon.available
+  );
+});
+
+const basePrice = computed(() => selectedProduct.value ? selectedProduct.value.price : 0);
+
+const totalPrice = computed(() => {
+  const addonsTotal = productAddons.value.reduce((sum, addon) => {
+    const qty = selectedAddonsQuantities.value[addon.id] || 0;
+    return sum + (addon.price * qty);
+  }, 0);
+  return (basePrice.value + addonsTotal) * quantity.value;
+});
+
 onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
+  addonsStore.startAddonsListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
   categoriesStore.stopCategoriesListener();
+  addonsStore.stopAddonsListener();
 });
 
 const selectCategory = (id: string) => {
   selectedCategory.value = id;
 };
 
-const handleAddToCart = (product: Product) => {
-  productsStore.addToCart(product);
+
+const openProductDialog = (product: Product) => {
+  selectedProduct.value = product;
+  selectedAddonsQuantities.value = {};
+  quantity.value = 1;
+  dialogVisible.value = true;
+};
+
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
+
+const updateAddonQuantity = (addonId: string, delta: number) => {
+    const current = selectedAddonsQuantities.value[addonId] || 0;
+    const newQty = Math.max(0, current + delta);
+    selectedAddonsQuantities.value[addonId] = newQty;
+};
+
+const confirmAddToCart = () => {
+  if (!selectedProduct.value) return;
+
+  // Convert map back to CartAddon[]
+  const addonsToAdd: CartAddon[] = productAddons.value
+    .filter(addon => (selectedAddonsQuantities.value[addon.id] || 0) > 0)
+    .map(addon => ({
+        ...addon,
+        quantity: selectedAddonsQuantities.value[addon.id]
+    }));
+
+  productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd);
+  
   $q.notify({
-    message: `${product.name} adicionado ao carrinho!`,
+    message: `${selectedProduct.value.name} adicionado ao carrinho!`,
     color: 'positive',
     icon: 'check_circle',
     position: 'top',
     timeout: 1500
   });
+  
+  dialogVisible.value = false;
 };
 
 const goToCart = () => {
