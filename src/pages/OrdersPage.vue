@@ -22,8 +22,12 @@
       </div>
 
       <div v-else class="row q-col-gutter-md">
-        <div v-for="order in userOrders" :key="order.id" class="col-12 col-md-6">
-          <q-card class="glass-purple shadow-10 order-card" @click="viewOrder(order.id)">
+        <div v-for="order in userOrders" :key="order.id" class="col-12 col-md-6" :id="`order-${order.id}`">
+          <q-card 
+            class="glass-purple shadow-10 order-card" 
+            :class="{ 'highlighted-order': order.id === highlightedId }"
+            @click="viewOrder(order.id)"
+          >
             <q-card-section>
               <div class="row justify-between items-center">
                 <div>
@@ -66,17 +70,19 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
 import { useAuthStore } from 'src/stores/authStore';
 import { Timestamp } from 'firebase/firestore';
 
 const router = useRouter();
+const route = useRoute();
 const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
 
 const loading = ref(true);
 const viewingId = ref<string | null>(null);
+const highlightedId = ref<string | null>(null);
 
 // Filtrar pedidos apenas do usuário logado
 const userOrders = computed(() => {
@@ -85,12 +91,24 @@ const userOrders = computed(() => {
 
 onMounted(async () => {
   loading.value = true;
+  highlightedId.value = route.query.selected as string || null;
+
   // Iniciar listener de pedidos se necessário
   ordersStore.startOrdersListener();
   
   // Aguarda um pouco para os dados carregarem
   setTimeout(() => {
     loading.value = false;
+    
+    // Rolar para o pedido selecionado se existir
+    if (highlightedId.value) {
+      setTimeout(() => {
+        const el = document.getElementById(`order-${highlightedId.value}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+    }
   }, 1000);
 });
 
@@ -160,6 +178,18 @@ const getStatusLabel = (status: OrderStatus) => {
     border-color: rgba(241, 194, 7, 0.4);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   }
+
+  &.highlighted-order {
+    border: 2px solid #f1c207;
+    box-shadow: 0 0 20px rgba(241, 194, 7, 0.4);
+    animation: pulse-gold 2s infinite;
+  }
+}
+
+@keyframes pulse-gold {
+  0% { box-shadow: 0 0 0 0 rgba(241, 194, 7, 0.5); }
+  70% { box-shadow: 0 0 0 15px rgba(241, 194, 7, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(241, 194, 7, 0); }
 }
 
 .text-white-70 {

@@ -370,7 +370,7 @@ const submitOrder = async () => {
       });
 
       productsStore.clearCart();
-      router.push(`/pedido/${result.orderId}`);
+      router.push({ path: '/pedidos', query: { selected: result.orderId } });
     } else {
       console.error('Falha ao criar pedido:', result.error);
       $q.notify({
