@@ -2,9 +2,18 @@
   <q-layout view="hHh lpR fFf">
     <q-header elevated class="bg-primary text-white">
       <q-toolbar>
+        <q-btn
+          v-if="showBackButton"
+          flat
+          round
+          icon="arrow_back"
+          @click="handleBack"
+          class="q-mr-sm"
+        />
+
         <q-toolbar-title class="row items-center">
           <q-icon name="admin_panel_settings" size="32px" class="q-mr-sm" />
-          <span class="text-h5 text-weight-bold">Admin - Cordel Luzia</span>
+          <span :class="$q.screen.gt.xs ? 'text-h5' : 'text-h6'" class="text-weight-bold">Admin - Cordel Luzia</span>
         </q-toolbar-title>
       </q-toolbar>
     </q-header>
@@ -16,5 +25,21 @@
 </template>
 
 <script setup lang="ts">
-// Admin layout - simple and clean
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+const route = useRoute();
+const router = useRouter();
+
+const showBackButton = computed(() => {
+  return route.path !== '/admin/login' && route.path !== '/admin/dashboard';
+});
+
+const handleBack = () => {
+  if (route.path === '/admin/dashboard') {
+    router.push('/');
+  } else {
+    router.push('/admin/dashboard');
+  }
+};
 </script>

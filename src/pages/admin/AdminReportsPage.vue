@@ -3,7 +3,6 @@
     <div class="container">
       <div class="row items-center justify-between q-mb-lg">
         <h1 class="text-h3 text-weight-bold text-dark q-my-none">Relatórios</h1>
-        <q-btn flat icon="arrow_back" label="Voltar" color="primary" @click="$router.go(-1)" />
       </div>
 
       <!-- Filters Section -->
