@@ -3,7 +3,7 @@
     <div class="container q-pa-md q-mt-md">
       
       <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-lg categories-purple-bg shadow-10 overflow-hidden">
+      <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden">
         <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center categories-inner">
           
           <!-- Static "Todos" Category -->
@@ -326,9 +326,7 @@ const goToCart = () => {
 }
 
 .categories-purple-bg {
-  background: rgba(44, 17, 55, 0.9);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(241, 194, 7, 0.3);
+  // Redundant, removed
 }
 
 .category-item {

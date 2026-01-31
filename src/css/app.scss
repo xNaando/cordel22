@@ -21,3 +21,24 @@ body {
 .page-header {
     background: linear-gradient(135deg, rgba(44, 17, 55, 0.95) 0%, rgba(118, 75, 162, 0.8) 100%) !important;
 }
+
+// Cordel Luzia Design System
+.glass-purple {
+    background: rgba(44, 17, 55, 0.9) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(241, 194, 7, 0.3) !important;
+}
+
+.text-gold {
+    color: #f1c207 !important;
+}
+
+.text-shadow {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.btn-gold {
+    background: #f1c207 !important;
+    color: #2c1137 !important;
+    font-weight: bold !important;
+}
