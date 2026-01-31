@@ -52,12 +52,37 @@
             </div>
           </q-card-section>
 
+          <q-card-actions class="q-px-md q-pb-md">
+            <div class="row q-col-gutter-sm full-width">
+              <div class="col-6">
+                <q-btn
+                  outline
+                  color="primary"
+                  icon="content_copy"
+                  label="Endereço"
+                  class="full-width"
+                  @click="copyToClipboard(order.customerAddress, 'Endereço copiado!')"
+                />
+              </div>
+              <div class="col-6">
+                <q-btn
+                  outline
+                  color="green"
+                  icon="content_copy"
+                  label="Telefone"
+                  class="full-width"
+                  @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')"
+                />
+              </div>
+            </div>
+          </q-card-actions>
+
           <q-separator inset />
 
           
           <q-card-section class="q-pt-none">
             <q-expansion-item
-              label="Ver itens e detalhes"
+              label="Ver itens e detalhes do pedido"
               header-class="text-grey-7"
               dense
             >
@@ -72,29 +97,6 @@
                   <q-item-section side class="text-weight-bold text-primary">R$ {{ order.total.toFixed(2) }}</q-item-section>
                 </q-item>
               </q-list>
-              
-              <div class="row q-col-gutter-sm q-mt-sm">
-                <div class="col-6">
-                  <q-btn
-                    outline
-                    color="primary"
-                    icon="content_copy"
-                    label="Endereço"
-                    class="full-width"
-                    @click="copyToClipboard(order.customerAddress, 'Endereço copiado!')"
-                  />
-                </div>
-                <div class="col-6">
-                  <q-btn
-                    outline
-                    color="green"
-                    icon="content_copy"
-                    label="Telefone"
-                    class="full-width"
-                    @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')"
-                  />
-                </div>
-              </div>
             </q-expansion-item>
           </q-card-section>
         </q-card>
