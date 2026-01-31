@@ -5,7 +5,20 @@
         <div class="row items-center justify-between">
           <div>
             <h1 class="text-h3 text-weight-bold text-white q-mb-xs">Dashboard</h1>
-            <p class="text-subtitle1 text-white-70">Gerenciamento de Pedidos em Tempo Real</p>
+            <div class="row items-center q-gutter-sm">
+                <p class="text-subtitle1 text-white-70 q-ma-none">Gerenciamento de Pedidos</p>
+                <q-separator vertical color="white" inset />
+                <q-toggle
+                    :model-value="settingsStore.storeOpen"
+                    @update:model-value="toggleStore"
+                    checked-icon="check"
+                    color="green"
+                    unchecked-icon="clear"
+                    label="Loja Aberta"
+                    left-label
+                    class="text-white text-weight-bold"
+                />
+            </div>
           </div>
           <div>
             <q-btn
@@ -30,6 +43,14 @@
               label="Acréscimos"
               icon="extension"
               to="/admin/addons"
+              class="q-mr-sm"
+            />
+            <q-btn
+              flat
+              color="white"
+              label="Relatórios"
+              icon="bar_chart"
+              to="/admin/reports"
               class="q-mr-sm"
             />
             <q-btn
@@ -158,13 +179,16 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useAuthStore } from 'src/stores/authStore';
+
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import OrderCard from 'src/components/OrderCard.vue';
 
 const router = useRouter();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
+const settingsStore = useSettingsStore();
 
 const filterTab = ref<string>('all');
 
@@ -203,6 +227,19 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
   }
 };
 
+const toggleStore = async (val: boolean) => {
+    const result = await settingsStore.toggleStoreStatus(val);
+    if (result.success) {
+        $q.notify({
+            message: val ? 'Loja ABERTA com sucesso!' : 'Loja FECHADA com sucesso!',
+            color: val ? 'positive' : 'warning',
+            icon: val ? 'store' : 'lock'
+        });
+    } else {
+        $q.notify({ message: 'Erro ao alterar status', color: 'negative' });
+    }
+};
+
 const handleLogout = async () => {
   const result = await authStore.logout();
   if (result.success) {
@@ -219,11 +256,13 @@ const handleLogout = async () => {
 onMounted(() => {
   // Start listening to orders in real-time
   ordersStore.startOrdersListener();
+  settingsStore.startSettingsListener();
 });
 
 onUnmounted(() => {
   // Clean up listeners when leaving the page
   ordersStore.stopOrdersListener();
+  settingsStore.stopSettingsListener();
 });
 </script>
 

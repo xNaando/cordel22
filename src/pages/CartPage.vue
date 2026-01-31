@@ -192,6 +192,10 @@
                     </span>
                   </div>
 
+                  <div v-if="!settingsStore.storeOpen" class="q-mb-md bg-negative text-white q-pa-sm rounded-borders text-center">
+                    <q-icon name="lock" /> Loja Fechada - Não é possível finalizar
+                  </div>
+
                   <q-btn
                     type="submit"
                     color="primary"
@@ -200,6 +204,7 @@
                     size="lg"
                     class="full-width"
                     :loading="loading"
+                    :disable="!settingsStore.storeOpen"
                   />
                 </div>
               </q-form>
@@ -212,12 +217,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore } from 'src/stores/productsStore';
 import { useOrdersStore } from 'src/stores/ordersStore';
 import { useAuthStore } from 'src/stores/authStore';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import axios from 'axios';
 
 const router = useRouter();
@@ -225,6 +231,7 @@ const $q = useQuasar();
 const productsStore = useProductsStore();
 const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
+const settingsStore = useSettingsStore();
 
 const cart = computed(() => productsStore.cart);
 const cartTotal = computed(() => productsStore.cartTotal);
@@ -390,9 +397,14 @@ const submitOrder = async () => {
 
 // Garantir que o usuário está autenticado quando a página carrega
 onMounted(async () => {
+  settingsStore.startSettingsListener();
   if (!authStore.isAuthenticated && !authStore.isAdmin) {
     await authStore.loginAnonymous();
   }
+});
+
+onUnmounted(() => {
+    settingsStore.stopSettingsListener();
 });
 </script>
 

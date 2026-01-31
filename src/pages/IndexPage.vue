@@ -153,6 +153,15 @@
         </q-badge>
       </q-btn>
     </q-page-sticky>
+
+    <!-- Store Closed Banner -->
+    <q-footer v-if="!settingsStore.storeOpen" class="bg-negative text-white q-pa-md text-center">
+        <div class="text-h6 text-weight-bold flex flex-center">
+            <q-icon name="lock" size="sm" class="q-mr-sm" />
+            LOJA FECHADA
+        </div>
+        <div class="text-subtitle2">No momento não estamos aceitando pedidos.</div>
+    </q-footer>
   </q-page>
 </template>
 
@@ -163,6 +172,7 @@ import { useQuasar } from 'quasar';
 import { useProductsStore, Product, CartAddon } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { useAddonsStore, Addon } from 'src/stores/addonsStore';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import ProductCard from 'src/components/ProductCard.vue';
 
 const router = useRouter();
@@ -170,6 +180,7 @@ const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
 const addonsStore = useAddonsStore();
+const settingsStore = useSettingsStore();
 
 const selectedCategory = ref('all');
 
@@ -214,12 +225,14 @@ onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
   addonsStore.startAddonsListener();
+  settingsStore.startSettingsListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
   categoriesStore.stopCategoriesListener();
   addonsStore.stopAddonsListener();
+  settingsStore.stopSettingsListener();
 });
 
 const selectCategory = (id: string) => {
@@ -228,6 +241,15 @@ const selectCategory = (id: string) => {
 
 
 const openProductDialog = (product: Product) => {
+  if (!settingsStore.storeOpen) {
+      $q.notify({
+          message: 'A loja está fechada no momento.',
+          color: 'warning',
+          icon: 'lock',
+          position: 'top'
+      });
+      return;
+  }
   selectedProduct.value = product;
   selectedAddonsQuantities.value = {};
   quantity.value = 1;
