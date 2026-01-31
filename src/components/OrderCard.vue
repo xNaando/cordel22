@@ -82,7 +82,7 @@
       </q-btn-dropdown>
 
       <q-btn
-        v-if="order.driverId"
+        v-if="order.driverId && order.status !== 'entregue' && order.status !== 'cancelado'"
         color="negative"
         outline
         label="Desvincular Motoqueiro"
