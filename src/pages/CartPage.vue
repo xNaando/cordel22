@@ -120,11 +120,11 @@
                   <div class="col-12 col-md-5">
                     <q-input
                       v-model="addressCep"
-                      label="CEP"
+                      label="CEP (Opcional)"
                       outlined
                       mask="#####-###"
                       unmasked-value
-                      :rules="[val => !!val || 'CEP obrigatório', val => val.length === 8 || 'CEP inválido']"
+                      :rules="[val => !val || val.length === 8 || 'CEP inválido']"
                     >
                       <template v-slot:append>
                         <q-btn flat round icon="search" @click="fetchAddress" :loading="searchingCep" />
@@ -192,9 +192,7 @@
                     </span>
                   </div>
 
-                  <div v-if="!settingsStore.storeOpen" class="q-mb-md bg-negative text-white q-pa-sm rounded-borders text-center">
-                    <q-icon name="lock" /> Loja Fechada - Não é possível finalizar
-                  </div>
+
 
                   <q-btn
                     type="submit"

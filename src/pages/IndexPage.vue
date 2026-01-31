@@ -154,14 +154,7 @@
       </q-btn>
     </q-page-sticky>
 
-    <!-- Store Closed Banner -->
-    <q-footer v-if="!settingsStore.storeOpen" class="bg-negative text-white q-pa-md text-center">
-        <div class="text-h6 text-weight-bold flex flex-center">
-            <q-icon name="lock" size="sm" class="q-mr-sm" />
-            LOJA FECHADA
-        </div>
-        <div class="text-subtitle2">No momento não estamos aceitando pedidos.</div>
-    </q-footer>
+
   </q-page>
 </template>
 

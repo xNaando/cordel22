@@ -1,6 +1,7 @@
 <template>
   <q-layout view="hHh lpR fFf">
     <q-header elevated class="bg-primary text-white">
+      <StoreClosedBanner />
       <q-toolbar>
         <q-toolbar-title class="row items-center">
           <q-icon name="store" size="32px" class="q-mr-sm" />
@@ -40,6 +41,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useProductsStore } from 'src/stores/productsStore';
+import StoreClosedBanner from 'src/components/StoreClosedBanner.vue';
 
 const productsStore = useProductsStore();
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
