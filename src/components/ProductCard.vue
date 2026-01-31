@@ -2,7 +2,7 @@
   <q-card class="product-card glass-purple shadow-10" @click="$emit('click')">
     <q-img
       :src="product.image"
-      :ratio="16/9"
+      :ratio="1"
       class="product-image"
     >
       <div v-if="!product.available" class="absolute-full flex flex-center bg-black-50">
@@ -12,19 +12,22 @@
       </div>
     </q-img>
 
-    <q-card-section>
-      <div class="text-h6 text-weight-bolder text-white text-shadow">{{ product.name }}</div>
-      <div class="text-caption text-white-70 q-mt-xs line-clamp-2">{{ product.description }}</div>
-    </q-card-section>
-
-    <q-card-section class="q-pt-none">
-      <div class="row items-center justify-between">
-        <div class="text-h5 text-gold text-weight-bolder text-shadow">
+    <q-card-section class="q-pa-none" style="padding: 8px 16px 16px;">
+      <div class="text-subtitle1 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
+        {{ product.name }}
+      </div>
+      <div class="product-description text-white-70 line-clamp-1">
+        {{ product.description }}
+      </div>
+      
+      <div class="row items-center justify-between no-wrap q-mt-xs">
+        <div class="text-h6 text-gold text-weight-bolder text-shadow">
           R$ {{ product.price.toFixed(2) }}
         </div>
         <q-btn
           v-if="product.available"
           round
+          size="sm"
           icon="add_shopping_cart"
           @click.stop="addToCart"
           class="add-btn btn-gold"
@@ -86,9 +89,15 @@ const addToCart = () => {
   }
 }
 
-.line-clamp-2 {
+.product-description {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+
+.line-clamp-1 {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
