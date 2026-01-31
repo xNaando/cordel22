@@ -111,18 +111,8 @@ const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 
 const orders = computed(() => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   return ordersStore.orders
-    .filter(o => {
-      if (o.status === 'saiu_para_entrega') return true;
-      if (o.status === 'entregue') {
-        const orderDate = o.updatedAt.toDate();
-        return orderDate >= today;
-      }
-      return false;
-    })
+    .filter(o => o.status === 'saiu_para_entrega')
     .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds);
 });
 
