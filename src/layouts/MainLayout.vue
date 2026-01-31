@@ -3,31 +3,50 @@
     <q-header elevated class="bg-primary text-white">
       <StoreClosedBanner />
       <q-toolbar>
-        <q-btn
-          v-if="showBackButton"
-          flat
-          round
-          icon="arrow_back"
-          @click="$router.push('/')"
-          class="q-mr-sm"
-        />
+        <div class="col-shrink" style="min-width: 48px">
+          <q-btn
+            v-if="showBackButton"
+            flat
+            round
+            icon="arrow_back"
+            @click="$router.push('/')"
+          />
+        </div>
 
-        <q-toolbar-title class="row items-center">
-          <q-icon name="store" size="32px" class="q-mr-sm" />
-          <span :class="$q.screen.gt.xs ? 'text-h5' : 'text-h6'" class="text-weight-bold">Cordel Luzia</span>
-        </q-toolbar-title>
+        <div class="row q-gutter-x-sm justify-center col-grow">
+          <q-btn
+            flat
+            rounded
+            label="Cardápio"
+            icon="restaurant_menu"
+            @click="$router.push('/')"
+            :class="{ 'active-nav': route.path === '/' }"
+          />
+          <q-btn
+            flat
+            rounded
+            label="Meus Pedidos"
+            icon="receipt_long"
+            @click="$router.push('/pedidos')"
+            :class="{ 'active-nav': route.path === '/pedidos' }"
+          />
+          <q-btn
+            flat
+            rounded
+            label="Carrinho"
+            icon="shopping_cart"
+            @click="$router.push('/carrinho')"
+            :class="{ 'active-nav': route.path === '/carrinho' }"
+          >
+            <q-badge v-if="cartItemsCount > 0" color="red" floating rounded>
+              {{ cartItemsCount }}
+            </q-badge>
+          </q-btn>
+        </div>
 
-        <q-btn
-          v-if="cartItemsCount > 0"
-          flat
-          round
-          icon="shopping_cart"
-          @click="$router.push('/carrinho')"
-        >
-          <q-badge color="red" floating rounded>
-            {{ cartItemsCount }}
-          </q-badge>
-        </q-btn>
+        <div class="col-shrink">
+          <!-- Espaço reservado para equilíbrio visual ou botões de perfil se existirem -->
+        </div>
       </q-toolbar>
     </q-header>
 
@@ -61,3 +80,16 @@ const showBackButton = computed(() => {
   return route.path !== '/';
 });
 </script>
+
+<style scoped lang="scss">
+.q-header {
+  background: linear-gradient(135deg, rgba(44, 17, 55, 0.95) 0%, rgba(118, 75, 162, 0.8) 100%) !important;
+  backdrop-filter: blur(8px);
+}
+
+.active-nav {
+  background: rgba(241, 194, 7, 0.2);
+  color: #f1c207;
+  font-weight: bold;
+}
+</style>

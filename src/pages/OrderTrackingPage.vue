@@ -1,8 +1,5 @@
 <template>
   <q-page class="q-pa-md driver-dashboard">
-    <div class="page-header">
-      <h1 class="text-h3 text-weight-bold text-white">Acompanhar Pedido</h1>
-    </div>
 
     <div class="container q-pa-md">
       <div v-if="loading" class="text-center q-pa-xl">
@@ -143,12 +140,6 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
-.page-header {
-  background: linear-gradient(135deg, #2c1137 0%, #3d1c4a 100%);
-  padding: 40px 24px;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
 
 .container {
   max-width: 1200px;

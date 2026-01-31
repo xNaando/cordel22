@@ -1,6 +1,6 @@
 <template>
   <q-page class="menu-page">
-    <div class="container q-pa-md q-mt-md">
+    <div class="container q-pa-md">
       
       <!-- Categories Filter (Bolotas) -->
       <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden">
@@ -132,26 +132,6 @@
       </q-card>
     </q-dialog>
 
-    <!-- Floating Cart Button -->
-    <q-page-sticky position="bottom-right" :offset="[18, 18]">
-      <q-btn
-        fab
-        color="primary"
-        icon="shopping_cart"
-        @click="goToCart"
-        size="lg"
-        class="cart-fab"
-      >
-        <q-badge
-          v-if="cartItemsCount > 0"
-          color="red"
-          floating
-          rounded
-        >
-          {{ cartItemsCount }}
-        </q-badge>
-      </q-btn>
-    </q-page-sticky>
 
 
   </q-page>
@@ -301,12 +281,6 @@ const goToCart = () => {
   min-height: 100vh;
 }
 
-.page-header {
-  background: linear-gradient(135deg, #2c1137 0%, #3d1c4a 100%);
-  padding: 60px 24px 40px;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
 
 .text-white-70 {
   opacity: 0.9;

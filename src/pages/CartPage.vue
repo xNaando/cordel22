@@ -1,8 +1,5 @@
 <template>
   <q-page class="cart-page">
-    <div class="page-header">
-      <h1 class="text-h3 text-weight-bold text-white">Carrinho</h1>
-    </div>
 
     <div class="container q-pa-md">
       <div v-if="cart.length === 0" class="empty-cart">
@@ -411,12 +408,6 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
-.page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 40px 24px;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
 
 .container {
   max-width: 1200px;
