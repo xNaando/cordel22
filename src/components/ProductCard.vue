@@ -12,28 +12,32 @@
       </div>
     </q-img>
 
-    <q-card-section class="q-pa-none" style="padding: 8px 16px 16px;">
-      <div class="text-subtitle1 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
-        {{ product.name }}
-      </div>
-      <div class="product-description text-white-70 line-clamp-1">
-        {{ product.description }}
-      </div>
-      
-      <div class="row items-center justify-between no-wrap q-mt-xs">
-        <div class="text-h6 text-gold text-weight-bolder text-shadow">
-          R$ {{ product.price.toFixed(2) }}
+    <q-card-section class="q-pa-none" style="padding: 12px 16px 16px;">
+      <div class="row no-wrap items-center">
+        <!-- Info Column -->
+        <div class="column col justify-center">
+          <div class="text-subtitle1 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
+            {{ product.name }}
+          </div>
+          <div class="product-description text-white-70 line-clamp-1">
+            {{ product.description }}
+          </div>
+          <div class="text-h6 text-gold text-weight-bolder text-shadow q-mt-xs">
+            R$ {{ product.price.toFixed(2) }}
+          </div>
         </div>
-        <q-btn
-          v-if="product.available"
-          round
-          size="sm"
-          icon="add_shopping_cart"
-          @click.stop="addToCart"
-          class="add-btn btn-gold"
-        >
-          <q-tooltip>Adicionar ao carrinho</q-tooltip>
-        </q-btn>
+
+        <div class="column q-ml-md flex-center" v-if="product.available">
+          <q-btn
+            round
+            size="22px"
+            icon="shopping_cart"
+            @click.stop="addToCart"
+            class="add-btn btn-gold shadow-5"
+          >
+            <q-tooltip anchor="center left" self="center right">Adicionar ao carrinho</q-tooltip>
+          </q-btn>
+        </div>
       </div>
     </q-card-section>
   </q-card>
