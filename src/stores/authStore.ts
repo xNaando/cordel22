@@ -12,6 +12,8 @@ interface AuthState {
     user: User | null;
     loading: boolean;
     isAdmin: boolean;
+    isDriver: boolean;
+    driverData: any | null;
     initialized: boolean;
 }
 
@@ -20,6 +22,8 @@ export const useAuthStore = defineStore('auth', {
         user: null,
         loading: false,
         isAdmin: false,
+        isDriver: false,
+        driverData: null,
         initialized: false
     }),
 
@@ -80,15 +84,69 @@ export const useAuthStore = defineStore('auth', {
 
         // Inicializar listener de autenticação
         initAuthListener() {
-            onAuthStateChanged(auth, (user) => {
+            onAuthStateChanged(auth, async (user) => {
                 this.user = user;
+
+                if (user) {
+                    const { doc, getDoc } = await import('firebase/firestore');
+                    const { db } = await import('src/boot/firebase');
+
+                    // 1. Tentar verificar se é motoqueiro
+                    const driverDoc = await getDoc(doc(db, 'drivers', user.uid));
+                    if (driverDoc.exists() && driverDoc.data().active) {
+                        this.isDriver = true;
+                        this.driverData = { id: driverDoc.id, ...driverDoc.data() };
+                        this.isAdmin = false;
+                    }
+                    // 2. Se não for motoqueiro, verificar se é admin
+                    // (Aqui assumimos que se o email for o do admin, ele é admin)
+                    // Num sistema real, usaríamos Custom Claims ou uma coleção admin
+                    else if (user.email === 'admin@admin.com') { // Ajuste conforme o email real do admin
+                        this.isAdmin = true;
+                        this.isDriver = false;
+                    }
+                } else {
+                    this.isAdmin = false;
+                    this.isDriver = false;
+                    this.driverData = null;
+                }
+
                 this.initialized = true;
 
-                // Se não houver usuário e não for rota admin, fazer login anônimo
-                if (!user && !window.location.pathname.startsWith('/admin')) {
+                // Se não houver usuário e não for rota admin/driver, fazer login anônimo
+                const path = window.location.pathname;
+                if (!user && !path.startsWith('/admin') && !path.startsWith('/driver')) {
                     this.loginAnonymous();
                 }
             });
+        },
+
+        // Login do motoqueiro
+        async loginDriver(email: string, password: string) {
+            this.loading = true;
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+                // Verificar se é um motoqueiro no Firestore
+                const { doc, getDoc } = await import('firebase/firestore');
+                const { db } = await import('src/boot/firebase');
+                const driverDoc = await getDoc(doc(db, 'drivers', userCredential.user.uid));
+
+                if (driverDoc.exists() && driverDoc.data().active) {
+                    this.user = userCredential.user;
+                    this.isDriver = true;
+                    this.driverData = { id: driverDoc.id, ...driverDoc.data() };
+                    return { success: true };
+                } else {
+                    await signOut(auth);
+                    return { success: false, error: 'Usuário não autorizado ou inativo' };
+                }
+            } catch (error: any) {
+                console.error('Erro no login do motoqueiro:', error);
+                return { success: false, error: this.getErrorMessage(error.code) };
+            } finally {
+                this.loading = false;
+            }
         },
 
         // Mensagens de erro em português

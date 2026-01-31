@@ -1,0 +1,145 @@
+<template>
+  <q-page class="q-pa-md driver-dashboard bg-grey-1">
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <h1 class="text-h5 text-weight-bold q-mb-none">Meus Envios</h1>
+        <div class="text-caption text-grey-7">{{ authStore.driverData?.name }}</div>
+      </div>
+      <q-badge :label="activeOrdersCount + ' Ativos'" color="secondary" class="q-px-sm q-py-xs" />
+    </div>
+
+    <div v-if="ordersStore.loading" class="flex flex-center q-pa-xl">
+      <q-spinner-dots color="secondary" size="40px" />
+    </div>
+
+    <div v-else-if="orders.length === 0" class="flex flex-center q-pa-xl column text-grey-6">
+      <q-icon name="auto_stories" size="80px" />
+      <div class="text-h6 q-mt-md">Nenhum pedido atribuído</div>
+      <div class="text-caption">Aguarde novas entregas no painel admin.</div>
+    </div>
+
+    <div v-else class="row q-col-gutter-md">
+      <div v-for="order in orders" :key="order.id" class="col-12">
+        <q-card class="order-card-mobile shadow-3 saiu_para_entrega">
+          <q-card-section>
+            <div class="row justify-between items-start">
+              <div>
+                <div class="text-h6 text-weight-bold">#{{ order.id.slice(-6).toUpperCase() }}</div>
+                <div class="text-caption">Em entrega</div>
+              </div>
+              <q-chip color="purple" text-color="white" dense icon="delivery_dining">
+                Rota de Entrega
+              </q-chip>
+            </div>
+            
+            <div class="q-mt-md">
+              <div class="text-subtitle2 text-weight-bold row items-center">
+                <q-icon name="person" class="q-mr-xs" /> {{ order.customerName }}
+              </div>
+              <div class="text-primary text-weight-bold q-mt-xs text-h6">
+                 <q-icon name="location_on" /> {{ order.customerAddress }}
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-separator inset />
+
+          <q-card-actions align="center" class="q-py-md">
+            <q-btn
+              color="positive"
+              icon="check_circle"
+              label="FINALIZAR ENTREGA"
+              rounded
+              class="full-width text-weight-bold"
+              size="lg"
+              @click="markAsEntregue(order.id)"
+            />
+          </q-card-actions>
+          
+          <q-card-section class="q-pt-none">
+            <q-expansion-item
+              label="Ver itens e detalhes"
+              header-class="text-grey-7"
+              dense
+            >
+              <q-list dense class="q-mt-sm">
+                <q-item v-for="item in order.items" :key="item.productId">
+                  <q-item-section>{{ item.quantity }}x {{ item.productName }}</q-item-section>
+                  <q-item-section side>R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-section>
+                </q-item>
+                <q-separator class="q-my-sm" />
+                <q-item>
+                  <q-item-section class="text-weight-bold">Total a receber</q-item-section>
+                  <q-item-section side class="text-weight-bold text-primary">R$ {{ order.total.toFixed(2) }}</q-item-section>
+                </q-item>
+              </q-list>
+              
+              <div class="row q-mt-sm">
+                <q-btn
+                  flat
+                  color="green"
+                  icon="phonelink_ring"
+                  label="Ligar para Cliente"
+                  class="full-width"
+                  :href="'tel:' + order.customerPhone"
+                />
+              </div>
+            </q-expansion-item>
+          </q-card-section>
+        </q-card>
+      </div>
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted } from 'vue';
+import { useAuthStore } from 'src/stores/authStore';
+import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
+import { useQuasar } from 'quasar';
+import { Timestamp } from 'firebase/firestore';
+
+const $q = useQuasar();
+const authStore = useAuthStore();
+const ordersStore = useOrdersStore();
+
+const orders = computed(() => {
+  return ordersStore.orders
+    .filter(o => o.status === 'saiu_para_entrega')
+    .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds);
+});
+const markAsEntregue = async (orderId: string) => {
+  const result = await ordersStore.updateOrderStatus(orderId, 'entregue');
+  if (result.success) {
+    $q.notify({ message: 'Pedido entregue com sucesso!', color: 'positive' });
+  }
+};
+
+const formatDate = (timestamp: Timestamp) => {
+  return timestamp.toDate().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+};
+
+onMounted(() => {
+  if (authStore.user?.uid) {
+    ordersStore.startDriverOrdersListener(authStore.user.uid);
+  }
+});
+
+onUnmounted(() => {
+  ordersStore.stopOrdersListener();
+});
+</script>
+
+<style scoped>
+.order-card-mobile {
+  border-radius: 16px;
+  border-left: 6px solid #ccc;
+}
+.order-card-mobile.saiu_para_entrega {
+  border-left-color: #9c27b0;
+}
+.order-card-mobile.entregue {
+  border-left-color: #4caf50;
+  opacity: 0.8;
+}
+</style>

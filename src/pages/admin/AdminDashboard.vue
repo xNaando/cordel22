@@ -56,6 +56,14 @@
             <q-btn
               flat
               color="white"
+              label="Motoqueiros"
+              icon="delivery_dining"
+              to="/admin/drivers"
+              class="q-mr-sm"
+            />
+            <q-btn
+              flat
+              color="white"
               label="Configurações"
               icon="settings"
               to="/admin/settings"
@@ -167,6 +175,7 @@
             :order="order"
             :show-actions="true"
             @update-status="handleUpdateStatus"
+            @assign-driver="handleAssignDriver"
           />
         </div>
       </div>
@@ -182,6 +191,7 @@ import { useAuthStore } from 'src/stores/authStore';
 
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
+import { useDriversStore } from 'src/stores/driversStore';
 import OrderCard from 'src/components/OrderCard.vue';
 
 const router = useRouter();
@@ -189,6 +199,7 @@ const $q = useQuasar();
 const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 const settingsStore = useSettingsStore();
+const driversStore = useDriversStore();
 
 const filterTab = ref<string>('all');
 
@@ -212,6 +223,10 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
   const result = await ordersStore.updateOrderStatus(orderId, newStatus);
   
   if (result.success) {
+    if (newStatus === 'saiu_para_entrega') {
+       // Logic to handle auto-assignment if needed, 
+       // but we'll use a specific action for assignment.
+    }
     $q.notify({
       message: 'Status atualizado com sucesso!',
       color: 'positive',
@@ -221,6 +236,25 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
   } else {
     $q.notify({
       message: 'Erro ao atualizar status',
+      color: 'negative',
+      icon: 'error'
+    });
+  }
+};
+
+const handleAssignDriver = async (orderId: string, driverId: string, driverName: string) => {
+  const result = await ordersStore.assignDriver(orderId, driverId, driverName);
+  
+  if (result.success) {
+    $q.notify({
+      message: `Pedido atribuído a ${driverName}`,
+      color: 'positive',
+      icon: 'delivery_dining',
+      position: 'top'
+    });
+  } else {
+    $q.notify({
+      message: 'Erro ao atribuir motoqueiro',
       color: 'negative',
       icon: 'error'
     });
@@ -257,12 +291,14 @@ onMounted(() => {
   // Start listening to orders in real-time
   ordersStore.startOrdersListener();
   settingsStore.startSettingsListener();
+  driversStore.startDriversListener();
 });
 
 onUnmounted(() => {
   // Clean up listeners when leaving the page
   ordersStore.stopOrdersListener();
   settingsStore.stopSettingsListener();
+  driversStore.stopDriversListener();
 });
 </script>
 

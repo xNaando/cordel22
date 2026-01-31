@@ -40,18 +40,28 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   Router.beforeEach((to, from, next) => {
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
     const isAdminRoute = to.path.startsWith('/admin');
-    const isLoginPage = to.path === '/admin/login';
+    const isDriverRoute = to.path.startsWith('/driver');
+    const isAdminLoginPage = to.path === '/admin/login';
+    const isDriverLoginPage = to.path === '/driver/login';
 
-    // Protect admin routes
-    if (requiresAuth && !authStore.isAdmin) {
+    // 1. Proteger rotas Admin
+    if (isAdminRoute && requiresAuth && !authStore.isAdmin) {
       next('/admin/login');
     }
-    // Redirect logged-in admin from login page to dashboard
-    else if (isLoginPage && authStore.isAdmin) {
+    // Redirecionar admin logado da página de login para o dashboard
+    else if (isAdminLoginPage && authStore.isAdmin) {
       next('/admin/dashboard');
     }
-    // Initialize anonymous auth for customer routes
-    else if (!isAdminRoute && !authStore.isAuthenticated && authStore.initialized) {
+    // 2. Proteger rotas Motoqueiro
+    else if (isDriverRoute && requiresAuth && !authStore.isDriver) {
+      next('/driver/login');
+    }
+    // Redirecionar motoqueiro logado da página de login para o dashboard
+    else if (isDriverLoginPage && authStore.isDriver) {
+      next('/driver/dashboard');
+    }
+    // 3. Login Anônimo para Clientes (rotas que não são admin nem driver)
+    else if (!isAdminRoute && !isDriverRoute && !authStore.isAuthenticated && authStore.initialized) {
       authStore.loginAnonymous();
       next();
     }

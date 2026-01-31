@@ -2,12 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Permitir leitura e escrita de pedidos para usuários autenticados (incluindo anônimos)
+    // Motoqueiros podem ler pedidos atribuídos a eles
     match /orders/{orderId} {
       allow create: if request.auth != null;
       allow read: if request.auth != null;
       allow update: if request.auth != null;
     }
     
+    // Motoqueiros (drivers)
+    match /drivers/{driverId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     // Produtos são públicos para leitura
     // Apenas usuários não-anônimos (admin) podem escrever
     match /products/{productId} {

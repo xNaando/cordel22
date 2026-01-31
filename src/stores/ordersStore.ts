@@ -32,6 +32,8 @@ export interface Order {
     items: OrderItem[];
     total: number;
     status: OrderStatus;
+    driverId?: string;
+    driverName?: string;
     createdAt: Timestamp;
     updatedAt: Timestamp;
 }
@@ -126,7 +128,7 @@ export const useOrdersStore = defineStore('orders', {
             }
         },
 
-        // Atualizar status do pedido (apenas admin)
+        // Atualizar status do pedido (admin ou motoqueiro)
         async updateOrderStatus(orderId: string, newStatus: OrderStatus) {
             try {
                 const orderRef = doc(db, 'orders', orderId);
@@ -137,6 +139,23 @@ export const useOrdersStore = defineStore('orders', {
                 return { success: true };
             } catch (error: any) {
                 console.error('Erro ao atualizar status:', error);
+                return { success: false, error: error.message };
+            }
+        },
+
+        // Atribuir motoqueiro ao pedido
+        async assignDriver(orderId: string, driverId: string, driverName: string) {
+            try {
+                const orderRef = doc(db, 'orders', orderId);
+                await updateDoc(orderRef, {
+                    driverId,
+                    driverName,
+                    status: 'saiu_para_entrega' as OrderStatus,
+                    updatedAt: Timestamp.now()
+                });
+                return { success: true };
+            } catch (error: any) {
+                console.error('Erro ao atribuir motoqueiro:', error);
                 return { success: false, error: error.message };
             }
         },
@@ -199,6 +218,25 @@ export const useOrdersStore = defineStore('orders', {
                 this.unsubscribeCurrentOrder = null;
             }
             this.currentOrder = null;
+        },
+
+        // Listener em tempo real para pedidos de um motoqueiro específico
+        startDriverOrdersListener(driverId: string) {
+            if (this.unsubscribeOrders) return;
+
+            const ordersQuery = query(
+                collection(db, 'orders'),
+                where('driverId', '==', driverId)
+            );
+
+            this.unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
+                this.orders = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                } as Order));
+            }, (error) => {
+                console.error('Erro no listener de pedidos do motoqueiro:', error);
+            });
         },
 
         // Limpar todos os listeners

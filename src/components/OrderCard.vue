@@ -49,8 +49,14 @@
         </div>
       </div>
     </q-card-section>
+    <q-card-section v-if="order.driverName" class="bg-grey-2">
+      <div class="row items-center">
+        <q-icon name="delivery_dining" color="primary" size="24px" class="q-mr-sm" />
+        <div class="text-subtitle2">Entregador: <span class="text-weight-bold">{{ order.driverName }}</span></div>
+      </div>
+    </q-card-section>
 
-    <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md">
+    <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md column q-gutter-y-sm">
       <q-btn-dropdown
         color="primary"
         label="Alterar Status"
@@ -74,13 +80,43 @@
           </q-item>
         </q-list>
       </q-btn-dropdown>
+
+      <q-btn-dropdown
+        v-if="order.status === 'preparando' || order.status === 'pendente'"
+        color="secondary"
+        label="Atribuir Motoqueiro"
+        icon="person_add"
+        class="full-width"
+      >
+        <q-list>
+          <q-item
+            v-for="driver in activeDrivers"
+            :key="driver.id"
+            clickable
+            v-close-popup
+            @click="handleAssignDriver(driver)"
+          >
+            <q-item-section avatar>
+              <q-icon name="delivery_dining" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label>{{ driver.name }}</q-item-label>
+            </q-item-section>
+          </q-item>
+          <q-item v-if="activeDrivers.length === 0">
+            <q-item-section class="text-italic text-grey">Nenhum motoqueiro ativo</q-item-section>
+          </q-item>
+        </q-list>
+      </q-btn-dropdown>
     </q-card-actions>
   </q-card>
 </template>
 
 <script setup lang="ts">
 import { Order, OrderStatus } from 'src/stores/ordersStore';
+import { useDriversStore, Driver } from 'src/stores/driversStore';
 import { Timestamp } from 'firebase/firestore';
+import { computed } from 'vue';
 
 interface Props {
   order: Order;
@@ -91,7 +127,14 @@ const props = withDefaults(defineProps<Props>(), {
   showActions: false
 });
 
-const emit = defineEmits(['update-status']);
+const emit = defineEmits(['update-status', 'assign-driver']);
+
+const driversStore = useDriversStore();
+const activeDrivers = computed(() => driversStore.drivers.filter(d => d.active));
+
+const handleAssignDriver = (driver: Driver) => {
+  emit('assign-driver', props.order.id, driver.id, driver.name);
+};
 
 const availableStatuses = [
   { value: 'pendente', label: 'Pendente', icon: 'schedule', color: 'orange' },

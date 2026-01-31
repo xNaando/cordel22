@@ -50,8 +50,30 @@ const routes: RouteRecordRaw[] = [
         path: 'settings',
         component: () => import('pages/admin/AdminSettingsPage.vue'),
         meta: { requiresAuth: true }
+      },
+      {
+        path: 'drivers',
+        component: () => import('pages/admin/AdminDriversPage.vue'),
+        meta: { requiresAuth: true }
       }
     ],
+  },
+
+  // Driver routes
+  {
+    path: '/driver',
+    component: () => import('layouts/DriverLayout.vue'),
+    children: [
+      {
+        path: 'login',
+        component: () => import('pages/driver/DriverLoginPage.vue')
+      },
+      {
+        path: 'dashboard',
+        component: () => import('pages/driver/DriverDashboard.vue'),
+        meta: { requiresAuth: true }
+      }
+    ]
   },
 
   // Always leave this as last one,
