@@ -15,11 +15,6 @@
       <router-view />
     </q-page-container>
 
-    <q-footer v-if="authStore.isDriver" bordered class="bg-white text-primary">
-      <q-tabs active-color="primary" indicator-color="transparent" class="text-grey" align="justify">
-        <q-route-tab icon="list_alt" label="Meus Pedidos" to="/driver/dashboard" exact />
-      </q-tabs>
-    </q-footer>
   </q-layout>
 </template>
 

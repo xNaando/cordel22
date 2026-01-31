@@ -1,11 +1,18 @@
 <template>
   <q-page class="q-pa-md driver-dashboard bg-grey-1">
-    <div class="row items-center justify-between q-mb-md">
-      <div>
-        <h1 class="text-h5 text-weight-bold q-mb-none">Meus Envios</h1>
-        <div class="text-caption text-grey-7">{{ authStore.driverData?.name }}</div>
+    <div class="row q-col-gutter-sm q-mb-md">
+      <div class="col-6">
+        <q-card class="bg-secondary text-white text-center q-pa-sm">
+          <div class="text-caption">Ativos</div>
+          <div class="text-h5 text-weight-bold">{{ activeOrdersCount }}</div>
+        </q-card>
       </div>
-      <q-badge :label="activeOrdersCount + ' Ativos'" color="secondary" class="q-px-sm q-py-xs" />
+      <div class="col-6">
+        <q-card class="bg-green text-white text-center q-pa-sm">
+          <div class="text-caption">Entregues Hoje</div>
+          <div class="text-h5 text-weight-bold">{{ completedTodayCount }}</div>
+        </q-card>
+      </div>
     </div>
 
     <div v-if="ordersStore.loading" class="flex flex-center q-pa-xl">
@@ -14,21 +21,21 @@
 
     <div v-else-if="orders.length === 0" class="flex flex-center q-pa-xl column text-grey-6">
       <q-icon name="auto_stories" size="80px" />
-      <div class="text-h6 q-mt-md">Nenhum pedido atribuído</div>
-      <div class="text-caption">Aguarde novas entregas no painel admin.</div>
+      <div class="text-h6 q-mt-md text-center">Nenhuma entrega ativa no momento</div>
+      <div class="text-caption text-center">Aguarde novos pedidos no painel.</div>
     </div>
 
     <div v-else class="row q-col-gutter-md">
       <div v-for="order in orders" :key="order.id" class="col-12">
-        <q-card class="order-card-mobile shadow-3 saiu_para_entrega">
+        <q-card class="order-card-mobile shadow-3" :class="order.status">
           <q-card-section>
             <div class="row justify-between items-start">
               <div>
                 <div class="text-h6 text-weight-bold">#{{ order.id.slice(-6).toUpperCase() }}</div>
-                <div class="text-caption">Em entrega</div>
+                <div class="text-caption">{{ order.status === 'entregue' ? 'Entrega concluída' : 'Em entrega' }}</div>
               </div>
-              <q-chip color="purple" text-color="white" dense icon="delivery_dining">
-                Rota de Entrega
+              <q-chip :color="getStatusColor(order.status)" text-color="white" dense :icon="order.status === 'entregue' ? 'check_circle' : 'delivery_dining'">
+                {{ getStatusLabel(order.status) }}
               </q-chip>
             </div>
             
@@ -44,7 +51,7 @@
 
           <q-separator inset />
 
-          <q-card-actions align="center" class="q-py-md">
+          <q-card-actions v-if="order.status !== 'entregue'" align="center" class="q-py-md">
             <q-btn
               color="positive"
               icon="check_circle"
@@ -95,7 +102,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from 'src/stores/authStore';
-import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
+import { useOrdersStore } from 'src/stores/ordersStore';
 import { useQuasar } from 'quasar';
 import { Timestamp } from 'firebase/firestore';
 
@@ -104,10 +111,34 @@ const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 
 const orders = computed(() => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   return ordersStore.orders
-    .filter(o => o.status === 'saiu_para_entrega')
+    .filter(o => {
+      if (o.status === 'saiu_para_entrega') return true;
+      if (o.status === 'entregue') {
+        const orderDate = o.updatedAt.toDate();
+        return orderDate >= today;
+      }
+      return false;
+    })
     .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds);
 });
+
+const activeOrdersCount = computed(() => ordersStore.orders.filter(o => o.status === 'saiu_para_entrega').length);
+
+const completedTodayCount = computed(() => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  return ordersStore.orders.filter(o => {
+    if (o.status !== 'entregue') return false;
+    const orderDate = o.updatedAt.toDate();
+    return orderDate >= today;
+  }).length;
+});
+
 const markAsEntregue = async (orderId: string) => {
   const result = await ordersStore.updateOrderStatus(orderId, 'entregue');
   if (result.success) {
@@ -115,9 +146,8 @@ const markAsEntregue = async (orderId: string) => {
   }
 };
 
-const formatDate = (timestamp: Timestamp) => {
-  return timestamp.toDate().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-};
+const getStatusColor = (status: string) => status === 'entregue' ? 'green' : 'purple';
+const getStatusLabel = (status: string) => status === 'entregue' ? 'Concluído' : 'Em Rota';
 
 onMounted(() => {
   if (authStore.user?.uid) {
@@ -140,6 +170,6 @@ onUnmounted(() => {
 }
 .order-card-mobile.entregue {
   border-left-color: #4caf50;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 </style>
