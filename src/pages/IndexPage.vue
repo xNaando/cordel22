@@ -3,8 +3,8 @@
     <div class="container q-pa-md q-mt-md">
       
       <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-xl q-pa-md categories-purple-bg shadow-10">
-        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center">
+      <div class="categories-wrapper q-mb-lg categories-purple-bg shadow-10 overflow-hidden">
+        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center categories-inner">
           
           <!-- Static "Todos" Category -->
           <div 
@@ -318,9 +318,11 @@ const goToCart = () => {
 }
 
 .categories-wrapper {
-  overflow-x: auto;
-  padding-bottom: 20px;
   border-radius: 30px;
+}
+
+.categories-inner {
+  padding: 40px 16px 20px;
 }
 
 .categories-purple-bg {
@@ -349,8 +351,6 @@ const goToCart = () => {
 
     span {
       color: #f1c207 !important;
-      text-decoration: underline;
-      text-underline-offset: 8px;
     }
   }
 }
