@@ -15,6 +15,7 @@ interface AuthState {
     isDriver: boolean;
     driverData: any | null;
     initialized: boolean;
+    driverListenerUnsubscribe: (() => void) | null;
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -24,7 +25,8 @@ export const useAuthStore = defineStore('auth', {
         isAdmin: false,
         isDriver: false,
         driverData: null,
-        initialized: false
+        initialized: false,
+        driverListenerUnsubscribe: null
     }),
 
     getters: {
@@ -85,9 +87,12 @@ export const useAuthStore = defineStore('auth', {
         // Logout
         async logout() {
             try {
+                this.stopDriverRealtimeListener();
                 await signOut(auth);
                 this.user = null;
                 this.isAdmin = false;
+                this.isDriver = false;
+                this.driverData = null;
                 return { success: true };
             } catch (error: any) {
                 console.error('Erro no logout:', error);
@@ -98,40 +103,102 @@ export const useAuthStore = defineStore('auth', {
         // Inicializar listener de autenticação
         initAuthListener() {
             onAuthStateChanged(auth, async (user) => {
+                console.log('STATUS AUTH:', {
+                    user: user?.email,
+                    isAdmin: this.isAdmin,
+                    isDriver: this.isDriver
+                });
+
                 this.user = user;
 
                 if (user) {
                     const { doc, getDoc } = await import('firebase/firestore');
                     const { db } = await import('src/boot/firebase');
 
-                    // 1. Tentar verificar se é motoqueiro
-                    const driverDoc = await getDoc(doc(db, 'drivers', user.uid));
-                    if (driverDoc.exists() && driverDoc.data().active) {
-                        this.isDriver = true;
-                        this.driverData = { id: driverDoc.id, ...driverDoc.data() };
-                        this.isAdmin = false;
-                    }
-                    // 2. Se não for motoqueiro, verificar se é admin
-                    // (Aqui assumimos que se o email for o do admin, ele é admin)
-                    // Num sistema real, usaríamos Custom Claims ou uma coleção admin
-                    else if (user.email === 'admin@admin.com') { // Ajuste conforme o email real do admin
+                    // 1. Prioridade absoluta para o Admin (Email fixo)
+                    const userEmail = user.email?.toLowerCase();
+                    if (userEmail === 'admin@admin.com') {
+                        console.log('>> SESSÃO ADMIN CONFIRMADA');
                         this.isAdmin = true;
                         this.isDriver = false;
+                        this.driverData = null;
+                        this.stopDriverRealtimeListener();
+                    }
+                    // 2. Outros usuários (Motoqueiros ou Clientes)
+                    else {
+                        const driverDoc = await getDoc(doc(db, 'drivers', user.uid));
+                        if (driverDoc.exists() && driverDoc.data()?.active) {
+                            console.log('>> SESSÃO MOTOQUEIRO CONFIRMADA');
+                            this.isDriver = true;
+                            this.isAdmin = false;
+                            this.driverData = { id: driverDoc.id, ...driverDoc.data() };
+                            this.startDriverRealtimeListener(user.uid);
+                        } else if (driverDoc.exists() && !driverDoc.data()?.active) {
+                            console.log('>> MOTOQUEIRO INATIVO -> LOGOUT');
+                            this.logout();
+                        } else {
+                            this.isAdmin = false;
+                            this.isDriver = false;
+                            this.driverData = null;
+                        }
                     }
                 } else {
                     this.isAdmin = false;
                     this.isDriver = false;
                     this.driverData = null;
+                    this.stopDriverRealtimeListener();
                 }
 
                 this.initialized = true;
 
-                // Se não houver usuário e não for rota admin/driver, fazer login anônimo
-                const path = window.location.pathname;
-                if (!user && !path.startsWith('/admin') && !path.startsWith('/driver')) {
+                // Fluxo anônimo apenas se não for rota de login/admin/driver
+                const hash = window.location.hash;
+                if (!user && !hash.startsWith('#/admin') && !hash.startsWith('#/driver')) {
                     this.loginAnonymous();
                 }
             });
+        },
+
+        // Listener em tempo real para o status do motoqueiro
+        async startDriverRealtimeListener(uid: string) {
+            if (this.driverListenerUnsubscribe) return;
+
+            const { doc, onSnapshot } = await import('firebase/firestore');
+            const { db } = await import('src/boot/firebase');
+
+            this.driverListenerUnsubscribe = onSnapshot(doc(db, 'drivers', uid), (docSnap) => {
+                const data = docSnap.data();
+                console.log('Real-time update for driver:', uid, 'Active:', data?.active);
+
+                // Se o documento sumiu ou ficou inativo
+                if (!docSnap.exists() || !data?.active) {
+                    // SÓ desloga e redireciona se o usuário ainda for motoqueiro E NÃO FOR ADMIN
+                    if (this.isDriver && !this.isAdmin) {
+                        console.log('SESSÃO FINALIZADA: Motoqueiro desativado/excluído.');
+
+                        this.stopDriverRealtimeListener();
+                        this.isDriver = false;
+                        this.driverData = null;
+
+                        signOut(auth);
+
+                        const currentHash = window.location.hash;
+                        if (currentHash.startsWith('#/driver')) {
+                            window.location.href = '/#/driver/login';
+                            window.location.reload();
+                        }
+                    }
+                } else {
+                    this.driverData = { id: docSnap.id, ...data };
+                }
+            });
+        },
+
+        stopDriverRealtimeListener() {
+            if (this.driverListenerUnsubscribe) {
+                this.driverListenerUnsubscribe();
+                this.driverListenerUnsubscribe = null;
+            }
         },
 
         // Login do motoqueiro
