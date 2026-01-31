@@ -39,8 +39,21 @@ export const useAuthStore = defineStore('auth', {
             this.loading = true;
             try {
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+                // Verificar se o usuário é um motoqueiro
+                const { doc, getDoc } = await import('firebase/firestore');
+                const { db } = await import('src/boot/firebase');
+                const driverDoc = await getDoc(doc(db, 'drivers', userCredential.user.uid));
+
+                if (driverDoc.exists()) {
+                    // É um motoqueiro tentando entrar no admin
+                    await signOut(auth);
+                    return { success: false, error: 'Acesso negado: Este login é restrito para administradores' };
+                }
+
                 this.user = userCredential.user;
                 this.isAdmin = true;
+                this.isDriver = false;
                 return { success: true };
             } catch (error: any) {
                 console.error('Erro no login do admin:', error);
@@ -135,6 +148,7 @@ export const useAuthStore = defineStore('auth', {
                 if (driverDoc.exists() && driverDoc.data().active) {
                     this.user = userCredential.user;
                     this.isDriver = true;
+                    this.isAdmin = false;
                     this.driverData = { id: driverDoc.id, ...driverDoc.data() };
                     return { success: true };
                 } else {
