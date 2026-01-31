@@ -81,33 +81,15 @@
         </q-list>
       </q-btn-dropdown>
 
-      <q-btn-dropdown
-        v-if="order.status === 'preparando' || order.status === 'pendente'"
-        color="secondary"
-        label="Atribuir Motoqueiro"
-        icon="person_add"
+      <q-btn
+        v-if="order.driverId"
+        color="negative"
+        outline
+        label="Desvincular Motoqueiro"
+        icon="person_remove"
         class="full-width"
-      >
-        <q-list>
-          <q-item
-            v-for="driver in activeDrivers"
-            :key="driver.id"
-            clickable
-            v-close-popup
-            @click="handleAssignDriver(driver)"
-          >
-            <q-item-section avatar>
-              <q-icon name="delivery_dining" />
-            </q-item-section>
-            <q-item-section>
-              <q-item-label>{{ driver.name }}</q-item-label>
-            </q-item-section>
-          </q-item>
-          <q-item v-if="activeDrivers.length === 0">
-            <q-item-section class="text-italic text-grey">Nenhum motoqueiro ativo</q-item-section>
-          </q-item>
-        </q-list>
-      </q-btn-dropdown>
+        @click="$emit('unassign-driver', order.id)"
+      />
     </q-card-actions>
   </q-card>
 </template>
@@ -127,14 +109,10 @@ const props = withDefaults(defineProps<Props>(), {
   showActions: false
 });
 
-const emit = defineEmits(['update-status', 'assign-driver']);
+const emit = defineEmits(['update-status', 'unassign-driver']);
 
 const driversStore = useDriversStore();
 const activeDrivers = computed(() => driversStore.drivers.filter(d => d.active));
-
-const handleAssignDriver = (driver: Driver) => {
-  emit('assign-driver', props.order.id, driver.id, driver.name);
-};
 
 const availableStatuses = [
   { value: 'pendente', label: 'Pendente', icon: 'schedule', color: 'orange' },

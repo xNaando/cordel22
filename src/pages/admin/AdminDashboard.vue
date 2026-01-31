@@ -175,11 +175,56 @@
             :order="order"
             :show-actions="true"
             @update-status="handleUpdateStatus"
-            @assign-driver="handleAssignDriver"
+            @unassign-driver="handleUnassignDriver"
           />
         </div>
       </div>
     </div>
+
+    <!-- Dialog para Selecionar Motoqueiro ao mudar status -->
+    <q-dialog v-model="showDriverSelector" persistent>
+      <q-card style="min-width: 350px; border-radius: 16px;">
+        <q-card-section class="bg-primary text-white row items-center">
+          <div class="text-h6">Selecionar Motoqueiro</div>
+          <q-space />
+          <q-btn icon="close" flat round dense v-close-popup />
+        </q-card-section>
+
+        <q-separator />
+
+        <q-card-section class="q-pa-none">
+          <q-list separator>
+            <q-item
+              v-for="driver in activeDrivers"
+              :key="driver.id"
+              clickable
+              v-close-popup
+              @click="confirmAssignDriver(driver)"
+              class="q-py-md"
+            >
+              <q-item-section avatar>
+                <q-avatar color="secondary" text-color="white" icon="delivery_dining" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label class="text-weight-bold">{{ driver.name }}</q-item-label>
+                <q-item-label caption>{{ driver.phone }}</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="chevron_right" />
+              </q-item-section>
+            </q-item>
+
+            <q-item v-if="activeDrivers.length === 0" class="q-pa-lg text-center">
+              <q-item-section>
+                <q-icon name="sentiment_dissatisfied" size="48px" color="grey-5" />
+                <div class="text-grey-7 q-mt-sm">Nenhum motoqueiro ativo encontrado</div>
+                <q-btn flat color="primary" label="Gerenciar Motoqueiros" to="/admin/drivers" class="q-mt-sm" />
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
@@ -202,9 +247,12 @@ const settingsStore = useSettingsStore();
 const driversStore = useDriversStore();
 
 const filterTab = ref<string>('all');
+const showDriverSelector = ref(false);
+const selectedOrderId = ref<string | null>(null);
 
 // Computed properties
 const orders = computed(() => ordersStore.orders);
+const activeDrivers = computed(() => driversStore.drivers.filter(d => d.active));
 
 const filteredOrders = computed(() => {
   if (filterTab.value === 'all') {
@@ -220,13 +268,15 @@ const totalOrders = computed(() => orders.value.length);
 
 // Methods
 const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
+  if (newStatus === 'saiu_para_entrega') {
+    selectedOrderId.value = orderId;
+    showDriverSelector.value = true;
+    return;
+  }
+
   const result = await ordersStore.updateOrderStatus(orderId, newStatus);
   
   if (result.success) {
-    if (newStatus === 'saiu_para_entrega') {
-       // Logic to handle auto-assignment if needed, 
-       // but we'll use a specific action for assignment.
-    }
     $q.notify({
       message: 'Status atualizado com sucesso!',
       color: 'positive',
@@ -242,16 +292,19 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
   }
 };
 
-const handleAssignDriver = async (orderId: string, driverId: string, driverName: string) => {
-  const result = await ordersStore.assignDriver(orderId, driverId, driverName);
+const confirmAssignDriver = async (driver: any) => {
+  if (!selectedOrderId.value) return;
+
+  const result = await ordersStore.assignDriver(selectedOrderId.value, driver.id, driver.name);
   
   if (result.success) {
     $q.notify({
-      message: `Pedido atribuído a ${driverName}`,
+      message: `Pedido atribuído a ${driver.name}`,
       color: 'positive',
       icon: 'delivery_dining',
       position: 'top'
     });
+    selectedOrderId.value = null;
   } else {
     $q.notify({
       message: 'Erro ao atribuir motoqueiro',
@@ -259,6 +312,29 @@ const handleAssignDriver = async (orderId: string, driverId: string, driverName:
       icon: 'error'
     });
   }
+};
+
+const handleUnassignDriver = async (orderId: string) => {
+  $q.dialog({
+    title: 'Desvincular Motoqueiro',
+    message: 'Deseja realmente remover o motoqueiro deste pedido? O status do pedido continuará o mesmo.',
+    cancel: true,
+    persistent: true
+  }).onOk(async () => {
+    const result = await ordersStore.unassignDriver(orderId);
+    if (result.success) {
+      $q.notify({
+        message: 'Motoqueiro desvinculado com sucesso!',
+        color: 'info',
+        icon: 'person_remove'
+      });
+    } else {
+      $q.notify({
+        message: 'Erro ao desvincular motoqueiro',
+        color: 'negative'
+      });
+    }
+  });
 };
 
 const toggleStore = async (val: boolean) => {

@@ -160,6 +160,25 @@ export const useOrdersStore = defineStore('orders', {
             }
         },
 
+        async unassignDriver(orderId: string) {
+            try {
+                const { deleteField } = await import('firebase/firestore');
+                const orderRef = doc(db, 'orders', orderId);
+                await updateDoc(orderRef, {
+                    driverId: deleteField(),
+                    driverName: deleteField(),
+                    // Voltamos para preparando se desvincular? 
+                    // O usuário não especificou, mas geralmente faz sentido se não saiu ainda.
+                    // Vamos manter o status atual e apenas remover o vínculo por enquanto.
+                    updatedAt: Timestamp.now()
+                });
+                return { success: true };
+            } catch (error: any) {
+                console.error('Erro ao desvincular motoqueiro:', error);
+                return { success: false, error: error.message };
+            }
+        },
+
         // Listener em tempo real para todos os pedidos (admin)
         startOrdersListener() {
             // Se já existe um listener, não criar outro
