@@ -1,14 +1,9 @@
 <template>
   <q-page class="menu-page">
-    <div class="page-header">
-      <h1 class="text-h3 text-weight-bold text-white q-mb-md">Cardápio</h1>
-      <p class="text-h6 text-white-70">Escolha seus produtos favoritos</p>
-    </div>
-
-    <div class="container q-pa-md">
+    <div class="container q-pa-md q-mt-md">
       
       <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-xl glass-container q-pa-md">
+      <div class="categories-wrapper q-mb-xl q-pa-md categories-purple-bg shadow-10">
         <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center">
           
           <!-- Static "Todos" Category -->
@@ -17,10 +12,10 @@
             :class="{ 'active': selectedCategory === 'all' }"
             @click="selectCategory('all')"
           >
-            <q-avatar size="80px" class="category-avatar shadow-2">
+            <q-avatar size="100px" class="category-avatar shadow-5">
               <img src="/images/logo.png" style="object-fit: cover;">
             </q-avatar>
-            <span class="q-mt-sm text-weight-bold">Todos</span>
+            <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">Todos</span>
           </div>
 
           <!-- Dynamic Categories -->
@@ -31,10 +26,10 @@
             :class="{ 'active': selectedCategory === category.id }"
             @click="selectCategory(category.id)"
           >
-            <q-avatar size="80px" class="category-avatar shadow-2">
+            <q-avatar size="100px" class="category-avatar shadow-5">
               <img :src="category.image" style="object-fit: cover;">
             </q-avatar>
-            <span class="q-mt-sm text-weight-bold">{{ category.name }}</span>
+            <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">{{ category.name }}</span>
           </div>
 
         </div>
@@ -318,35 +313,52 @@ const goToCart = () => {
   margin: 0 auto;
 }
 
-/* Category Filter Styles */
 .categories-wrapper {
   overflow-x: auto;
-  padding-bottom: 10px;
+  padding-bottom: 20px;
+  border-radius: 30px;
+}
+
+.categories-purple-bg {
+  background: rgba(44, 17, 55, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(241, 194, 7, 0.3);
 }
 
 .category-item {
-  opacity: 0.7;
-  transition: all 0.3s ease;
-  min-width: 100px;
+  opacity: 0.8;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  min-width: 120px;
   
   &:hover {
     opacity: 1;
-    transform: translateY(-5px);
+    transform: translateY(-8px);
   }
 
   &.active {
     opacity: 1;
     
     .category-avatar {
-      border: 3px solid #f1c207; // Secondary color (Yellow)
-      transform: scale(1.1);
+      border: 4px solid #f1c207;
+      transform: scale(1.15);
+      box-shadow: 0 0 25px rgba(241, 194, 7, 0.6);
+    }
+
+    span {
+      color: #f1c207 !important;
+      text-decoration: underline;
+      text-underline-offset: 8px;
     }
   }
 }
 
+.text-shadow {
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
 .category-avatar {
-  transition: all 0.3s ease;
-  border: 3px solid transparent;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 3px solid rgba(255, 255, 255, 0.2);
 }
 
 .cart-fab {
