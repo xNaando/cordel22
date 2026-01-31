@@ -18,7 +18,7 @@
             @click="selectCategory('all')"
           >
             <q-avatar size="80px" class="category-avatar shadow-2">
-              <img src="/images/acai-300.jpg" style="object-fit: cover;">
+              <img src="/images/logo.png" style="object-fit: cover;">
             </q-avatar>
             <span class="q-mt-sm text-weight-bold">Todos</span>
           </div>
