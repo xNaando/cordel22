@@ -39,11 +39,14 @@
               </q-chip>
             </div>
             
-            <div class="q-mt-md">
-              <div class="text-subtitle2 text-weight-bold row items-center">
+            <div class="q-mt-sm">
+              <div class="text-subtitle1 text-weight-bold row items-center">
                 <q-icon name="person" class="q-mr-xs" /> {{ order.customerName }}
               </div>
-              <div class="text-primary text-weight-bold q-mt-xs text-h6">
+              <div class="text-subtitle2 text-grey-8 row items-center q-mt-xs">
+                <q-icon name="phone" class="q-mr-xs" /> {{ order.customerPhone }}
+              </div>
+              <div class="text-primary text-weight-bold q-mt-md text-h6">
                  <q-icon name="location_on" /> {{ order.customerAddress }}
               </div>
             </div>
