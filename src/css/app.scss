@@ -1,1 +1,23 @@
-// app global css in SCSS form
+body {
+    background-image: url('images/fundo.png');
+    background-size: 100% 100%;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+// Global text color adjustments for readability
+.text-white-70 {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+// Common glassmorphism effect for containers
+.glass-container {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+}
+
+.page-header {
+    background: linear-gradient(135deg, rgba(44, 17, 55, 0.95) 0%, rgba(118, 75, 162, 0.8) 100%) !important;
+}

@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md driver-dashboard bg-grey-1">
+  <q-page class="q-pa-md driver-dashboard">
     <div class="row q-col-gutter-sm q-mb-md">
       <div class="col-6">
         <q-card class="bg-secondary text-white text-center q-pa-sm">
@@ -168,9 +168,15 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.driver-dashboard {
+  min-height: 100vh;
+}
+
 .order-card-mobile {
   border-radius: 16px;
   border-left: 6px solid #ccc;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(4px);
 }
 .order-card-mobile.saiu_para_entrega {
   border-left-color: #9c27b0;

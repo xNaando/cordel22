@@ -8,7 +8,7 @@
     <div class="container q-pa-md">
       
       <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-xl">
+      <div class="categories-wrapper q-mb-xl glass-container q-pa-md">
         <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center">
           
           <!-- Static "Todos" Category -->
@@ -299,12 +299,11 @@ const goToCart = () => {
 
 <style scoped lang="scss">
 .menu-page {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2c1137 0%, #3d1c4a 100%);
   padding: 60px 24px 40px;
   text-align: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -339,7 +338,7 @@ const goToCart = () => {
     opacity: 1;
     
     .category-avatar {
-      border: 3px solid #764ba2; // Primary color
+      border: 3px solid #f1c207; // Secondary color (Yellow)
       transform: scale(1.1);
     }
   }

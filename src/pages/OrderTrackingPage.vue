@@ -1,5 +1,5 @@
 <template>
-  <q-page class="tracking-page">
+  <q-page class="q-pa-md driver-dashboard">
     <div class="page-header">
       <h1 class="text-h3 text-weight-bold text-white">Acompanhar Pedido</h1>
     </div>
@@ -139,13 +139,12 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
-.tracking-page {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+.driver-dashboard {
   min-height: 100vh;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2c1137 0%, #3d1c4a 100%);
   padding: 40px 24px;
   text-align: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -160,5 +159,12 @@ onUnmounted(() => {
 .status-card {
   border-radius: 16px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.order-card-mobile {
+  border-radius: 16px;
+  border-left: 6px solid #ccc;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(4px);
 }
 </style>

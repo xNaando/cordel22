@@ -380,12 +380,11 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .dashboard-page {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2c1137 0%, #3d1c4a 100%);
   padding: 30px 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
@@ -410,23 +409,23 @@ onUnmounted(() => {
   }
 
   &.stat-pending {
-    background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
-    color: white;
+    background: linear-gradient(135deg, #f1c207 0%, #d4a706 100%);
+    color: #2c1137;
   }
 
   &.stat-preparing {
-    background: linear-gradient(135deg, #42A5F5 0%, #1E88E5 100%);
+    background: linear-gradient(135deg, #3d1c4a 0%, #2c1137 100%);
     color: white;
   }
 
   &.stat-delivery {
-    background: linear-gradient(135deg, #AB47BC 0%, #8E24AA 100%);
+    background: linear-gradient(135deg, #2c1137 0%, #1a0a21 100%);
     color: white;
   }
 
   &.stat-total {
-    background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%);
-    color: white;
+    background: linear-gradient(135deg, #f1c207 0%, #d4a706 100%);
+    color: #2c1137;
   }
 }
 </style>

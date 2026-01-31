@@ -172,6 +172,8 @@ const formatDate = (timestamp: Timestamp): string => {
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(4px);
 
   &:hover {
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
