@@ -12,9 +12,11 @@
             :class="{ 'active': selectedCategory === 'all' }"
             @click="selectCategory('all')"
           >
-            <q-avatar size="100px" class="category-avatar shadow-5">
-              <img src="/images/logo.png" style="object-fit: cover;">
-            </q-avatar>
+            <q-avatar 
+              size="100px" 
+              class="category-avatar shadow-5"
+              style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
+            />
             <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">Todos</span>
           </div>
 
@@ -26,9 +28,11 @@
             :class="{ 'active': selectedCategory === category.id }"
             @click="selectCategory(category.id)"
           >
-            <q-avatar size="100px" class="category-avatar shadow-5">
-              <img :src="category.image" style="object-fit: cover;">
-            </q-avatar>
+            <q-avatar 
+              size="100px" 
+              class="category-avatar shadow-5"
+              :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
+            />
             <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">{{ category.name }}</span>
           </div>
 
@@ -339,9 +343,8 @@ const goToCart = () => {
     opacity: 1;
     
     .category-avatar {
-      border: 4px solid #f1c207;
+      box-shadow: 0 0 0 4px #f1c207, 0 0 25px rgba(241, 194, 7, 0.6);
       transform: scale(1.15);
-      box-shadow: 0 0 25px rgba(241, 194, 7, 0.6);
     }
 
     span {
@@ -358,7 +361,11 @@ const goToCart = () => {
 
 .category-avatar {
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  border: 3px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  box-sizing: border-box;
+  transform-origin: center;
+  overflow: hidden;
+  background-color: white; /* Fallback */
 }
 
 .cart-fab {
