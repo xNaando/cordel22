@@ -70,15 +70,27 @@
                 </q-item>
               </q-list>
               
-              <div class="row q-mt-sm">
-                <q-btn
-                  flat
-                  color="green"
-                  icon="phonelink_ring"
-                  label="Ligar para Cliente"
-                  class="full-width"
-                  :href="'tel:' + order.customerPhone"
-                />
+              <div class="row q-col-gutter-sm q-mt-sm">
+                <div class="col-6">
+                  <q-btn
+                    outline
+                    color="primary"
+                    icon="content_copy"
+                    label="Endereço"
+                    class="full-width"
+                    @click="copyToClipboard(order.customerAddress, 'Endereço copiado!')"
+                  />
+                </div>
+                <div class="col-6">
+                  <q-btn
+                    outline
+                    color="green"
+                    icon="content_copy"
+                    label="Telefone"
+                    class="full-width"
+                    @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')"
+                  />
+                </div>
               </div>
             </q-expansion-item>
           </q-card-section>
@@ -121,6 +133,23 @@ const completedTodayCount = computed(() => {
 
 const getStatusColor = (status: string) => status === 'entregue' ? 'green' : 'purple';
 const getStatusLabel = (status: string) => status === 'entregue' ? 'Concluído' : 'Em Rota';
+
+const copyToClipboard = (text: string, message: string) => {
+  navigator.clipboard.writeText(text).then(() => {
+    $q.notify({
+      message,
+      color: 'positive',
+      icon: 'check',
+      timeout: 2000
+    });
+  }).catch(() => {
+    $q.notify({
+      message: 'Erro ao copiar para a área de transferência',
+      color: 'negative',
+      icon: 'error'
+    });
+  });
+};
 
 onMounted(() => {
   if (authStore.user?.uid) {
