@@ -51,17 +51,6 @@
 
           <q-separator inset />
 
-          <q-card-actions v-if="order.status !== 'entregue'" align="center" class="q-py-md">
-            <q-btn
-              color="positive"
-              icon="check_circle"
-              label="FINALIZAR ENTREGA"
-              rounded
-              class="full-width text-weight-bold"
-              size="lg"
-              @click="markAsEntregue(order.id)"
-            />
-          </q-card-actions>
           
           <q-card-section class="q-pt-none">
             <q-expansion-item
@@ -129,12 +118,6 @@ const completedTodayCount = computed(() => {
   }).length;
 });
 
-const markAsEntregue = async (orderId: string) => {
-  const result = await ordersStore.updateOrderStatus(orderId, 'entregue');
-  if (result.success) {
-    $q.notify({ message: 'Pedido entregue com sucesso!', color: 'positive' });
-  }
-};
 
 const getStatusColor = (status: string) => status === 'entregue' ? 'green' : 'purple';
 const getStatusLabel = (status: string) => status === 'entregue' ? 'Concluído' : 'Em Rota';
