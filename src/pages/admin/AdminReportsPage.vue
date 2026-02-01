@@ -96,7 +96,7 @@
             </div>
             
             <div class="col-12 col-md-2 text-right">
-                <q-btn class="btn-gold full-width" icon="refresh" label="Filtrar" @click="calculateMetrics" :loading="loading" />
+                <q-btn class="btn-gold full-width" icon="restore" label="Limpar Filtros" @click="resetFilters" :loading="loading" />
             </div>
           </div>
         </q-card-section>
@@ -545,10 +545,16 @@ const getStatusColor = (status: string) => {
 };
 
 const calculateMetrics = () => {
-    // Logic mostly in computed, but this button can refresh data from store if needed
-    // The store is realtime, so usually not needed, but acts as a placebo or hard refresh
+    // Logic mostly in computed, but this func keeps existing for structure
     loading.value = true;
     setTimeout(() => loading.value = false, 500);
+};
+
+const resetFilters = () => {
+    startDate.value = date.formatDate(firstDay, 'DD/MM/YYYY');
+    endDate.value = date.formatDate(today, 'DD/MM/YYYY');
+    orderType.value = 'all';
+    selectedCategory.value = null;
 };
 
 // Lifecycle
