@@ -372,8 +372,8 @@ const filteredOrders = computed(() => {
 });
 
 // Metrics
-const totalSales = computed(() => filteredOrders.value.reduce((acc, o) => acc + o.total, 0));
-const totalOrders = computed(() => filteredOrders.value.length);
+const totalSales = computed(() => filteredOrders.value.filter(o => o.status === 'entregue').reduce((acc, o) => acc + o.total, 0));
+const totalOrders = computed(() => filteredOrders.value.filter(o => o.status === 'entregue').length);
 const averageTicket = computed(() => totalOrders.value ? totalSales.value / totalOrders.value : 0);
 
 const averageDeliveryTime = computed(() => {
