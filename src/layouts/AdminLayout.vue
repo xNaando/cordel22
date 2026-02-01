@@ -11,9 +11,9 @@
           class="q-mr-sm"
         />
 
-        <q-toolbar-title class="row items-center">
-          <q-icon name="admin_panel_settings" size="32px" class="q-mr-sm" />
-          <span :class="$q.screen.gt.xs ? 'text-h5' : 'text-h6'" class="text-weight-bold">Admin - Cordel Luzia</span>
+        <q-toolbar-title class="row items-center text-gold">
+          <q-icon name="manage_accounts" size="32px" class="q-mr-sm" />
+          <span :class="$q.screen.gt.xs ? 'text-h5' : 'text-h6'" class="text-weight-bold">Admin Cordel Luzia</span>
         </q-toolbar-title>
       </q-toolbar>
     </q-header>
