@@ -1,211 +1,213 @@
 <template>
-  <q-page class="cart-page">
-
-    <div class="container q-pa-md">
-      <div v-if="cart.length === 0" class="empty-cart">
-        <q-icon name="shopping_cart" size="120px" color="grey-5" />
-        <h3 class="text-h5 text-grey-7 q-mt-md">Seu carrinho está vazio</h3>
-        <q-btn
-          color="primary"
-          label="Ver Cardápio"
-          icon="restaurant_menu"
-          @click="$router.push('/')"
-          class="q-mt-md"
-          size="lg"
-        />
+  <q-page class="cart-page q-pb-xl"> <!-- Padding bottom for safe area / sticky footer -->
+    
+    <!-- Page Header -->
+    <div class="row justify-center q-mb-md">
+      <div class="col-12 col-md-8 col-lg-6 text-center">
+        <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
+            <h1 class="text-h4 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Meu Carrinho</h1>
+            <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Finalize seu pedido</p>
+        </div>
       </div>
+    </div>
 
-      <div v-else class="row q-col-gutter-lg">
-        <!-- Cart Items -->
+    <div class="container q-px-md">
+        
+      <!-- Empty State -->
+      <transition appear enter-active-class="animated fadeIn">
+        <div v-if="cart.length === 0" class="column items-center justify-center q-py-xl empty-state-container">
+            <div class="glass-purple q-pa-xl text-center shadow-10" style="border-radius: 30px; max-width: 500px">
+                <q-icon name="shopping_cart" size="100px" color="white" class="opacity-50 q-mb-md" />
+                <h3 class="text-h5 text-white text-weight-bold q-mt-md">Seu carrinho está vazio</h3>
+                <p class="text-white-70 q-mb-lg">Adicione itens deliciosos para prosseguir.</p>
+                <q-btn
+                class="btn-gold shadow-3 q-px-xl"
+                label="Ver Cardápio"
+                icon="restaurant_menu"
+                @click="$router.push('/')"
+                rounded
+                unelevated
+                size="lg"
+                />
+            </div>
+        </div>
+      </transition>
+
+      <div v-if="cart.length > 0" class="row q-col-gutter-lg q-mb-xl">
+        <!-- Cart Items Column -->
         <div class="col-12 col-md-7">
-          <q-card class="cart-items-card">
+          <q-card class="glass-purple shadow-10 cart-card">
             <q-card-section>
-              <h2 class="text-h5 text-weight-bold text-gold text-shadow">Itens do Pedido</h2>
-            </q-card-section>
+              <div class="row items-center q-mb-sm">
+                <q-icon name="list_alt" color="gold" size="sm" class="q-mr-sm" />
+                <h2 class="text-h6 text-weight-bold text-white q-my-none">Itens do Pedido</h2>
+              </div>
+              <q-separator color="white" dark class="opacity-20 q-mb-md" />
+            
+              <!-- Scrollable list wrapper if needed, but usually full height is better -->
+              <div class="column q-gutter-y-md">
+                  <q-slide-item 
+                    v-for="(item, index) in cart" 
+                    :key="index"
+                    @right="opt => onSlideRemove(opt, index)"
+                    right-color="negative"
+                    class="cart-item-slide rounded-borders"
+                  >
+                    <template v-slot:right>
+                        <div class="row items-center">
+                            <q-icon name="delete" /> Remover
+                        </div>
+                    </template>
 
-            <q-separator />
+                    <div class="row items-start q-pa-sm bg-item-glass rounded-borders relative-position">
+                         <!-- Image -->
+                        <q-avatar rounded size="80px" class="q-mr-md shadow-2">
+                            <q-img :src="item.product.image" :ratio="1" />
+                        </q-avatar>
 
-            <q-list>
-              <q-item v-for="(item, index) in cart" :key="index">
-                <q-item-section avatar>
-                  <q-avatar rounded size="80px">
-                    <img :src="item.product.image" :alt="item.product.name" />
-                  </q-avatar>
-                </q-item-section>
+                        <div class="col column justify-between full-height" style="min-height: 80px">
+                            <!-- Header -->
+                             <div class="row justify-between items-start">
+                                <span class="text-subtitle1 text-weight-bold text-white ellipsis-2-lines leading-tight col-11">
+                                    {{ item.product.name }}
+                                </span>
+                                <!-- Remove btn (desktop mainly) -->
+                                <q-btn 
+                                    flat round dense size="sm" 
+                                    icon="close" color="grey-5" 
+                                    class="absolute-top-right q-ma-xs desktop-only"
+                                    @click="removeItem(index)"
+                                />
+                             </div>
+                             
+                             <!-- Addons -->
+                             <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70 q-my-xs">
+                                <div v-for="addon in item.selectedAddons" :key="addon.id" class="row items-center">
+                                    <q-icon name="add" size="9px" color="gold" class="q-mr-xs" />
+                                    {{ addon.quantity }}x {{ addon.name }}
+                                </div>
+                             </div>
 
-                <q-item-section>
-                  <q-item-label class="text-weight-bold text-white">{{ item.product.name }}</q-item-label>
-                  <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70">
-                    <div v-for="addon in item.selectedAddons" :key="addon.id">
-                        + {{ addon.quantity }}x {{ addon.name }}
+                             <!-- Footer: Price & Quantity -->
+                             <div class="row justify-between items-end q-mt-auto">
+                                <span class="text-subtitle1 text-gold text-weight-bold">
+                                    R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}
+                                </span>
+
+                                <div class="quantity-control glass-control row items-center no-wrap">
+                                    <q-btn 
+                                        round dense flat 
+                                        icon="remove" size="sm" 
+                                        color="white"
+                                        @click="updateQuantity(index, item.quantity - 1)"
+                                    />
+                                    <span class="text-body1 text-white text-weight-bold q-mx-sm" style="min-width: 20px; text-align: center;">{{ item.quantity }}</span>
+                                    <q-btn 
+                                        round dense flat 
+                                        icon="add" size="sm" 
+                                        color="gold"
+                                        @click="updateQuantity(index, item.quantity + 1)"
+                                    />
+                                </div>
+                             </div>
+                        </div>
                     </div>
-                  </div>
-                  <q-item-label caption class="text-gold">R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}</q-item-label>
-                </q-item-section>
-
-                <q-item-section side>
-                  <div class="row items-center q-gutter-sm">
-                    <q-btn
-                      round
-                      dense
-                      flat
-                      icon="remove"
-                      @click="updateQuantity(index, item.quantity - 1)"
-                    />
-                    <span class="text-h6">{{ item.quantity }}</span>
-                    <q-btn
-                      round
-                      dense
-                      flat
-                      icon="add"
-                      @click="updateQuantity(index, item.quantity + 1)"
-                    />
-                    <q-btn
-                      round
-                      dense
-                      flat
-                      icon="delete"
-                      color="negative"
-                      @click="removeItem(index)"
-                    />
-                  </div>
-                </q-item-section>
-              </q-item>
-            </q-list>
+                  </q-slide-item>
+              </div>
+            </q-card-section>
           </q-card>
         </div>
 
-        <!-- Order Form -->
+        <!-- Order Form Column -->
         <div class="col-12 col-md-5">
-          <q-card class="order-form-card">
+          <q-card class="glass-purple shadow-10 cart-card">
             <q-card-section>
-              <h2 class="text-h5 text-weight-bold q-mb-md text-gold text-shadow">Dados para Entrega</h2>
+              <div class="row items-center q-mb-sm">
+                 <q-icon name="local_shipping" color="gold" size="sm" class="q-mr-sm" />
+                 <h2 class="text-h6 text-weight-bold text-white q-my-none">Entrega</h2>
+              </div>
+              <q-separator color="white" dark class="opacity-20 q-mb-md" />
 
               <q-form @submit="submitOrder" class="q-gutter-md">
+                 <!-- Customer Info -->
                 <div class="row q-col-gutter-sm">
                   <div class="col-12">
-                    <q-input
-                      v-model="customerName"
-                      label="Nome Completo"
-                      outlined
-                      :rules="[val => !!val || 'Nome é obrigatório']"
-                    >
-                      <template v-slot:prepend>
-                        <q-icon name="person" />
-                      </template>
+                    <q-input v-model="customerName" label="Nome Completo" outlined dark color="gold" class="input-premium" :rules="[val => !!val || 'Obrigatório']">
+                      <template v-slot:prepend><q-icon name="person" color="gold" /></template>
                     </q-input>
                   </div>
-                </div>
-
-                <div class="row q-col-gutter-sm">
                   <div class="col-12">
-                    <q-input
-                      v-model="customerPhone"
-                      label="Telefone"
-                      outlined
-                      mask="(##) #####-####"
-                      :rules="[val => !!val || 'Telefone é obrigatório']"
-                    >
-                      <template v-slot:prepend>
-                        <q-icon name="phone" />
-                      </template>
+                    <q-input v-model="customerPhone" label="Telefone / WhatsApp" outlined dark color="gold" class="input-premium" mask="(##) #####-####" :rules="[val => !!val || 'Obrigatório']">
+                      <template v-slot:prepend><q-icon name="phone" color="gold" /></template>
                     </q-input>
                   </div>
                 </div>
 
+                <!-- Address -->
                 <div class="row q-col-gutter-sm">
-                  <div class="col-12 col-md-5">
-                    <q-input
-                      v-model="addressCep"
-                      label="CEP (Opcional)"
-                      outlined
-                      mask="#####-###"
-                      unmasked-value
-                      :rules="[val => !val || val.length === 8 || 'CEP inválido']"
-                    >
-                      <template v-slot:append>
-                        <q-btn flat round icon="search" @click="fetchAddress" :loading="searchingCep" />
-                      </template>
-                    </q-input>
-                  </div>
-                  <div class="col-12 col-md-7">
-                     <q-input
-                      v-model="addressCity"
-                      label="Cidade"
-                      outlined
-                      :rules="[val => !!val || 'Cidade é obrigatória']"
-                    />
-                  </div>
+                   <div class="col-7">
+                        <q-input 
+                            v-model="addressCep" 
+                            label="CEP" 
+                            outlined dark color="gold" 
+                            class="input-premium" 
+                            mask="#####-###" unmasked-value
+                            :rules="[val => !val || val.length === 8 || 'Inválido']"
+                        >
+                             <template v-slot:append>
+                                <q-btn round dense flat icon="search" color="gold" @click="fetchAddress" :loading="searchingCep" />
+                             </template>
+                        </q-input>
+                   </div>
+                   <div class="col-5">
+                       <q-input v-model="addressNumber" label="Número" outlined dark color="gold" class="input-premium" :rules="[val => !!val || 'Obrigatório']" />
+                   </div>
                 </div>
 
                 <div class="row q-col-gutter-sm">
-                   <div class="col-12 col-md-9">
-                    <q-input
-                      v-model="addressStreet"
-                      label="Rua / Avenida"
-                      outlined
-                      :rules="[val => !!val || 'Rua é obrigatória']"
-                    />
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <q-input
-                      v-model="addressNumber"
-                      label="Nº"
-                      outlined
-                      :rules="[val => !!val || 'Obrigatório']"
-                    />
-                  </div>
-                </div>
-
-                <div class="row q-col-gutter-sm">
-                  <div class="col-12 col-md-6">
-                    <q-input
-                      v-model="addressNeighborhood"
-                      label="Bairro"
-                      outlined
-                      :rules="[val => !!val || 'Bairro é obrigatório']"
-                    />
-                  </div>
-                   <div class="col-12 col-md-6">
-                    <q-input
-                      v-model="addressComplement"
-                      label="Complemento (Opcional)"
-                      outlined
-                    />
-                  </div>
-                </div>
-
-                <div class="hidden">
-                    <q-input v-model="addressState" />
-                </div>
-
-                <q-separator />
-
-                <div class="total-section">
-                  <div class="row items-center justify-between q-mb-md">
-                    <span class="text-h6 text-white text-shadow">Total</span>
-                    <span class="text-h5 text-gold text-weight-bold text-shadow">
-                      R$ {{ cartTotal.toFixed(2) }}
-                    </span>
-                  </div>
-
-
-
-                  <q-btn
-                    type="submit"
-                    label="Finalizar Pedido"
-                    icon="check_circle"
-                    size="lg"
-                    class="full-width btn-gold shadow-10"
-                    :loading="loading"
-                    :disable="!settingsStore.storeOpen"
-                  />
+                    <div class="col-12">
+                         <q-input v-model="addressStreet" label="Rua" outlined dark color="gold" class="input-premium" :rules="[val => !!val || 'Obrigatório']" />
+                    </div>
+                    <div class="col-12">
+                        <q-input v-model="addressNeighborhood" label="Bairro" outlined dark color="gold" class="input-premium" :rules="[val => !!val || 'Obrigatório']" />
+                    </div>
+                    <div class="col-12">
+                        <q-input v-model="addressComplement" label="Complemento / Ponto de Ref." outlined dark color="gold" class="input-premium" />
+                    </div>
+                     <!-- Hidden City -->
+                    <div class="col-12 hidden">
+                         <q-input v-model="addressCity" label="Cidade" />
+                    </div>
                 </div>
               </q-form>
             </q-card-section>
           </q-card>
         </div>
       </div>
+    
+      <!-- Sticky Footer Mobile / Standard Footer Desktop -->
+      <transition appear enter-active-class="animated fadeInUp">
+          <div v-if="cart.length > 0" class="cart-footer glass-purple-solid shadow-up-10 row items-center justify-between q-pa-md fixed-bottom z-top">
+              <div class="column">
+                  <span class="text-caption text-white-70">Total do Pedido</span>
+                  <span class="text-h5 text-gold text-weight-bolder">{{ formatCurrency(cartTotal) }}</span>
+              </div>
+              
+              <q-btn
+                label="Finalizar"
+                icon-right="check_circle"
+                class="btn-gold q-px-lg shadow-3"
+                rounded
+                size="lg"
+                :loading="loading"
+                :disable="!settingsStore.storeOpen"
+                @click="submitOrder"
+              />
+          </div>
+      </transition>
+      
+      <!-- Spacer for footer -->
+      <div class="q-pa-xl"></div>
     </div>
   </q-page>
 </template>
@@ -246,17 +248,47 @@ const loading = ref(false);
 const searchingCep = ref(false);
 
 const updateQuantity = (index: number, quantity: number) => {
+  if (quantity < 1) {
+      // Optional: prompt to confirm removal? For now, we allow 1 as min in +/- buttons logic
+      // But if standard is to remove on 0:
+      // productsStore.updateQuantity(index, 0); // Logic typically handles removal inside store or we check here
+      return; 
+  }
   productsStore.updateQuantity(index, quantity);
 };
 
 const removeItem = (index: number) => {
   productsStore.removeFromCart(index);
   $q.notify({
-    message: 'Item removido do carrinho',
-    color: 'info',
-    icon: 'info',
-    position: 'top'
+    message: 'Item removido',
+    color: 'dark',
+    icon: 'delete',
+    position: 'top',
+    timeout: 1000,
+    classes: 'glass-positive' // Reusing style name for consistency
   });
+};
+
+// Handle slide remove action
+const onSlideRemove = ({ reset }, index: number) => {
+    $q.dialog({
+        title: 'Remover Item',
+        message: 'Deseja remover este item do carrinho?',
+        class: 'glass-purple border-gold',
+        dark: true,
+        cancel: true,
+        persistent: true,
+        ok: { label: 'Sim', color: 'gold', textColor: 'dark' },
+        cancel: { label: 'Não', color: 'grey', flat: true }
+    }).onOk(() => {
+        removeItem(index);
+    }).onCancel(() => {
+        reset(); // Reset slide position
+    });
+};
+
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 };
 
 const fetchAddress = async () => {
@@ -275,8 +307,7 @@ const fetchAddress = async () => {
        addressNeighborhood.value = data.bairro;
        addressCity.value = data.localidade;
        addressState.value = data.uf;
-       // Focus on Number field properly if possible, or just notify
-       $q.notify({ message: 'Endereço encontrado!', color: 'positive', position: 'top' });
+       $q.notify({ message: 'Endereço encontrado!', color: 'positive', position: 'top', icon: 'check' });
     }
   } catch (error) {
     $q.notify({ message: 'Erro ao buscar CEP', color: 'negative' });
@@ -286,114 +317,76 @@ const fetchAddress = async () => {
 };
 
 const submitOrder = async () => {
+    // Basic validation
   if (!customerName.value || !customerPhone.value || !addressStreet.value || !addressNumber.value || !addressNeighborhood.value) {
-      $q.notify({ message: 'Preencha todos os campos obrigatórios', color: 'warning' });
+      $q.notify({ message: 'Preencha todos os campos obrigatórios', color: 'warning', icon: 'warning' });
       return;
   }
   
-  console.log('Iniciando submitOrder');
-  
   const formattedAddress = `${addressStreet.value}, ${addressNumber.value} - ${addressNeighborhood.value}, ${addressCity.value} - ${addressState.value}` + (addressComplement.value ? ` (${addressComplement.value})` : '');
 
-  
-  // Verificar se o usuário está autenticado
+  // Auth Handling
   if (!authStore.isAuthenticated) {
-    console.log('Usuário não autenticado. Tentando login anônimo...');
-    $q.notify({
-      message: 'Aguarde, conectando...',
-      color: 'warning',
-      icon: 'hourglass_empty',
-      position: 'top',
-      timeout: 1000
-    });
-    
-    // Tentar fazer login anônimo
+    $q.notify({ message: 'Conectando...', color: 'secondary', icon: 'cloud_sync', timeout: 1000 });
     loading.value = true;
     try {
       const authResult = await authStore.loginAnonymous();
-      console.log('Resultado login anônimo:', authResult);
-      
       if (!authResult.success) {
-        $q.notify({
-          message: 'Erro ao conectar: ' + (authResult.error || 'Desconhecido'),
-          color: 'negative',
-          icon: 'error'
-        });
+        $q.notify({ message: 'Erro de conexão', color: 'negative' });
         loading.value = false;
         return;
       }
-      
-      // Aguardar um pouco para garantir que o userId está disponível
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Wait for auth prop to propagate
+      await new Promise(r => setTimeout(r, 500));
     } catch (e) {
-      console.error('Exceção no login anônimo:', e);
       loading.value = false;
       return;
     }
   }
 
-  console.log('UserId:', authStore.userId);
   if (!authStore.userId) {
-    console.error('UserId não encontrado após tentativa de login');
-    $q.notify({
-      message: 'Erro ao identificar usuário. Tente recarregar a página.',
-      color: 'negative',
-      icon: 'error'
-    });
-    loading.value = false;
-    return;
+      $q.notify({ message: 'Erro de autenticação.', color: 'negative' });
+      loading.value = false;
+      return;
   }
 
   loading.value = true;
 
   try {
-    console.log('Enviando pedido para store...');
     const result = await ordersStore.createOrder(
       authStore.userId,
       customerName.value,
       customerPhone.value,
       formattedAddress,
-      JSON.parse(JSON.stringify(cart.value)) // Clone to avoid Proxy issues
+      JSON.parse(JSON.stringify(cart.value))
     );
-    console.log('Resultado createOrder:', result);
 
     loading.value = false;
 
     if (result.success && result.orderId) {
-      console.log('Pedido criado com sucesso ID:', result.orderId);
       $q.notify({
-        message: 'Pedido realizado com sucesso!',
+        message: 'Pedido realizado!',
         color: 'positive',
         icon: 'check_circle',
-        position: 'top'
+        position: 'top',
+        classes: 'glass-positive'
       });
-
       productsStore.clearCart();
       router.push({ path: '/pedidos', query: { selected: result.orderId } });
     } else {
-      console.error('Falha ao criar pedido:', result.error);
-      $q.notify({
-        message: result.error || 'Erro ao criar pedido.',
-        color: 'negative',
-        icon: 'error'
-      });
+      $q.notify({ message: result.error || 'Erro ao criar pedido.', color: 'negative' });
     }
   } catch (error: any) {
     loading.value = false;
-    console.error('Erro crítico no submitOrder:', error);
-    $q.notify({
-      message: 'Erro inesperado: ' + (error.message || error),
-      color: 'negative',
-      icon: 'error'
-    });
+    $q.notify({ message: 'Erro inesperado.', color: 'negative' });
   }
 };
 
-// Garantir que o usuário está autenticado quando a página carrega
-onMounted(async () => {
+onMounted(() => {
   settingsStore.startSettingsListener();
+  // Auto-login if needed
   if (!authStore.isAuthenticated && !authStore.isAdmin) {
-    await authStore.loginAnonymous();
+    authStore.loginAnonymous();
   }
 });
 
@@ -407,24 +400,60 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
+.cart-card {
+    border-radius: 20px;
 }
 
-.empty-cart {
-  text-align: center;
-  padding: 80px 20px;
+.decoration-lines {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &::before, &::after {
+        content: ""; height: 1px; width: 40px; background: #f1c207; margin: 0 10px; opacity: 0.6;
+    }
 }
 
-.cart-items-card,
-.order-form-card {
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.glass-control {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2px;
 }
 
-.total-section {
-  padding-top: 16px;
+.bg-item-glass {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.rounded-borders {
+    border-radius: 12px;
+}
+
+.text-white-70 { color: rgba(255, 255, 255, 0.7); }
+.opacity-20 { opacity: 0.2; }
+.opacity-50 { opacity: 0.5; }
+.opacity-80 { opacity: 0.8; }
+
+.leading-tight { line-height: 1.1; }
+
+.cart-footer {
+    border-top: 1px solid rgba(241, 194, 7, 0.3);
+}
+
+.glass-purple-solid {
+    background: #2c1137; /* Fallback */
+    background: rgba(44, 17, 55, 0.98);
+    backdrop-filter: blur(10px);
+}
+
+// Mobile optimization for sticky footer safe area
+@media (max-width: 599px) {
+    .cart-page {
+        padding-bottom: 90px;
+    }
+}
+
+// Input styles override helper
+:deep(.input-premium .q-field__control) {
+    background: rgba(0, 0, 0, 0.2) !important;
 }
 </style>

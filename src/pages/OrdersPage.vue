@@ -1,15 +1,15 @@
 <template>
-  <q-page class="q-pa-md orders-page">
-    <div class="row justify-center q-mb-lg">
+  <q-page class="orders-page">
+    <div class="row justify-center q-mb-md">
       <div class="col-12 col-md-8 col-lg-6 text-center">
         <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
-            <h1 class="text-h3 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Meus Pedidos</h1>
+            <h1 class="text-h4 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Meus Pedidos</h1>
             <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Histórico e Acompanhamento</p>
         </div>
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-pa-md">
       <!-- Loading State -->
       <div v-if="loading" class="column items-center justify-center q-py-xl">
         <q-spinner-orbit color="gold" size="80px" />

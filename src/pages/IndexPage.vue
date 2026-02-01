@@ -1,5 +1,14 @@
 <template>
   <q-page class="menu-page">
+    <div class="row justify-center q-mb-lg">
+      <div class="col-12 col-md-8 col-lg-6 text-center">
+        <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
+            <h1 class="text-h4 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Cardápio</h1>
+            <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Nossas Delícias</p>
+        </div>
+      </div>
+    </div>
+
     <div class="container q-pa-md">
       
       <!-- Categories Filter (Bolotas) -->

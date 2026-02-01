@@ -99,3 +99,28 @@ body {
 .q-item__label--caption {
     color: rgba(255, 255, 255, 0.7) !important;
 }
+
+// Global helpers
+.opacity-50 {
+    opacity: 0.5;
+}
+
+.opacity-80 {
+    opacity: 0.8;
+}
+
+.decoration-lines {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::before,
+    &::after {
+        content: "";
+        height: 1px;
+        width: 40px;
+        background: #f1c207;
+        margin: 0 10px;
+        opacity: 0.6;
+    }
+}
