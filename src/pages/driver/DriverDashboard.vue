@@ -1,105 +1,147 @@
 <template>
-  <q-page class="q-pa-md driver-dashboard">
-    <div class="row q-col-gutter-sm q-mb-md">
-      <div class="col-6">
-        <q-card class="bg-secondary text-white text-center q-pa-sm">
-          <div class="text-caption">Ativos</div>
-          <div class="text-h5 text-weight-bold">{{ activeOrdersCount }}</div>
-        </q-card>
-      </div>
-      <div class="col-6">
-        <q-card class="bg-green text-white text-center q-pa-sm">
-          <div class="text-caption">Entregues Hoje</div>
-          <div class="text-h5 text-weight-bold">{{ completedTodayCount }}</div>
-        </q-card>
+  <q-page class="driver-dashboard">
+    <div class="page-header q-mb-md">
+      <div class="container q-px-md q-py-lg">
+        <h1 class="text-h4 text-weight-bold text-gold text-shadow q-my-none">Entregas</h1>
+        <div class="text-caption text-white-70">Painel do Motoqueiro</div>
       </div>
     </div>
 
-    <div v-if="ordersStore.loading" class="flex flex-center q-pa-xl">
-      <q-spinner-dots color="secondary" size="40px" />
-    </div>
+    <div class="container q-px-md">
+       <!-- Stats Grid -->
+      <div class="row q-col-gutter-md q-mb-lg">
+        <div class="col-6">
+          <q-card class="stats-card glass-purple border-gold">
+            <q-card-section class="column items-center justify-center q-pa-sm">
+              <div class="text-caption text-gold text-uppercase text-weight-bold">Ativas</div>
+              <div class="text-h3 text-weight-bold text-white">{{ activeOrdersCount }}</div>
+              <q-icon name="two_wheeler" color="white" size="20px" class="q-mt-xs opacity-50" />
+            </q-card-section>
+          </q-card>
+        </div>
+        <div class="col-6">
+          <q-card class="stats-card glass-purple border-gold">
+            <q-card-section class="column items-center justify-center q-pa-sm">
+              <div class="text-caption text-positive text-uppercase text-weight-bold">Hoje</div>
+              <div class="text-h3 text-weight-bold text-white">{{ completedTodayCount }}</div>
+              <q-icon name="check_circle" color="white" size="20px" class="q-mt-xs opacity-50" />
+            </q-card-section>
+          </q-card>
+        </div>
+      </div>
 
-    <div v-else-if="orders.length === 0" class="flex flex-center q-pa-xl column text-grey-6">
-      <q-icon name="auto_stories" size="80px" />
-      <div class="text-h6 q-mt-md text-center">Nenhuma entrega ativa no momento</div>
-      <div class="text-caption text-center">Aguarde novos pedidos no painel.</div>
-    </div>
+      <!-- Loading State -->
+      <div v-if="ordersStore.loading" class="flex flex-center q-py-xl">
+        <q-spinner-orbit color="gold" size="50px" />
+      </div>
 
-    <div v-else class="row q-col-gutter-md">
-      <div v-for="order in orders" :key="order.id" class="col-12">
-        <q-card class="order-card-mobile shadow-3" :class="order.status">
-          <q-card-section>
-            <div class="row justify-between items-start">
-              <div>
-                <div class="text-h6 text-weight-bold">#{{ order.id.slice(-6).toUpperCase() }}</div>
-                <div class="text-caption">{{ order.status === 'entregue' ? 'Entrega concluída' : 'Em entrega' }}</div>
-              </div>
-              <q-chip :color="getStatusColor(order.status)" text-color="white" dense :icon="order.status === 'entregue' ? 'check_circle' : 'delivery_dining'">
-                {{ getStatusLabel(order.status) }}
-              </q-chip>
+      <!-- Empty State -->
+      <div v-else-if="orders.length === 0" class="column items-center justify-center q-py-xl text-white-70">
+        <q-icon name="pending_actions" size="80px" color="gold" class="opacity-50 q-mb-md" />
+        <div class="text-h6 text-white text-center text-weight-bold">Tudo tranquilo!</div>
+        <div class="text-body2 text-center" style="max-width: 250px">Você não tem entregas ativas no momento. Aguarde novos pedidos.</div>
+      </div>
+
+      <!-- Orders List -->
+      <div v-else class="column q-gutter-y-md q-pb-xl">
+        <div v-for="order in orders" :key="order.id">
+          <q-card class="order-card-mobile glass-purple border-gold no-shadow transition-swing">
+            <div class="card-header q-pa-md border-bottom-gold-light row justify-between items-center">
+                <div>
+                   <div class="row items-center">
+                        <span class="text-h6 text-gold text-weight-bold q-mr-sm">#{{ order.id.slice(-4).toUpperCase() }}</span>
+                        <q-badge color="gold" text-color="black" class="text-weight-bold">
+                            R$ {{ order.total.toFixed(2) }}
+                        </q-badge>
+                   </div>
+                   <div class="text-caption text-white-70">{{ formatDate(order.createdAt) }}</div>
+                </div>
+                <q-chip 
+                    :color="getStatusColor(order.status)" 
+                    text-color="white" 
+                    icon="two_wheeler"
+                    class="text-weight-bold shadow-2"
+                >
+                    {{ getStatusLabel(order.status) }}
+                </q-chip>
             </div>
-            
-            <div class="q-mt-sm">
-              <div class="text-subtitle1 text-weight-bold row items-center">
-                <q-icon name="person" class="q-mr-xs" /> {{ order.customerName }}
-              </div>
-              <div class="text-subtitle2 text-grey-8 row items-center q-mt-xs">
-                <q-icon name="phone" class="q-mr-xs" /> {{ order.customerPhone }}
-              </div>
-              <div class="text-primary text-weight-bold q-mt-md text-h6">
-                 <q-icon name="location_on" /> {{ order.customerAddress }}
-              </div>
-            </div>
-          </q-card-section>
 
-          <q-card-actions class="q-px-md q-pb-md">
-            <div class="row q-col-gutter-sm full-width">
-              <div class="col-6">
-                <q-btn
-                  outline
-                  color="primary"
-                  icon="content_copy"
-                  label="Endereço"
-                  class="full-width"
-                  @click="copyToClipboard(order.customerAddress, 'Endereço copiado!')"
-                />
+            <q-card-section class="q-pa-md">
+              <!-- Customer Info -->
+              <div class="row items-start q-mb-md">
+                  <q-avatar icon="person" color="white-10" text-color="gold" size="md" class="q-mr-md" />
+                  <div>
+                      <div class="text-subtitle1 text-white text-weight-bold">{{ order.customerName }}</div>
+                      <div class="row items-center cursor-pointer hover-text-gold" @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')">
+                          <q-icon name="phone" size="14px" class="q-mr-xs text-white-70" />
+                          <span class="text-caption text-white-70 text-decoration-underline">{{ order.customerPhone }}</span>
+                      </div>
+                  </div>
               </div>
-              <div class="col-6">
-                <q-btn
-                  outline
-                  color="green"
-                  icon="content_copy"
-                  label="Telefone"
-                  class="full-width"
-                  @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')"
-                />
+
+              <!-- Address (Highlighted) -->
+              <div class="address-box bg-white-05 border-gold-dashed rounded-borders q-pa-sm q-mb-md row items-center relative-position">
+                   <q-icon name="location_on" color="gold" size="24px" class="q-mr-md" />
+                   <div class="col">
+                       <div class="text-body2 text-white text-weight-medium" style="line-height: 1.4">{{ order.customerAddress }}</div>
+                   </div>
+                    <q-btn flat round dense color="gold" icon="content_copy" size="sm" class="absolute-top-right q-ma-xs" @click="copyToClipboard(order.customerAddress, 'Endereço copiado!')" />
               </div>
-            </div>
-          </q-card-actions>
 
-          <q-separator inset />
+              <!-- Actions -->
+              <div class="row q-col-gutter-sm">
+                  <div class="col-6">
+                      <q-btn 
+                        :href="`https://wa.me/55${order.customerPhone.replace(/\D/g, '')}`" 
+                        target="_blank"
+                        class="full-width btn-glass-green text-weight-bold"
+                        icon="chat"
+                        label="WhatsApp" 
+                        no-caps
+                    />
+                  </div>
+                  <div class="col-6">
+                       <q-btn 
+                        :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.customerAddress)}`" 
+                        target="_blank"
+                        class="full-width btn-glass-blue text-weight-bold"
+                        icon="map"
+                        label="Mapa" 
+                        no-caps
+                    />
+                  </div>
+              </div>
+            </q-card-section>
 
-          
-          <q-card-section class="q-pt-none">
             <q-expansion-item
-              label="Ver itens e detalhes do pedido"
-              header-class="text-grey-7"
-              dense
+              expand-separator
+              icon="assignment"
+              label="Ver Itens do Pedido"
+              header-class="text-white bg-white-05"
+              expand-icon-class="text-gold"
+              class="border-top-gold-light"
             >
-              <q-list dense class="q-mt-sm">
-                <q-item v-for="item in order.items" :key="item.productId">
-                  <q-item-section>{{ item.quantity }}x {{ item.productName }}</q-item-section>
-                  <q-item-section side>R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-section>
-                </q-item>
-                <q-separator class="q-my-sm" />
-                <q-item>
-                  <q-item-section class="text-weight-bold">Total a receber</q-item-section>
-                  <q-item-section side class="text-weight-bold text-primary">R$ {{ order.total.toFixed(2) }}</q-item-section>
-                </q-item>
-              </q-list>
+              <q-card class="bg-transparent">
+                <q-card-section class="q-pa-md">
+                     <q-list dark separator>
+                        <q-item v-for="item in order.items" :key="item.productId" class="q-px-none">
+                            <q-item-section>
+                                <q-item-label class="text-white">{{ item.quantity }}x <span class="text-weight-bold">{{ item.productName }}</span></q-item-label>
+                            </q-item-section>
+                            <q-item-section side>
+                                <q-item-label class="text-gold text-weight-bold">R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-label>
+                            </q-item-section>
+                        </q-item>
+                     </q-list>
+                     <div class="row justify-between q-mt-md border-top-gold-light q-pt-sm">
+                         <div class="text-subtitle1 text-white">Total</div>
+                         <div class="text-h6 text-gold text-weight-bold">R$ {{ order.total.toFixed(2) }}</div>
+                     </div>
+                </q-card-section>
+              </q-card>
             </q-expansion-item>
-          </q-card-section>
-        </q-card>
+          </q-card>
+        </div>
       </div>
     </div>
   </q-page>
@@ -109,8 +151,7 @@
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from 'src/stores/authStore';
 import { useOrdersStore } from 'src/stores/ordersStore';
-import { useQuasar } from 'quasar';
-import { Timestamp } from 'firebase/firestore';
+import { useQuasar, date as qDate } from 'quasar';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
@@ -135,9 +176,13 @@ const completedTodayCount = computed(() => {
   }).length;
 });
 
+const getStatusColor = (status: string) => status === 'entregue' ? 'positive' : 'warning'; // 'warning' aligns with gold/amber usually, or use 'purple'
+const getStatusLabel = (status: string) => status === 'entregue' ? 'Entregue' : 'Em Rota';
 
-const getStatusColor = (status: string) => status === 'entregue' ? 'green' : 'purple';
-const getStatusLabel = (status: string) => status === 'entregue' ? 'Concluído' : 'Em Rota';
+const formatDate = (timestamp: any) => {
+    if(!timestamp) return '';
+    return qDate.formatDate(timestamp.toDate(), 'HH:mm');
+}
 
 const copyToClipboard = (text: string, message: string) => {
   navigator.clipboard.writeText(text).then(() => {
@@ -145,11 +190,12 @@ const copyToClipboard = (text: string, message: string) => {
       message,
       color: 'positive',
       icon: 'check',
-      timeout: 2000
+      timeout: 1500,
+      position: 'top'
     });
   }).catch(() => {
     $q.notify({
-      message: 'Erro ao copiar para a área de transferência',
+      message: 'Erro ao copiar',
       color: 'negative',
       icon: 'error'
     });
@@ -167,22 +213,82 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+// Make sure to inherit global page background if set, or set it here
 .driver-dashboard {
   min-height: 100vh;
+  // If no global background, uncomment:
+  // background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 100%);
+}
+
+.container {
+  max-width: 600px; // Mobile friendly width
+  margin: 0 auto;
+}
+
+.page-header {
+    background: linear-gradient(to bottom, rgba(44, 17, 55, 0.95), transparent);
+}
+
+// Utility Classes for Theme
+.glass-purple {
+    background: rgba(30, 15, 40, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.border-gold {
+    border: 1px solid rgba(241, 194, 7, 0.3);
+}
+
+.border-bottom-gold-light {
+    border-bottom: 1px solid rgba(241, 194, 7, 0.15);
+}
+
+.border-top-gold-light {
+    border-top: 1px solid rgba(241, 194, 7, 0.15);
+}
+
+.border-gold-dashed {
+    border: 1px dashed rgba(241, 194, 7, 0.4);
+}
+
+.text-gold { color: #f1c207 !important; }
+.bg-gold { background: #f1c207 !important; }
+
+.text-white-70 { color: rgba(255, 255, 255, 0.7); }
+.bg-white-05 { background: rgba(255, 255, 255, 0.05); }
+.bg-white-10 { background: rgba(255, 255, 255, 0.1); }
+
+.opacity-50 { opacity: 0.5; }
+
+.stats-card {
+    border-radius: 16px;
+    transition: transform 0.2s;
+    &:active { transform: scale(0.98); }
 }
 
 .order-card-mobile {
-  border-radius: 16px;
-  border-left: 6px solid #ccc;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(4px);
+    border-radius: 20px;
+    overflow: hidden;
 }
-.order-card-mobile.saiu_para_entrega {
-  border-left-color: #9c27b0;
+
+// Custom specialized buttons for quick actions
+.btn-glass-green {
+    background: rgba(76, 175, 80, 0.2);
+    color: #81c784;
+    border: 1px solid rgba(76, 175, 80, 0.3);
 }
-.order-card-mobile.entregue {
-  border-left-color: #4caf50;
-  opacity: 0.9;
+
+.btn-glass-blue {
+    background: rgba(33, 150, 243, 0.2);
+    color: #64b5f6;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.hover-text-gold:hover {
+    color: #f1c207 !important;
+    .text-white-70 { color: #f1c207 !important; }
 }
 </style>
