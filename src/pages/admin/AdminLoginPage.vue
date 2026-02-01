@@ -76,17 +76,7 @@
         </q-form>
       </q-card-section>
 
-      <q-card-section class="text-center q-pt-md">
-        <q-btn
-          flat
-          color="white"
-          label="Voltar para a Loja"
-          icon="arrow_back"
-          class="opacity-70 hover-opacity-100"
-          no-caps
-          @click="$router.push('/')"
-        />
-      </q-card-section>
+
     </q-card>
   </q-page>
 </template>
