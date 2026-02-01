@@ -13,20 +13,55 @@
       <q-card class="glass-purple border-gold q-mb-md">
         <q-card-section>
           <div class="row q-col-gutter-md items-center">
-            <div class="col-12 col-md-3">
-              <q-select
-                v-model="period"
-                :options="periodOptions"
-                label="Período"
-                outlined
-                dark
-                label-color="gold"
-                color="gold"
-                popup-content-class="glass-purple text-white"
-                options-selected-class="text-gold text-weight-bold"
-                emit-value
-                map-options
-              />
+            <div class="col-12 col-md-4 row q-col-gutter-sm">
+                <div class="col-6">
+                 <q-input
+                   v-model="startDate"
+                   label="Data Inicial"
+                   outlined
+                   dark
+                   label-color="gold"
+                   color="gold"
+                   dense
+                   mask="##/##/####"
+                 >
+                   <template v-slot:append>
+                     <q-icon name="event" class="cursor-pointer text-gold">
+                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                         <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple" style="width: 290px" :locale="ptBrLocale">
+                           <div class="row items-center justify-end" style="margin-top: -40px; padding-bottom: 5px; padding-right: 5px">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense size="sm" />
+                           </div>
+                         </q-date>
+                       </q-popup-proxy>
+                     </q-icon>
+                   </template>
+                 </q-input>
+                </div>
+                <div class="col-6">
+                  <q-input
+                   v-model="endDate"
+                   label="Data Final"
+                   outlined
+                   dark
+                   label-color="gold"
+                   color="gold"
+                   dense
+                   mask="##/##/####"
+                 >
+                   <template v-slot:append>
+                     <q-icon name="event" class="cursor-pointer text-gold">
+                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                         <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple" style="width: 290px" :locale="ptBrLocale">
+                           <div class="row items-center justify-end" style="margin-top: -40px; padding-bottom: 5px; padding-right: 5px">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense size="sm" />
+                           </div>
+                         </q-date>
+                       </q-popup-proxy>
+                     </q-icon>
+                   </template>
+                 </q-input>
+                </div>
             </div>
             
             <div class="col-12 col-md-3">
@@ -62,8 +97,8 @@
               />
             </div>
             
-            <div class="col-12 col-md-3 text-right">
-                <q-btn class="btn-gold" icon="refresh" label="Atualizar" @click="calculateMetrics" :loading="loading" />
+            <div class="col-12 col-md-2 text-right">
+                <q-btn class="btn-gold full-width" icon="refresh" label="Filtrar" @click="calculateMetrics" :loading="loading" />
             </div>
           </div>
         </q-card-section>
@@ -199,17 +234,27 @@ import { date } from 'quasar';
 const ordersStore = useOrdersStore();
 const categoriesStore = useCategoriesStore();
 
-const period = ref('all');
+// Default Dates: First day of current month to today
+const today = new Date();
+const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+const startDate = ref(date.formatDate(firstDay, 'DD/MM/YYYY'));
+const endDate = ref(date.formatDate(today, 'DD/MM/YYYY'));
+
+// const period = ref('all'); // Removed
 const orderType = ref('all');
 const selectedCategory = ref(null);
 const loading = ref(false);
 
-const periodOptions = [
-  { label: 'Hoje', value: 'today' },
-  { label: 'Últimos 7 dias', value: 'week' },
-  { label: 'Este Mês', value: 'month' },
-  { label: 'Todo o Período', value: 'all' }
-];
+const ptBrLocale = {
+  days: 'Domingo_Segunda_Terça_Quarta_Quinta_Sexta_Sábado'.split('_'),
+  daysShort: 'Dom_Seg_Ter_Qua_Qui_Sex_Sáb'.split('_'),
+  months: 'Janeiro_Fevereiro_Março_Abril_Maio_Junho_Julho_Agosto_Setembro_Outubro_Novembro_Dezembro'.split('_'),
+  monthsShort: 'Jan_Fev_Mar_Abr_Mai_Jun_Jul_Ago_Set_Out_Nov_Dez'.split('_'),
+  firstDayOfWeek: 0,
+  format24h: true,
+  pluralDay: 'dias'
+};
 
 const typeOptions = [
   { label: 'Todos', value: 'all' },
@@ -231,17 +276,23 @@ const allOrders = computed(() => ordersStore.orders);
 const filteredOrders = computed(() => {
     let orders = [...allOrders.value];
 
-    // Filter by Period
-    const now = new Date();
-    if (period.value === 'today') {
-        orders = orders.filter(o => date.isSameDate(o.createdAt?.toDate(), now, 'day'));
-    } else if (period.value === 'week') {
-         const lastWeek = date.subtractFromDate(now, { days: 7 });
-         orders = orders.filter(o => o.createdAt?.toDate() >= lastWeek);
-    } else if (period.value === 'month') {
-        const lastMonth = date.subtractFromDate(now, { month: 1 }); // Actually implies "Current Month" usually means same Month index or last 30 days. Let's use same month index.
-        // Better: same month
-        orders = orders.filter(o => date.isSameDate(o.createdAt?.toDate(), now, 'month'));
+    // Filter by Date Range
+    if (startDate.value && endDate.value) {
+        // Parse dates from DD/MM/YYYY
+        // Using Quasar date utils or manual split
+        // date.extractDate(str, 'DD/MM/YYYY') returns Date object
+        const start = date.extractDate(startDate.value, 'DD/MM/YYYY');
+        const end = date.extractDate(endDate.value, 'DD/MM/YYYY');
+        
+        // Set end date to end of day to include orders on that day
+        end.setHours(23, 59, 59, 999);
+        start.setHours(0, 0, 0, 0);
+
+        orders = orders.filter(o => {
+            if (!o.createdAt) return false;
+            const orderDate = o.createdAt.toDate();
+            return orderDate >= start && orderDate <= end;
+        });
     }
 
     // Filter byStatus
