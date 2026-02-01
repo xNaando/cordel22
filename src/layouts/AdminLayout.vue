@@ -3,12 +3,12 @@
     <q-header elevated class="bg-primary text-white">
       <q-toolbar>
         <q-btn
-          v-if="showBackButton"
           flat
           round
           icon="arrow_back"
           @click="handleBack"
           class="q-mr-sm text-gold"
+          :style="{ visibility: showBackButton ? 'visible' : 'hidden' }"
         />
 
         <q-toolbar-title class="row items-center text-gold">
