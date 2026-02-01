@@ -22,15 +22,14 @@
                    dark
                    label-color="gold"
                    color="gold"
-                   dense
                    mask="##/##/####"
                  >
                    <template v-slot:append>
                      <q-icon name="event" class="cursor-pointer text-gold">
                        <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                         <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple" style="width: 290px" :locale="ptBrLocale">
-                           <div class="row items-center justify-end" style="margin-top: -40px; padding-bottom: 5px; padding-right: 5px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense size="sm" />
+                         <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <div class="row items-center justify-end q-pa-sm">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
                            </div>
                          </q-date>
                        </q-popup-proxy>
@@ -46,15 +45,14 @@
                    dark
                    label-color="gold"
                    color="gold"
-                   dense
                    mask="##/##/####"
                  >
                    <template v-slot:append>
                      <q-icon name="event" class="cursor-pointer text-gold">
                        <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                         <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple" style="width: 290px" :locale="ptBrLocale">
-                           <div class="row items-center justify-end" style="margin-top: -40px; padding-bottom: 5px; padding-right: 5px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense size="sm" />
+                         <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <div class="row items-center justify-end q-pa-sm">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
                            </div>
                          </q-date>
                        </q-popup-proxy>
