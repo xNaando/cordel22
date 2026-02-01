@@ -1,11 +1,15 @@
 <template>
-  <q-page class="q-pa-md admin-categories-page">
-    <div class="container">
-      <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Categorias</h1>
-        <q-btn icon="add" label="Nova Categoria" @click="openDialog()" class="btn-gold" />
+  <q-page class="admin-categories-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+        <div class="row items-center justify-between q-py-md">
+          <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Categorias</h1>
+          <q-btn icon="add" label="Nova Categoria" @click="openDialog()" class="btn-gold text-weight-bold" />
+        </div>
       </div>
+    </div>
 
+    <div class="container">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -14,17 +18,20 @@
       <!-- Categories Grid -->
       <div v-else class="row q-col-gutter-md">
         <div v-for="category in categories" :key="category.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
-          <q-card class="category-card">
+          <q-card class="category-card glass-purple border-gold">
             <q-img :src="category.image" :ratio="1">
-              <div class="absolute-bottom text-subtitle2 text-center text-gold text-weight-bold" style="background: rgba(0,0,0,0.5)">
-                {{ category.name }}
+              <div class="absolute-bottom row items-center justify-between q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
+                <div class="text-subtitle2 text-gold text-weight-bold col-grow">{{ category.name }}</div>
+                <div class="row q-gutter-x-xs navbar-actions">
+                  <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(category)">
+                    <q-tooltip>Editar</q-tooltip>
+                  </q-btn>
+                  <q-btn flat round dense size="sm" color="negative" icon="delete" @click="confirmDelete(category)">
+                    <q-tooltip>Excluir</q-tooltip>
+                  </q-btn>
+                </div>
               </div>
             </q-img>
-
-            <q-card-actions align="right">
-              <q-btn flat round class="text-gold" icon="edit" @click="openDialog(category)" />
-              <q-btn flat round color="negative" icon="delete" @click="confirmDelete(category)" />
-            </q-card-actions>
           </q-card>
         </div>
       </div>
@@ -32,23 +39,30 @@
 
     <!-- Category Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card style="min-width: 400px">
-        <q-card-section class="border-gold">
+      <q-card style="min-width: 400px" class="glass-purple border-gold">
+        <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Categoria' : 'Nova Categoria' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
-          <q-card-section class="q-pt-none">
+          <q-card-section>
             <div class="row q-col-gutter-md">
               <div class="col-12">
-                <q-input v-model="form.name" label="Nome da Categoria" outlined :rules="[val => !!val || 'Obrigatório']" />
+                <q-input 
+                  v-model="form.name" 
+                  label="Nome da Categoria" 
+                  outlined 
+                  dark
+                  label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']" 
+                />
               </div>
               
               <!-- Image Upload -->
               <div class="col-12">
-                <p class="text-subtitle2 q-mb-sm">Imagem da Categoria</p>
+                <p class="text-subtitle2 q-mb-sm text-white">Imagem da Categoria</p>
                 <div v-if="form.image" class="q-mb-sm text-center">
-                  <q-avatar size="100px" rounded>
+                  <q-avatar size="100px" rounded class="border-gold">
                     <img :src="form.image" style="object-fit: cover;">
                   </q-avatar>
                   <div class="q-mt-xs">
@@ -60,20 +74,22 @@
                   v-model="imageFile"
                   label="Carregar Imagem"
                   outlined
+                  dark
+                  label-color="gold"
                   accept="image/*"
                   @update:model-value="handleImageUpload"
                   :loading="uploadingImage"
                 >
                   <template v-slot:prepend>
-                    <q-icon name="cloud_upload" />
+                    <q-icon name="cloud_upload" color="gold" />
                   </template>
                 </q-file>
               </div>
             </div>
           </q-card-section>
 
-          <q-card-actions align="right">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white hover-gold" />
             <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
@@ -82,14 +98,14 @@
 
     <!-- Confirm Delete Dialog -->
     <q-dialog v-model="confirmDeleteVisible" persistent>
-      <q-card>
+      <q-card class="glass-purple border-gold">
         <q-card-section class="row items-center">
-          <q-avatar icon="warning" color="negative" text-color="white" />
-          <span class="q-ml-sm">Tem certeza que deseja excluir a categoria "{{ categoryToDelete?.name }}"?</span>
+          <q-avatar icon="warning" color="warning" text-color="dark" />
+          <span class="q-ml-sm text-white">Tem certeza que deseja excluir a categoria <span class="text-weight-bold text-gold">"{{ categoryToDelete?.name }}"</span>?</span>
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Cancelar" color="primary" v-close-popup />
+          <q-btn flat label="Cancelar" class="text-white" v-close-popup />
           <q-btn flat label="Excluir" color="negative" @click="handleDelete" />
         </q-card-actions>
       </q-card>
