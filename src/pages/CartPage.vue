@@ -51,7 +51,8 @@
                     :key="index"
                     @right="opt => onSlideRemove(opt, index)"
                     right-color="negative"
-                    class="cart-item-slide rounded-borders"
+                    class="cart-item-slide rounded-borders q-mb-md shadow-2"
+                    style="border: 1px solid rgba(241, 194, 7, 0.2);"
                   >
                     <template v-slot:right>
                         <div class="row items-center">
@@ -59,16 +60,16 @@
                         </div>
                     </template>
 
-                    <div class="row items-start q-pa-sm bg-item-glass rounded-borders relative-position">
+                    <div class="row items-start q-pa-md glass-purple rounded-borders relative-position">
                          <!-- Image -->
-                        <q-avatar rounded size="80px" class="q-mr-md shadow-2">
+                        <q-avatar rounded size="80px" class="q-mr-md shadow-3 border-gold-sm">
                             <q-img :src="item.product.image" :ratio="1" />
                         </q-avatar>
 
                         <div class="col column justify-between full-height" style="min-height: 80px">
                             <!-- Header -->
                              <div class="row justify-between items-start">
-                                <span class="text-subtitle1 text-weight-bold text-white ellipsis-2-lines leading-tight col-11">
+                                <span class="text-subtitle1 text-weight-bold text-gold ellipsis-2-lines leading-tight col-11 text-shadow">
                                     {{ item.product.name }}
                                 </span>
                                 <!-- Remove btn (desktop mainly) -->
@@ -81,27 +82,27 @@
                              </div>
                              
                              <!-- Addons -->
-                             <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70 q-my-xs">
+                             <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70 q-my-sm">
                                 <div v-for="addon in item.selectedAddons" :key="addon.id" class="row items-center">
-                                    <q-icon name="add" size="9px" color="gold" class="q-mr-xs" />
+                                    <q-icon name="add_circle" size="12px" color="gold" class="q-mr-xs" />
                                     {{ addon.quantity }}x {{ addon.name }}
                                 </div>
                              </div>
 
                              <!-- Footer: Price & Quantity -->
-                             <div class="row justify-between items-end q-mt-auto">
-                                <span class="text-subtitle1 text-gold text-weight-bold">
+                             <div class="row justify-between items-end q-mt-md">
+                                <span class="text-h6 text-gold text-weight-bolder text-shadow">
                                     R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}
                                 </span>
 
-                                <div class="quantity-control glass-control row items-center no-wrap">
+                                <div class="quantity-control glass-control row items-center no-wrap shadow-1">
                                     <q-btn 
                                         round dense flat 
                                         icon="remove" size="sm" 
                                         color="white"
                                         @click="updateQuantity(index, item.quantity - 1)"
                                     />
-                                    <span class="text-body1 text-white text-weight-bold q-mx-sm" style="min-width: 20px; text-align: center;">{{ item.quantity }}</span>
+                                    <span class="text-subtitle1 text-white text-weight-bold q-mx-md">{{ item.quantity }}</span>
                                     <q-btn 
                                         round dense flat 
                                         icon="add" size="sm" 
