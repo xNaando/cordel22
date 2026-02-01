@@ -96,33 +96,35 @@
 
         <q-card-section v-if="productAddons.length > 0">
           <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Adicionais</div>
-          <q-list separator>
-            <q-item v-for="addon in productAddons" :key="addon.id">
-              <q-item-section>
-                <q-item-label class="text-white">{{ addon.name }}</q-item-label>
-                <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
-              </q-item-section>
-              
-              <q-item-section side>
-                <div class="row items-center q-gutter-sm">
-                    <q-btn 
-                        round dense flat icon="remove_circle_outline" 
-                        color="white"
-                        @click="updateAddonQuantity(addon.id, -1)"
-                        :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
-                    />
-                    <span class="text-subtitle1 text-weight-bold" style="min-width: 20px; text-align: center;">
-                        {{ selectedAddonsQuantities[addon.id] || 0 }}
-                    </span>
-                    <q-btn 
-                        round dense flat icon="add_circle_outline" 
-                        class="text-gold"
-                        @click="updateAddonQuantity(addon.id, 1)"
-                    />
-                </div>
-              </q-item-section>
-            </q-item>
-          </q-list>
+          <div style="max-height: 250px; overflow-y: auto;" class="scroll-y">
+            <q-list separator>
+                <q-item v-for="addon in productAddons" :key="addon.id">
+                <q-item-section>
+                    <q-item-label class="text-white">{{ addon.name }}</q-item-label>
+                    <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
+                </q-item-section>
+                
+                <q-item-section side>
+                    <div class="row items-center q-gutter-sm">
+                        <q-btn 
+                            round dense flat icon="remove_circle_outline" 
+                            color="white"
+                            @click="updateAddonQuantity(addon.id, -1)"
+                            :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
+                        />
+                        <span class="text-subtitle1 text-weight-bold" style="min-width: 20px; text-align: center;">
+                            {{ selectedAddonsQuantities[addon.id] || 0 }}
+                        </span>
+                        <q-btn 
+                            round dense flat icon="add_circle_outline" 
+                            class="text-gold"
+                            @click="updateAddonQuantity(addon.id, 1)"
+                        />
+                    </div>
+                </q-item-section>
+                </q-item>
+            </q-list>
+          </div>
         </q-card-section>
 
         <q-separator />
