@@ -71,10 +71,10 @@
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
-                <div class="text-caption text-gold text-uppercase text-weight-bold">Pendentes</div>
+                <div class="text-caption text-orange text-uppercase text-weight-bold">Pendentes</div>
                 <div class="text-h4 text-weight-bold text-white">{{ pendingCount }}</div>
               </div>
-              <q-icon name="schedule" size="40px" class="text-gold opacity-50" />
+              <q-icon name="schedule" size="40px" class="text-orange opacity-50" />
             </q-card-section>
           </q-card>
         </div>
