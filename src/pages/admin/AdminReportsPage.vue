@@ -19,7 +19,6 @@
                 :options="periodOptions"
                 label="Período"
                 outlined
-                dense
                 dark
                 label-color="gold"
                 color="gold"
@@ -36,7 +35,6 @@
                 :options="typeOptions"
                 label="Status do Pedido"
                 outlined
-                dense
                 dark
                 label-color="gold"
                 color="gold"
@@ -53,7 +51,6 @@
                 :options="categoryOptions"
                 label="Categoria"
                 outlined
-                dense
                 dark
                 label-color="gold"
                 color="gold"
