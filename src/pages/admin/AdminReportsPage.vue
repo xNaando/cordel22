@@ -78,7 +78,7 @@
               />
             </div>
 
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-2">
               <q-select
                 v-model="selectedCategory"
                 :options="categoryOptions"
@@ -94,9 +94,28 @@
                 clearable
               />
             </div>
+
+            <div class="col-12 col-md-2">
+              <q-select
+                v-model="selectedDriver"
+                :options="driverOptions"
+                label="Motoqueiro"
+                outlined
+                dark
+                label-color="gold"
+                color="gold"
+                popup-content-class="glass-purple text-white"
+                options-selected-class="text-gold text-weight-bold"
+                emit-value
+                map-options
+                clearable
+              />
+            </div>
             
-            <div class="col-12 col-md-2 text-right">
-                <q-btn class="btn-gold full-width" icon="restore" label="Limpar Filtros" @click="resetFilters" :loading="loading" />
+            <div class="col-12 col-md-1 text-right">
+                <q-btn class="btn-gold full-width" icon="restore" @click="resetFilters" :loading="loading">
+                   <q-tooltip>Limpar</q-tooltip>
+                </q-btn>
             </div>
           </div>
         </q-card-section>
@@ -147,7 +166,25 @@
         <div class="col-12 col-md-8">
           <q-card class="chart-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-h6 text-gold">Vendas por Período</div>
+              <div class="row items-center justify-between">
+                  <div class="text-h6 text-gold">
+                      {{ chartMetric === 'sales' ? 'Vendas por Período' : 'Entregas por Período' }}
+                  </div>
+                  <div style="min-width: 200px">
+                    <q-btn-toggle
+                        v-model="chartMetric"
+                        spread
+                        no-caps
+                        toggle-color="gold"
+                        text-color="white"
+                        color="grey-9"
+                        :options="[
+                        {label: 'Vendas', value: 'sales'},
+                        {label: 'Entregas', value: 'count'}
+                        ]"
+                    />
+                  </div>
+               </div>
             </q-card-section>
              <q-card-section>
                 <div id="sales-chart" style="min-height: 350px;">
@@ -227,10 +264,12 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useOrdersStore, Order } from 'src/stores/ordersStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
+import { useDriversStore } from 'src/stores/driversStore';
 import { date } from 'quasar';
 
 const ordersStore = useOrdersStore();
 const categoriesStore = useCategoriesStore();
+const driversStore = useDriversStore();
 
 // Default Dates: First day of current month to today
 const today = new Date();
@@ -242,6 +281,8 @@ const endDate = ref(date.formatDate(today, 'DD/MM/YYYY'));
 // const period = ref('all'); // Removed
 const orderType = ref('all');
 const selectedCategory = ref(null);
+const selectedDriver = ref(null);
+const chartMetric = ref('sales'); // 'sales' or 'count'
 const loading = ref(false);
 
 const ptBrLocale = {
@@ -265,6 +306,13 @@ const categoryOptions = computed(() => {
     return [
         { label: 'Todas', value: null },
         ...categoriesStore.categories.map(c => ({ label: c.name, value: c.id }))
+    ];
+});
+
+const driverOptions = computed(() => {
+    return [
+        { label: 'Todos', value: null },
+        ...driversStore.drivers.map(d => ({ label: d.name, value: d.id }))
     ];
 });
 
@@ -300,12 +348,6 @@ const filteredOrders = computed(() => {
 
     // Filter by Category (Complex because category is item-level)
     // If selectedCategory is set, include order only if it contains at least one item of that category
-    // NOTE: Order items currently store productName but NOT categoryId directly in current interface (OrderItem). 
-    // We might need to map product names back to products or fetch detailed product info if not in OrderItem. 
-    // Let's assume we can't efficiently filter by category on historical data if it's not in OrderItem.
-    // However, for this demo, I will SKIP category filter implementation on the list if data isn't there, 
-    // OR I can cross-reference with ProductsStore if loaded.
-    // Let's rely on ProductsStore being loaded.
     if (selectedCategory.value) {
          // This is expensive but fine for small datasets
          // We need to match Item -> Product -> Category
@@ -317,6 +359,11 @@ const filteredOrders = computed(() => {
          // If we really need it, we check if any item in order has productId that belongs to selected Category.
          // I'll skip strict category filtering on the *Order Rows* for now to avoid perf issues/complexity unless critical, 
          // BUT update the "Sales by Category" chart.
+    }
+
+    // Filter by Driver
+    if (selectedDriver.value) {
+        orders = orders.filter(o => o.driverId === selectedDriver.value);
     }
 
     return orders.sort((a,b) => b.createdAt?.seconds - a.createdAt?.seconds);
@@ -373,14 +420,30 @@ const salesChartSeries = computed(() => {
     // For simplicity, just plot every order total vs time
     // Or simpler: Daily aggregation
     
-    const dataPoints = filteredOrders.value.map(o => ({
-        x: o.createdAt?.toDate().getTime(),
-        y: o.total
-    })).sort((a,b) => a.x - b.x); // Sort ascending for chart
+    // Aggregate by Date (Day) to make the chart smoother
+    const dailyData: Record<string, number> = {};
 
-    // If too many points, maybe aggregate? For now raw points.
+    filteredOrders.value.forEach(o => {
+        if (!o.createdAt) return;
+        const dayKey = date.formatDate(o.createdAt.toDate(), 'YYYY-MM-DD');
+        const timestamp = date.extractDate(dayKey, 'YYYY-MM-DD').getTime();
+
+        if (!dailyData[timestamp]) dailyData[timestamp] = 0;
+        
+        if (chartMetric.value === 'sales') {
+            dailyData[timestamp] += o.total;
+        } else {
+            dailyData[timestamp] += 1;
+        }
+    });
+
+    const dataPoints = Object.keys(dailyData).map(ts => ({
+        x: parseInt(ts),
+        y: dailyData[ts]
+    })).sort((a,b) => a.x - b.x);
+
     return [{
-        name: 'Vendas',
+        name: chartMetric.value === 'sales' ? 'Vendas' : 'Entregas',
         data: dataPoints
     }];
 });
@@ -555,17 +618,21 @@ const resetFilters = () => {
     endDate.value = date.formatDate(today, 'DD/MM/YYYY');
     orderType.value = 'all';
     selectedCategory.value = null;
+    selectedDriver.value = null;
+    chartMetric.value = 'sales';
 };
 
 // Lifecycle
 onMounted(() => {
     ordersStore.startOrdersListener();
     categoriesStore.startCategoriesListener();
+    driversStore.startDriversListener();
 });
 
 onUnmounted(() => {
     ordersStore.stopOrdersListener();
     categoriesStore.stopCategoriesListener();
+    driversStore.stopDriversListener();
 });
 </script>
 
