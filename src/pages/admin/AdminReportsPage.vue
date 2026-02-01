@@ -1,12 +1,16 @@
 <template>
-  <q-page class="reports-page q-pa-md bg-grey-2">
-    <div class="container">
-      <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h3 text-weight-bold text-dark q-my-none">Relatórios</h1>
+  <q-page class="reports-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+         <div class="row items-center justify-between q-py-md">
+            <h1 class="text-h3 text-weight-bold text-gold text-shadow q-my-none">Relatórios</h1>
+         </div>
       </div>
+    </div>
 
+    <div class="container">
       <!-- Filters Section -->
-      <q-card class="q-mb-md">
+      <q-card class="glass-purple border-gold q-mb-md">
         <q-card-section>
           <div class="row q-col-gutter-md items-center">
             <div class="col-12 col-md-3">
@@ -16,6 +20,11 @@
                 label="Período"
                 outlined
                 dense
+                dark
+                label-color="gold"
+                color="gold"
+                popup-content-class="glass-purple text-white"
+                options-selected-class="text-gold text-weight-bold"
                 emit-value
                 map-options
               />
@@ -28,6 +37,11 @@
                 label="Status do Pedido"
                 outlined
                 dense
+                dark
+                label-color="gold"
+                color="gold"
+                popup-content-class="glass-purple text-white"
+                options-selected-class="text-gold text-weight-bold"
                 emit-value
                 map-options
               />
@@ -40,6 +54,11 @@
                 label="Categoria"
                 outlined
                 dense
+                dark
+                label-color="gold"
+                color="gold"
+                popup-content-class="glass-purple text-white"
+                options-selected-class="text-gold text-weight-bold"
                 emit-value
                 map-options
                 clearable
@@ -47,7 +66,7 @@
             </div>
             
             <div class="col-12 col-md-3 text-right">
-                <q-btn color="primary" icon="refresh" label="Atualizar" @click="calculateMetrics" :loading="loading" />
+                <q-btn class="btn-gold" icon="refresh" label="Atualizar" @click="calculateMetrics" :loading="loading" />
             </div>
           </div>
         </q-card-section>
@@ -56,37 +75,37 @@
       <!-- KPI Cards -->
       <div class="row q-col-gutter-md q-mb-lg">
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="kpi-card bg-primary text-white">
+          <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-subtitle2">Vendas Totais</div>
-              <div class="text-h4 text-weight-bold">{{ formatCurrency(totalSales) }}</div>
+              <div class="text-subtitle2 text-gold">Vendas Totais</div>
+              <div class="text-h4 text-weight-bold text-white">{{ formatCurrency(totalSales) }}</div>
             </q-card-section>
           </q-card>
         </div>
         
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="kpi-card bg-secondary text-white">
+          <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-subtitle2">Total de Pedidos</div>
-              <div class="text-h4 text-weight-bold">{{ totalOrders }}</div>
+              <div class="text-subtitle2 text-gold">Total de Pedidos</div>
+              <div class="text-h4 text-weight-bold text-white">{{ totalOrders }}</div>
             </q-card-section>
           </q-card>
         </div>
 
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="kpi-card bg-accent text-white">
+          <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-subtitle2">Ticket Médio</div>
-              <div class="text-h4 text-weight-bold">{{ formatCurrency(averageTicket) }}</div>
+              <div class="text-subtitle2 text-gold">Ticket Médio</div>
+              <div class="text-h4 text-weight-bold text-white">{{ formatCurrency(averageTicket) }}</div>
             </q-card-section>
           </q-card>
         </div>
 
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="kpi-card bg-info text-white">
+          <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-subtitle2">Tempo Médio de Entrega</div>
-              <div class="text-h4 text-weight-bold">{{ averageDeliveryTime }} min</div>
+              <div class="text-subtitle2 text-gold">Tempo Médio de Entrega</div>
+              <div class="text-h4 text-weight-bold text-white">{{ averageDeliveryTime }} min</div>
               <div class="text-caption text-white-70">Aprox. Preparo + Entrega</div>
             </q-card-section>
           </q-card>
@@ -96,9 +115,9 @@
       <!-- Charts Section -->
       <div class="row q-col-gutter-md q-mb-lg">
         <div class="col-12 col-md-8">
-          <q-card class="chart-card">
+          <q-card class="chart-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-h6">Vendas por Período</div>
+              <div class="text-h6 text-gold">Vendas por Período</div>
             </q-card-section>
              <q-card-section>
                 <div id="sales-chart" style="min-height: 350px;">
@@ -109,9 +128,9 @@
         </div>
 
         <div class="col-12 col-md-4">
-             <q-card class="chart-card">
+             <q-card class="chart-card glass-purple border-gold">
             <q-card-section>
-              <div class="text-h6">Pedidos por Status</div>
+              <div class="text-h6 text-gold">Pedidos por Status</div>
             </q-card-section>
              <q-card-section>
                   <apexchart type="donut" height="350" :options="statusChartOptions" :series="statusChartSeries"></apexchart>
@@ -122,9 +141,9 @@
 
        <div class="row q-col-gutter-md q-mb-lg">
            <div class="col-12">
-               <q-card class="chart-card">
+               <q-card class="chart-card glass-purple border-gold">
                    <q-card-section>
-                       <div class="text-h6">Top Produtos Vendidos</div>
+                       <div class="text-h6 text-gold">Top Produtos Vendidos</div>
                    </q-card-section>
                    <q-card-section>
                        <apexchart type="bar" height="300" :options="productsChartOptions" :series="productsChartSeries"></apexchart>
@@ -135,9 +154,9 @@
 
 
       <!-- Data Table -->
-      <q-card>
+      <q-card class="glass-purple border-gold">
         <q-card-section>
-          <div class="text-h6">Detalhamento de Pedidos</div>
+          <div class="text-h6 text-gold">Detalhamento de Pedidos</div>
         </q-card-section>
         <q-card-section class="q-pa-none">
           <q-table
@@ -145,6 +164,9 @@
             :columns="columns"
             row-key="id"
             :pagination="{ rowsPerPage: 10 }"
+            dark
+            color="gold"
+            card-class="bg-transparent"
           >
              <template v-slot:body-cell-status="props">
                 <q-td :props="props">
@@ -276,14 +298,28 @@ const averageDeliveryTime = computed(() => {
 
 // Charts Layout
 const salesChartOptions = computed(() => ({
-    chart: { id: 'sales-chart', toolbar: { show: false } }, // Remove toolbar
+    chart: { 
+        id: 'sales-chart', 
+        toolbar: { show: false },
+        background: 'transparent',
+        foreColor: '#fff'
+    }, 
+    theme: { mode: 'dark' },
     xaxis: { 
-        type: 'datetime' 
+        type: 'datetime',
+        labels: { style: { colors: '#fff' } }
     },
-    stroke: { curve: 'smooth' },
-    colors: ['#764ba2'],
+    yaxis: {
+        labels: { style: { colors: '#fff' } }
+    },
+    grid: { borderColor: 'rgba(255,255,255,0.1)' },
+    stroke: { curve: 'smooth', colors: ['#f1c207'] },
+    colors: ['#f1c207'],
     dataLabels: { enabled: false },
-    tooltip: { x: { format: 'dd MMM HH:mm' } }
+    tooltip: { 
+        theme: 'dark',
+        x: { format: 'dd MMM HH:mm' } 
+    }
 }));
 
 const salesChartSeries = computed(() => {
@@ -304,10 +340,13 @@ const salesChartSeries = computed(() => {
 });
 
 
+
 const statusChartOptions = {
+    chart: { background: 'transparent', foreColor: '#fff' },
+    theme: { mode: 'dark' },
     labels: ['Pendente', 'Preparando', 'Entregue', 'Cancelado'],
-    colors: ['#FFA726', '#42A5F5', '#66BB6A', '#EF5350'],
-    legend: { position: 'bottom' }
+    colors: ['#f2c037', '#29b6f6', '#66bb6a', '#ef5350'], // Using Quasar-like colors
+    legend: { position: 'bottom', labels: { colors: '#fff' } }
 };
 
 const statusChartSeries = computed(() => {
@@ -341,9 +380,11 @@ const statusChartSeries = computed(() => {
 
 // Fix status chart options to match dynamic keys
 const realStatusOptions = computed(() => ({
+     chart: { background: 'transparent', foreColor: '#fff' },
+     theme: { mode: 'dark' },
      labels: ['Pendente', 'Preparando', 'Em Entrega', 'Entregue', 'Cancelado'],
      colors: ['#FFA726', '#29B6F6', '#AB47BC', '#66BB6A', '#EF5350'],
-     legend: { position: 'bottom' }
+     legend: { position: 'bottom', labels: { colors: '#fff' } }
 }));
 
 const realStatusSeries = computed(() => {
@@ -369,9 +410,28 @@ const realStatusSeries = computed(() => {
 
 // Products Ranking
 const productsChartOptions = {
-    chart: { id: 'products-ranking', toolbar: { show: false } },
-    plotOptions: { bar: { horizontal: true } },
-    xaxis: { categories: [] } // Will be filled dynamically
+    chart: { 
+        id: 'products-ranking', 
+        toolbar: { show: false }, 
+        background: 'transparent', 
+        foreColor: '#fff' 
+    },
+    theme: { mode: 'dark' },
+    plotOptions: { 
+        bar: { 
+            horizontal: true,
+            borderRadius: 4
+        } 
+    },
+    colors: ['#f1c207'],
+    xaxis: { 
+        categories: [],
+        labels: { style: { colors: '#fff' } }
+    },
+    yaxis: {
+        labels: { style: { colors: '#fff' } }
+    },
+    grid: { borderColor: 'rgba(255,255,255,0.1)' }
 };
 
 const productsChartSeries = computed(() => {
