@@ -38,10 +38,15 @@
         <div class="col-12 col-md-7">
           <q-card class="glass-purple shadow-10 cart-card">
             <q-card-section>
-              <div class="row items-center q-mb-sm">
-                <q-icon name="list_alt" color="gold" size="sm" class="q-mr-sm" />
-                <h2 class="text-h6 text-weight-bold text-white q-my-none">Itens do Pedido</h2>
-              </div>
+                <div class="row items-center q-mb-sm justify-between full-width">
+                  <div class="row items-center">
+                    <q-icon name="list_alt" color="gold" size="sm" class="q-mr-sm" />
+                    <h2 class="text-h6 text-weight-bold text-white q-my-none">Itens do Pedido</h2>
+                  </div>
+                  <div class="text-h6 text-gold text-weight-bolder text-shadow">
+                    {{ formatCurrency(cartTotal) }}
+                  </div>
+                </div>
               <q-separator color="white" dark class="opacity-20 q-mb-md" />
             
               <!-- Scrollable list wrapper if needed, but usually full height is better -->
@@ -180,32 +185,27 @@
                          <q-input v-model="addressCity" label="Cidade" />
                     </div>
                 </div>
+
+                
+                <div class="row justify-end q-mt-md">
+                   <q-btn
+                    label="Finalizar Pedido"
+                    icon-right="check_circle"
+                    class="btn-gold q-px-xl shadow-3 full-width"
+                    rounded
+                    size="lg"
+                    :loading="loading"
+                    :disable="!settingsStore.storeOpen"
+                    type="submit"
+                  />
+                </div>
               </q-form>
             </q-card-section>
           </q-card>
         </div>
       </div>
     
-      <!-- Sticky Footer Mobile / Standard Footer Desktop -->
-      <transition appear enter-active-class="animated fadeInUp">
-          <div v-if="cart.length > 0" class="cart-footer glass-purple-solid shadow-up-10 row items-center justify-between q-pa-md fixed-bottom z-top">
-              <div class="column">
-                  <span class="text-caption text-white-70">Total do Pedido</span>
-                  <span class="text-h5 text-gold text-weight-bolder">{{ formatCurrency(cartTotal) }}</span>
-              </div>
-              
-              <q-btn
-                label="Finalizar"
-                icon-right="check_circle"
-                class="btn-gold q-px-lg shadow-3"
-                rounded
-                size="lg"
-                :loading="loading"
-                :disable="!settingsStore.storeOpen"
-                @click="submitOrder"
-              />
-          </div>
-      </transition>
+
       
       <!-- Spacer for footer -->
       <div class="q-pa-xl"></div>
