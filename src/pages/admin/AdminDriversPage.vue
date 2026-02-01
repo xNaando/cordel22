@@ -96,6 +96,27 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- Dialog de Confirmação de Exclusão -->
+    <q-dialog v-model="showDeleteDialog" persistent backdrop-filter="blur(4px)">
+      <q-card class="glass-purple border-gold q-pa-sm" style="min-width: 350px; border-radius: 20px;">
+        <q-card-section class="column items-center">
+          <q-avatar icon="warning" color="warning" text-color="white" size="60px" class="q-mb-md shadow-5">
+             <div style="position: absolute; width: 100%; height: 100%; border-radius: 50%; opacity: 0.3; background: inherit; animation: pulse 2s infinite"></div>
+          </q-avatar>
+          <div class="text-h5 text-white text-weight-bold text-center">Excluir Motoqueiro?</div>
+          <div class="text-body2 text-white-70 text-center q-mt-sm q-px-md">
+            Você está prestes a remover <span class="text-gold text-weight-bold">{{ driverToDelete?.name }}</span> do sistema.
+            <br><span class="text-negative text-weight-bold q-mt-xs block">Esta ação é irreversível.</span>
+          </div>
+        </q-card-section>
+
+        <q-card-actions align="center" class="q-pb-md q-px-md">
+          <q-btn flat label="Cancelar" color="white" v-close-popup class="q-mr-sm" rounded />
+          <q-btn color="negative" icon="delete" label="Confirmar Exclusão" push rounded @click="executeDelete" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
@@ -109,6 +130,8 @@ const $q = useQuasar();
 const driversStore = useDriversStore();
 
 const showAddDialog = ref(false);
+const showDeleteDialog = ref(false);
+const driverToDelete = ref<Driver | null>(null);
 const isEditing = ref(false);
 const editingId = ref<string | null>(null);
 
@@ -203,21 +226,21 @@ const toggleDriverStatus = async (driver: Driver) => {
 };
 
 const confirmDelete = (driver: Driver) => {
-  $q.dialog({
-    title: 'Confirmar Exclusão',
-    message: `Deseja realmente excluir ${driver.name}?`,
-    cancel: true,
-    persistent: true,
-    class: 'glass-purple border-gold text-white',
-    dark: true
-  }).onOk(async () => {
-    const result = await driversStore.deleteDriver(driver.id);
+    driverToDelete.value = driver;
+    showDeleteDialog.value = true;
+};
+
+const executeDelete = async () => {
+    if (!driverToDelete.value) return;
+    
+    const result = await driversStore.deleteDriver(driverToDelete.value.id);
     if (result.success) {
       $q.notify({ message: 'Motoqueiro excluído', color: 'positive' });
     } else {
       $q.notify({ message: 'Erro ao excluir', color: 'negative' });
     }
-  });
+    showDeleteDialog.value = false;
+    driverToDelete.value = null;
 };
 
 onMounted(() => {
