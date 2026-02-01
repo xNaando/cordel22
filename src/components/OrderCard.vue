@@ -51,7 +51,7 @@
     </q-card-section>
     <q-card-section v-if="order.driverName" class="glass-purple border-gold q-ma-sm" style="border-radius: 10px;">
       <div class="row items-center">
-        <q-icon name="delivery_dining" color="gold" size="24px" class="q-mr-sm" />
+        <q-icon name="two_wheeler" color="gold" size="24px" class="q-mr-sm" />
         <div class="text-subtitle2 text-white">Entregador: <span class="text-weight-bold text-gold">{{ order.driverName }}</span></div>
       </div>
     </q-card-section>
@@ -117,7 +117,7 @@ const activeDrivers = computed(() => driversStore.drivers.filter(d => d.active))
 const availableStatuses = [
   { value: 'pendente', label: 'Pendente', icon: 'schedule', color: 'orange' },
   { value: 'preparando', label: 'Preparando', icon: 'restaurant', color: 'blue' },
-  { value: 'saiu_para_entrega', label: 'Saiu para Entrega', icon: 'delivery_dining', color: 'purple' },
+  { value: 'saiu_para_entrega', label: 'Saiu para Entrega', icon: 'two_wheeler', color: 'purple' },
   { value: 'entregue', label: 'Entregue', icon: 'check_circle', color: 'green' },
   { value: 'cancelado', label: 'Cancelado', icon: 'cancel', color: 'red' }
 ];
@@ -137,7 +137,7 @@ const getStatusIcon = (status: OrderStatus): string => {
   const icons: Record<OrderStatus, string> = {
     pendente: 'schedule',
     preparando: 'restaurant',
-    saiu_para_entrega: 'delivery_dining',
+    saiu_para_entrega: 'two_wheeler',
     entregue: 'check_circle',
     cancelado: 'cancel'
   };

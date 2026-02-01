@@ -20,7 +20,7 @@
           <q-card class="driver-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center no-wrap">
-                <q-avatar color="transparent" text-color="gold" icon="delivery_dining" font-size="50px" />
+                <q-avatar color="transparent" text-color="gold" icon="two_wheeler" font-size="50px" />
                 <div class="q-ml-md">
                   <div class="text-h6 text-gold">{{ driver.name }}</div>
                   <div class="text-caption text-white-70">{{ driver.email }}</div>

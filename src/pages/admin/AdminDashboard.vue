@@ -44,7 +44,7 @@
              <q-btn flat round color="white" icon="bar_chart" to="/admin/reports">
                 <q-tooltip class="bg-black">Relatórios</q-tooltip>
              </q-btn>
-             <q-btn flat round color="white" icon="delivery_dining" to="/admin/drivers">
+             <q-btn flat round color="white" icon="two_wheeler" to="/admin/drivers">
                 <q-tooltip class="bg-black">Motoqueiros</q-tooltip>
              </q-btn>
              
@@ -67,7 +67,7 @@
     <div class="container q-px-md">
       <!-- Stats Cards -->
       <div class="row q-col-gutter-md q-mb-lg">
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-12 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
@@ -79,7 +79,7 @@
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-12 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
              <q-card-section class="row items-center justify-between no-wrap">
               <div>
@@ -91,26 +91,38 @@
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-12 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
              <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-purple-3 text-uppercase text-weight-bold">Em Entrega</div>
                 <div class="text-h4 text-weight-bold text-white">{{ deliveryCount }}</div>
               </div>
-              <q-icon name="delivery_dining" size="40px" class="text-purple-3 opacity-50" />
+              <q-icon name="two_wheeler" size="40px" class="text-purple-3 opacity-50" />
             </q-card-section>
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-12 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
-                <div class="text-caption text-positive text-uppercase text-weight-bold">Total Hoje</div>
-                <div class="text-h4 text-weight-bold text-white">{{ totalOrders }}</div>
+                <div class="text-caption text-positive text-uppercase text-weight-bold">Concluídas</div>
+                <div class="text-h4 text-weight-bold text-white">{{ completedCount }}</div>
               </div>
-              <q-icon name="receipt_long" size="40px" class="text-positive opacity-50" />
+              <q-icon name="check_circle" size="40px" class="text-positive opacity-50" />
+            </q-card-section>
+          </q-card>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md">
+          <q-card class="stat-card glass-purple border-gold">
+            <q-card-section class="row items-center justify-between no-wrap">
+              <div>
+                <div class="text-caption text-negative text-uppercase text-weight-bold">Cancelado</div>
+                <div class="text-h4 text-weight-bold text-white">{{ cancelledCount }}</div>
+              </div>
+              <q-icon name="cancel" size="40px" class="text-negative opacity-50" />
             </q-card-section>
           </q-card>
         </div>
@@ -130,8 +142,9 @@
           <q-tab name="all" label="Todos" icon="list" />
           <q-tab name="pendente" label="Pendentes" icon="schedule" class="text-orange" />
           <q-tab name="preparando" label="Em Preparo" icon="soup_kitchen" class="text-info" />
-          <q-tab name="saiu_para_entrega" label="Em Entrega" icon="delivery_dining" class="text-purple" />
+          <q-tab name="saiu_para_entrega" label="Em Entrega" icon="two_wheeler" class="text-purple-3" />
           <q-tab name="entregue" label="Entregues" icon="check_circle" class="text-positive" />
+          <q-tab name="cancelado" label="Cancelados" icon="cancel" class="text-negative" />
         </q-tabs>
       </q-card>
 
@@ -238,6 +251,8 @@ const filteredOrders = computed(() => {
 const pendingCount = computed(() => ordersStore.pendingOrdersCount);
 const preparingCount = computed(() => ordersStore.preparingOrdersCount);
 const deliveryCount = computed(() => ordersStore.ordersByStatus('saiu_para_entrega').length);
+const completedCount = computed(() => ordersStore.ordersByStatus('entregue').length);
+const cancelledCount = computed(() => ordersStore.ordersByStatus('cancelado').length);
 const totalOrders = computed(() => orders.value.length);
 
 // Methods
