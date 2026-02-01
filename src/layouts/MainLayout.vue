@@ -44,8 +44,8 @@
           </q-btn>
         </div>
 
-        <div class="col-shrink">
-          <!-- Espaço reservado para equilíbrio visual ou botões de perfil se existirem -->
+        <div class="col-shrink" style="min-width: 48px">
+          <!-- Espaço reservado para equilíbrio visual -->
         </div>
       </q-toolbar>
     </q-header>
