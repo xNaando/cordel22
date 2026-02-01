@@ -1,11 +1,15 @@
 <template>
-  <q-page class="q-pa-md admin-products-page">
-    <div class="container">
-      <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Produtos</h1>
-        <q-btn icon="add" label="Novo Produto" @click="openDialog()" class="btn-gold" />
+  <q-page class="admin-products-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+        <div class="row items-center justify-between q-py-md">
+          <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Produtos</h1>
+          <q-btn icon="add" label="Novo Produto" @click="openDialog()" class="btn-gold text-weight-bold" />
+        </div>
       </div>
+    </div>
 
+    <div class="container">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -14,37 +18,32 @@
       <!-- Products Grid -->
       <div v-else class="row q-col-gutter-md">
         <div v-for="product in products" :key="product.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
-          <q-card class="product-card">
-            <q-img :src="product.image" :ratio="4/3">
-              <div class="absolute-bottom text-subtitle2 text-center text-gold text-weight-bold" style="background: rgba(0,0,0,0.5)">
-                {{ formatCurrency(product.price) }}
+          <q-card class="product-card glass-purple border-gold">
+            <q-img :src="product.image" :ratio="1">
+              <div class="absolute-top-left q-pa-xs bg-transparent">
+                 <q-chip size="sm" :color="product.available ? 'positive' : 'negative'" text-color="white" icon="circle">
+                    {{ product.available ? 'Ativo' : 'Inativo' }}
+                 </q-chip>
               </div>
-            </q-img>
 
-            <q-card-section>
-              <div class="row items-center no-wrap">
-                <div class="col">
-                  <div class="text-h6 ellipsis text-white">{{ product.name }}</div>
-                  <div class="text-caption text-white-70 ellipsis-2-lines">{{ product.description }}</div>
+              <div class="absolute-bottom q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
+                <div class="row items-center justify-between">
+                   <div class="text-subtitle2 text-gold text-weight-bold ellipsis col-grow">{{ product.name }}</div>
+                   <div class="text-caption text-white text-weight-bold">{{ formatCurrency(product.price) }}</div>
+                </div>
+                <div class="row items-center justify-between q-mt-xs">
+                   <div class="text-caption text-white-70 ellipsis" style="max-width: 120px">{{ getCategoryName(product.category) }}</div>
+                   <div class="row q-gutter-x-xs">
+                      <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(product)">
+                        <q-tooltip>Editar</q-tooltip>
+                      </q-btn>
+                      <q-btn flat round dense size="sm" color="negative" icon="delete" @click="confirmDelete(product)">
+                        <q-tooltip>Excluir</q-tooltip>
+                      </q-btn>
+                   </div>
                 </div>
               </div>
-            </q-card-section>
-
-            <q-card-section class="q-pt-none">
-              <q-chip size="sm" class="btn-gold">
-                {{ getCategoryName(product.category) }}
-              </q-chip>
-              <q-chip size="sm" :color="product.available ? 'green' : 'red'" text-color="white">
-                {{ product.available ? 'Disponível' : 'Indisponível' }}
-              </q-chip>
-            </q-card-section>
-
-            <q-separator />
-
-            <q-card-actions align="right">
-              <q-btn flat round class="text-gold" icon="edit" @click="openDialog(product)" />
-              <q-btn flat round color="negative" icon="delete" @click="confirmDelete(product)" />
-            </q-card-actions>
+            </q-img>
           </q-card>
         </div>
       </div>
@@ -52,88 +51,156 @@
 
     <!-- Product Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card style="min-width: 500px">
-        <q-card-section class="border-gold">
+      <q-card class="glass-purple border-gold" style="min-width: 500px">
+        <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Produto' : 'Novo Produto' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
-          <q-card-section class="q-pt-none">
+          <q-card-section>
             <div class="row q-col-gutter-md">
-              <div class="col-12">
-                <q-input v-model="form.name" label="Nome" outlined :rules="[val => !!val || 'Obrigatório']" />
+              <div class="col-12 col-md-8">
+                <q-input 
+                    v-model="form.name" 
+                    label="Nome do Produto" 
+                    placeholder="Ex: Açaí Turbinado"
+                    outlined 
+                    dark
+                    dense
+                    color="gold"
+                    label-color="gold"
+                    class="q-mb-sm"
+                    :rules="[val => !!val || 'Obrigatório']" 
+                />
               </div>
-              <div class="col-12">
-                <q-input v-model="form.description" label="Descrição" type="textarea" rows="3" outlined />
+               <div class="col-12 col-md-4">
+                 <q-select
+                  v-model="form.category"
+                  :options="categoryOptions"
+                  label="Categoria"
+                  outlined
+                  dark
+                  dense
+                  color="gold"
+                  label-color="gold"
+                  popup-content-class="glass-purple text-white"
+                  options-selected-class="text-gold text-weight-bold"
+                  emit-value
+                  map-options
+                  :rules="[val => !!val || 'Obrigatório']"
+                />
               </div>
-              <div class="col-6">
+
+              <div class="col-12">
+                <q-input 
+                    v-model="form.description" 
+                    label="Descrição Detalhada" 
+                    type="textarea" 
+                    rows="3" 
+                    outlined 
+                    dark
+                    color="gold"
+                    label-color="gold"
+                />
+              </div>
+
+              <div class="col-12 col-md-6">
                 <q-input 
                   v-model.number="form.price" 
                   label="Preço" 
                   type="number" 
                   step="0.01" 
                   outlined 
-                  :rules="[val => val > 0 || 'Preço inválido']"
+                  dark
+                  dense
+                  color="gold"
+                  label-color="gold"
+                  :rules="[val => val >= 0 || 'Preço inválido']"
                   prefix="R$"
                 />
               </div>
-              <div class="col-6">
-                <q-select
-                  v-model="form.category"
-                  :options="categoryOptions"
-                  label="Categoria"
-                  outlined
-                  emit-value
-                  map-options
-                  :rules="[val => !!val || 'Obrigatório']"
+
+              <div class="col-12 col-md-6 row items-center">
+                <q-toggle 
+                    v-model="form.available" 
+                    label="Disponível para Venda" 
+                    color="gold" 
+                    keep-color
+                    class="text-weight-medium"
                 />
-              </div>
-              <div class="col-12">
-                <q-toggle v-model="form.available" label="Disponível para venda" />
               </div>
               
               <div class="col-12">
+                <div class="text-subtitle2 text-gold q-mb-sm">Acréscimos Permitidos</div>
                 <q-select
                   v-model="form.addonIds"
                   :options="addonOptions"
-                  label="Acréscimos Disponíveis"
+                  label="Selecione os acréscimos"
                   outlined
+                  dark
                   multiple
                   use-chips
-                  stack-label
-                  emit-value
-                  map-options
-                />
+                  color="gold"
+                  label-color="gold"
+                  popup-content-class="glass-purple text-white"
+                >
+                    <template v-slot:selected-item="scope">
+                        <q-chip
+                            removable
+                            @remove="scope.removeAtIndex(scope.index)"
+                            :tabindex="scope.tabindex"
+                            color="gold"
+                            text-color="black"
+                            class="q-ma-none q-mr-xs"
+                        >
+                            {{ scope.opt.label }}
+                        </q-chip>
+                    </template>
+                </q-select>
               </div>
               
               <!-- Image Upload -->
               <div class="col-12">
-                <p class="text-subtitle2 q-mb-sm">Imagem do Produto</p>
-                <div v-if="form.image" class="q-mb-sm">
-                  <q-img :src="form.image" style="height: 200px; max-width: 100%" fit="cover" class="rounded-borders" />
-                  <div class="text-center q-mt-xs">
-                    <q-btn flat size="sm" color="negative" label="Remover Imagem" @click="form.image = ''" />
-                  </div>
+                <div class="text-subtitle2 text-gold q-mb-sm">Imagem do Produto</div>
+                <div class="row items-start q-col-gutter-md">
+                    <div class="col-12 col-sm-4" v-if="form.image">
+                         <q-img :src="form.image" class="rounded-borders border-gold shadow-3" style="height: 140px; width: 100%; object-fit: cover;">
+                            <div class="absolute-top-right">
+                                <q-btn round dense color="negative" icon="delete" size="sm" @click="form.image = ''">
+                                    <q-tooltip>Remover</q-tooltip>
+                                </q-btn>
+                            </div>
+                         </q-img>
+                    </div>
+                    <div class="col-12" :class="form.image ? 'col-sm-8' : ''">
+                         <q-file
+                            v-model="imageFile"
+                            label="Clique para carregar nova imagem"
+                            outlined
+                            dark
+                            dense
+                            color="gold"
+                            label-color="gold"
+                            accept="image/*"
+                            @update:model-value="handleImageUpload"
+                            :loading="uploadingImage"
+                            class="full-width"
+                        >
+                        <template v-slot:prepend>
+                            <q-icon name="cloud_upload" color="gold" />
+                        </template>
+                        </q-file>
+                        <div class="text-caption text-white-70 q-mt-sm">
+                            Formatos: JPG, PNG, WEBP. Tamanho máx: 5MB.
+                        </div>
+                    </div>
                 </div>
-                
-                <q-file
-                  v-model="imageFile"
-                  label="Carregar Imagem"
-                  outlined
-                  accept="image/*"
-                  @update:model-value="handleImageUpload"
-                  :loading="uploadingImage"
-                >
-                  <template v-slot:prepend>
-                    <q-icon name="cloud_upload" />
-                  </template>
-                </q-file>
               </div>
             </div>
           </q-card-section>
 
-          <q-card-actions align="right">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white hover-gold" />
             <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
@@ -142,14 +209,14 @@
 
     <!-- Confirm Delete Dialog -->
     <q-dialog v-model="confirmDeleteVisible" persistent>
-      <q-card>
+      <q-card class="glass-purple border-gold">
         <q-card-section class="row items-center">
-          <q-avatar icon="warning" color="negative" text-color="white" />
-          <span class="q-ml-sm">Tem certeza que deseja excluir o produto "{{ productToDelete?.name }}"?</span>
+          <q-avatar icon="warning" color="warning" text-color="dark" />
+          <span class="q-ml-sm text-white">Tem certeza que deseja excluir o produto <span class="text-gold text-weight-bold">"{{ productToDelete?.name }}"</span>?</span>
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Cancelar" color="primary" v-close-popup />
+          <q-btn flat label="Cancelar" class="text-white" v-close-popup />
           <q-btn flat label="Excluir" color="negative" @click="handleDelete" />
         </q-card-actions>
       </q-card>
@@ -351,7 +418,10 @@ const handleDelete = async () => {
 }
 .product-card {
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.hover-gold:hover {
+  color: #f1c207 !important;
 }
 </style>
