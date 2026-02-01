@@ -4,8 +4,11 @@
       v-model="currentStep"
       vertical
       color="primary"
+      active-color="gold"
+      done-color="positive"
       animated
       flat
+      dark
       class="timeline-stepper"
     >
       <q-step
@@ -15,7 +18,7 @@
         :done="stepDone(1)"
         :active="currentStep === 1"
       >
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-grey-4">
           Seu pedido foi recebido e está aguardando confirmação
         </div>
       </q-step>
@@ -27,7 +30,7 @@
         :done="stepDone(2)"
         :active="currentStep === 2"
       >
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-grey-4">
           Estamos preparando seu pedido com muito carinho
         </div>
       </q-step>
@@ -39,7 +42,7 @@
         :done="stepDone(3)"
         :active="currentStep === 3"
       >
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-grey-4">
           Seu pedido está a caminho!
         </div>
       </q-step>
@@ -51,9 +54,9 @@
         :done="stepDone(4)"
         :active="currentStep === 4"
       >
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-grey-4">
           Pedido entregue com sucesso. Bom apetite! 🎉
-          <div v-if="currentStep === 4 && formattedDate" class="text-weight-bold q-mt-xs text-primary">
+          <div v-if="currentStep === 4 && formattedDate" class="text-weight-bold q-mt-xs text-gold">
             Entregue em: {{ formattedDate }}
           </div>
         </div>
