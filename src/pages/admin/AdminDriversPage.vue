@@ -1,67 +1,98 @@
 <template>
-  <q-page class="q-pa-md admin-drivers-page">
-    <div class="row items-center justify-between q-mb-lg">
-      <h1 class="text-h4 text-weight-bold">Motoqueiros</h1>
-      <q-btn
-        color="primary"
-        icon="add"
-        label="Novo Motoqueiro"
-        @click="showAddDialog = true"
-      />
+  <q-page class="admin-drivers-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+        <div class="row items-center justify-between q-py-md">
+           <h1 class="text-h3 text-weight-bold text-gold text-shadow q-my-none">Motoqueiros</h1>
+           <q-btn
+             class="btn-gold"
+             icon="add"
+             label="Novo Motoqueiro"
+             @click="showAddDialog = true"
+           />
+        </div>
+      </div>
     </div>
 
-    <div class="row q-col-gutter-md">
-      <div v-for="driver in drivers" :key="driver.id" class="col-12 col-sm-6 col-md-4">
-        <q-card class="driver-card">
-          <q-card-section>
-            <div class="row items-center no-wrap">
-              <q-avatar color="primary" text-color="white" icon="delivery_dining" />
-              <div class="q-ml-md">
-                <div class="text-subtitle1 text-weight-bold">{{ driver.name }}</div>
-                <div class="text-caption text-grey-7">{{ driver.email }}</div>
-                <div class="text-caption text-grey-7">{{ driver.phone }}</div>
+    <div class="container">
+      <div class="row q-col-gutter-md">
+        <div v-for="driver in drivers" :key="driver.id" class="col-12 col-sm-6 col-md-4">
+          <q-card class="driver-card glass-purple border-gold">
+            <q-card-section>
+              <div class="row items-center no-wrap">
+                <q-avatar color="transparent" text-color="gold" icon="delivery_dining" font-size="50px" />
+                <div class="q-ml-md">
+                  <div class="text-h6 text-gold">{{ driver.name }}</div>
+                  <div class="text-caption text-white-70">{{ driver.email }}</div>
+                  <div class="text-caption text-white-70">{{ driver.phone }}</div>
+                </div>
+                <q-space />
+                <q-toggle
+                  v-model="driver.active"
+                  @update:model-value="toggleDriverStatus(driver)"
+                  color="gold"
+                  keep-color
+                  icon="check"
+                  checked-icon="check"
+                  unchecked-icon="block"
+                />
               </div>
-              <q-space />
-              <q-toggle
-                v-model="driver.active"
-                @update:model-value="toggleDriverStatus(driver)"
-                color="green"
-              />
-            </div>
-          </q-card-section>
-          <q-separator />
-          <q-card-actions align="right">
-            <q-btn flat color="primary" label="Editar" @click="editDriver(driver)" />
-            <q-btn flat color="negative" label="Excluir" @click="confirmDelete(driver)" />
-          </q-card-actions>
-        </q-card>
+            </q-card-section>
+            <q-separator color="gold" style="opacity: 0.3" />
+            <q-card-actions align="right">
+              <q-btn flat class="text-gold" label="Editar" @click="editDriver(driver)" />
+              <q-btn flat color="negative" label="Excluir" @click="confirmDelete(driver)" />
+            </q-card-actions>
+          </q-card>
+        </div>
       </div>
     </div>
 
     <!-- Dialog para Adicionar/Editar -->
-    <q-dialog v-model="showAddDialog" persistent>
-      <q-card style="min-width: 350px">
+    <q-dialog v-model="showAddDialog" persistent backdrop-filter="blur(4px)">
+      <q-card class="glass-purple border-gold" style="min-width: 400px">
         <q-card-section>
-          <div class="text-h6">{{ isEditing ? 'Editar Motoqueiro' : 'Novo Motoqueiro' }}</div>
+          <div class="text-h5 text-gold text-weight-bold">{{ isEditing ? 'Editar Motoqueiro' : 'Novo Motoqueiro' }}</div>
         </q-card-section>
 
         <q-card-section class="q-pt-none">
-          <q-input v-model="form.name" label="Nome Completo" dense autofocus />
-          <q-input v-model="form.email" label="Email" dense class="q-mt-sm" :disable="isEditing" />
+          <q-input 
+            v-model="form.name" 
+            label="Nome Completo" 
+            dark dense outlined 
+            color="gold" label-color="gold"
+            class="q-mb-md" 
+            autofocus 
+          />
+          <q-input 
+            v-model="form.email" 
+            label="Email" 
+            dark dense outlined 
+            color="gold" label-color="gold"
+            class="q-mb-md" 
+            :disable="isEditing" 
+          />
           <q-input
             v-if="!isEditing"
             v-model="form.password"
             label="Senha Inicial"
             type="password"
-            dense
-            class="q-mt-sm"
+            dark dense outlined 
+            color="gold" label-color="gold"
+            class="q-mb-md"
           />
-          <q-input v-model="form.phone" label="Telefone" dense class="q-mt-sm" mask="(##) #####-####" />
+          <q-input 
+            v-model="form.phone" 
+            label="Telefone" 
+            dark dense outlined 
+            color="gold" label-color="gold"
+            mask="(##) #####-####" 
+          />
         </q-card-section>
 
         <q-card-actions align="right" class="text-primary">
-          <q-btn flat label="Cancelar" v-close-popup @click="resetForm" />
-          <q-btn flat :label="isEditing ? 'Salvar' : 'Criar'" @click="handleSave" />
+          <q-btn flat label="Cancelar" color="white" v-close-popup @click="resetForm" />
+          <q-btn class="btn-gold" :label="isEditing ? 'Salvar' : 'Criar'" @click="handleSave" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -73,7 +104,6 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useDriversStore, Driver } from 'src/stores/driversStore';
 import { auth } from 'src/boot/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const $q = useQuasar();
 const driversStore = useDriversStore();
@@ -112,11 +142,10 @@ const handleSave = async () => {
       });
       $q.notify({ message: 'Motoqueiro atualizado!', color: 'positive' });
     } else {
-      // 1. Criar usuário no Firebase Auth usando uma instância secundária para não deslogar o admin
+      // 1. Criar usuário no Firebase Auth usando uma instância secundária
       const { initializeApp, deleteApp } = await import('firebase/app');
       const { getAuth, createUserWithEmailAndPassword } = await import('firebase/auth');
       
-      // Configuração necessária para a instância secundária (reutilizando do boot/firebase)
       const firebaseConfig = {
           apiKey: "AIzaSyB8z25yWG0M2IWcvNfDPpy5oi_ENWPs9s8",
           authDomain: "cordel-luzia-acai.firebaseapp.com",
@@ -132,7 +161,6 @@ const handleSave = async () => {
       try {
         const userCredential = await createUserWithEmailAndPassword(secondaryAuth, form.value.email, form.value.password);
         
-        // 2. Adicionar ao drivers collection com o mesmo UID
         await driversStore.addDriver(userCredential.user.uid, {
           name: form.value.name,
           email: form.value.email,
@@ -179,7 +207,9 @@ const confirmDelete = (driver: Driver) => {
     title: 'Confirmar Exclusão',
     message: `Deseja realmente excluir ${driver.name}?`,
     cancel: true,
-    persistent: true
+    persistent: true,
+    class: 'glass-purple border-gold text-white',
+    dark: true
   }).onOk(async () => {
     const result = await driversStore.deleteDriver(driver.id);
     if (result.success) {
@@ -199,13 +229,17 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped>
-.driver-card {
-  border-radius: 12px;
-  transition: transform 0.2s;
+<style scoped lang="scss">
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
 }
-.driver-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+
+.driver-card {
+  transition: transform 0.2s;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(241, 194, 7, 0.2);
+  }
 }
 </style>
