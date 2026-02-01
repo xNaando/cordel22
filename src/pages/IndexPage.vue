@@ -13,7 +13,7 @@
       
       <!-- Categories Filter (Bolotas) -->
       <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden">
-        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-center categories-inner">
+        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-start justify-md-center categories-inner">
           
           <!-- Static "Todos" Category -->
           <div 
