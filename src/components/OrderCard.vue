@@ -61,6 +61,7 @@
         label="Alterar Status"
         icon="update"
         class="full-width btn-gold"
+        content-class="glass-purple"
       >
         <q-list>
           <q-item
