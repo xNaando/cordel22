@@ -61,14 +61,7 @@
               to="/admin/drivers"
               class="q-mr-sm"
             />
-            <q-btn
-              flat
-              color="white"
-              label="Configurações"
-              icon="settings"
-              to="/admin/settings"
-              class="q-mr-sm"
-            />
+
             <q-btn
               label="Sair"
               icon="logout"
