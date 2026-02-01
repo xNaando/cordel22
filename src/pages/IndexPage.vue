@@ -76,71 +76,76 @@
 
     <!-- Product Details Dialog -->
     <q-dialog v-model="dialogVisible" position="bottom">
-      <q-card class="glass-purple" style="width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; overflow: hidden;">
-        <div class="relative-position">
-            <img 
-                :src="selectedProduct?.image" 
-                style="width: 100%; height: 450px; object-fit: cover; display: block;" 
-            />
-            <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
-                {{ selectedProduct?.name }}
+      <q-card class="glass-purple column no-wrap" style="width: 100%; max-width: 500px; max-height: 90vh; border-radius: 20px 20px 0 0;">
+        
+        <!-- Scrollable Content -->
+        <div class="col scroll">
+            <div class="relative-position">
+                <img 
+                    :src="selectedProduct?.image" 
+                    style="width: 100%; height: 450px; object-fit: cover; display: block;" 
+                />
+                <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
+                    {{ selectedProduct?.name }}
+                </div>
             </div>
+
+            <q-card-section>
+            <div class="text-subtitle1 q-mb-sm text-white">{{ selectedProduct?.description }}</div>
+            <div class="text-h6 text-gold text-weight-bold text-shadow">{{ formatCurrency(basePrice) }}</div>
+            </q-card-section>
+
+            <q-separator color="white" dark class="opacity-20" />
+
+            <q-card-section v-if="productAddons.length > 0">
+            <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Adicionais</div>
+            <div class="scroll-y"> <!-- Removed max-height here as the parent scrolls now -->
+                <q-list separator dark>
+                    <q-item v-for="addon in productAddons" :key="addon.id">
+                    <q-item-section>
+                        <q-item-label class="text-white">{{ addon.name }}</q-item-label>
+                        <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
+                    </q-item-section>
+                    
+                    <q-item-section side>
+                        <div class="row items-center q-gutter-sm">
+                            <q-btn 
+                                round dense flat icon="remove_circle_outline" 
+                                color="white"
+                                @click="updateAddonQuantity(addon.id, -1)"
+                                :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
+                            />
+                            <span class="text-subtitle1 text-weight-bold text-white" style="min-width: 20px; text-align: center;">
+                                {{ selectedAddonsQuantities[addon.id] || 0 }}
+                            </span>
+                            <q-btn 
+                                round dense flat icon="add_circle_outline" 
+                                class="text-gold"
+                                @click="updateAddonQuantity(addon.id, 1)"
+                            />
+                        </div>
+                    </q-item-section>
+                    </q-item>
+                </q-list>
+            </div>
+            </q-card-section>
         </div>
 
-        <q-card-section>
-          <div class="text-subtitle1 q-mb-sm text-white">{{ selectedProduct?.description }}</div>
-          <div class="text-h6 text-gold text-weight-bold text-shadow">{{ formatCurrency(basePrice) }}</div>
-        </q-card-section>
+        <q-separator color="white" dark class="opacity-20" />
 
-        <q-separator />
-
-        <q-card-section v-if="productAddons.length > 0">
-          <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Adicionais</div>
-          <div style="max-height: 250px; overflow-y: auto;" class="scroll-y">
-            <q-list separator>
-                <q-item v-for="addon in productAddons" :key="addon.id">
-                <q-item-section>
-                    <q-item-label class="text-white">{{ addon.name }}</q-item-label>
-                    <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
-                </q-item-section>
-                
-                <q-item-section side>
-                    <div class="row items-center q-gutter-sm">
-                        <q-btn 
-                            round dense flat icon="remove_circle_outline" 
-                            color="white"
-                            @click="updateAddonQuantity(addon.id, -1)"
-                            :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
-                        />
-                        <span class="text-subtitle1 text-weight-bold" style="min-width: 20px; text-align: center;">
-                            {{ selectedAddonsQuantities[addon.id] || 0 }}
-                        </span>
-                        <q-btn 
-                            round dense flat icon="add_circle_outline" 
-                            class="text-gold"
-                            @click="updateAddonQuantity(addon.id, 1)"
-                        />
-                    </div>
-                </q-item-section>
-                </q-item>
-            </q-list>
-          </div>
-        </q-card-section>
-
-        <q-separator />
-
-        <q-card-actions align="between" class="q-pa-md">
+        <!-- Fixed Actions Footer -->
+        <q-card-actions align="between" class="q-pa-md col-auto bg-black-20">
            <div class="row items-center">
-             <q-btn round flat icon="remove" @click="quantity > 1 ? quantity-- : null" :disable="quantity <= 1" />
-             <span class="text-h6 q-mx-md">{{ quantity }}</span>
-             <q-btn round flat icon="add" @click="quantity++" />
+             <q-btn round flat icon="remove" color="white" @click="quantity > 1 ? quantity-- : null" :disable="quantity <= 1" />
+             <span class="text-h6 q-mx-md text-white">{{ quantity }}</span>
+             <q-btn round flat icon="add" color="white" @click="quantity++" />
            </div>
 
            <q-btn 
             rounded 
             :label="`Adicionar - ${formatCurrency(totalPrice)}`"
             @click="confirmAddToCart"
-            class="q-px-xl btn-gold shadow-10"
+            class="q-px-lg btn-gold shadow-3 text-weight-bold"
            />
         </q-card-actions>
       </q-card>
