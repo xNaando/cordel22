@@ -175,9 +175,11 @@
                         v-model="chartMetric"
                         spread
                         no-caps
-                        toggle-color="gold"
+                        rounded
+                        toggle-color="warning"
+                        toggle-text-color="dark"
                         text-color="white"
-                        color="grey-9"
+                        color="rgba(255,255,255,0.1)"
                         :options="[
                         {label: 'Vendas', value: 'sales'},
                         {label: 'Entregas', value: 'count'}
