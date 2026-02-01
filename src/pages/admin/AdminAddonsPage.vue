@@ -1,11 +1,15 @@
 <template>
-  <q-page class="q-pa-md admin-addons-page">
-    <div class="container">
-      <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Acréscimos</h1>
-        <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold" />
+  <q-page class="admin-addons-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+        <div class="row items-center justify-between q-py-md">
+          <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Acréscimos</h1>
+          <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold text-weight-bold" />
+        </div>
       </div>
+    </div>
 
+    <div class="container">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -14,10 +18,10 @@
       <!-- Addons List -->
       <div v-else class="row q-col-gutter-md">
         <div class="col-12">
-          <q-card>
-            <q-list separator>
+          <q-card class="glass-purple border-gold">
+            <q-list separator dark>
               <q-item v-if="addons.length === 0" class="q-pa-md text-center">
-                <q-item-section>Nenhum acréscimo cadastrado</q-item-section>
+                <q-item-section class="text-white-70">Nenhum acréscimo cadastrado</q-item-section>
               </q-item>
 
               <q-item v-for="addon in addons" :key="addon.id">
@@ -27,14 +31,14 @@
                 
                 <q-item-section>
                   <q-item-label class="text-h6 text-white">{{ addon.name }}</q-item-label>
-                  <q-item-label caption class="text-gold">
+                  <q-item-label caption class="text-gold text-weight-bold">
                      {{ formatCurrency(addon.price) }}
                   </q-item-label>
                 </q-item-section>
 
                 <q-item-section side>
                   <div class="row q-gutter-sm">
-                    <q-btn flat round class="text-gold" icon="edit" @click="openDialog(addon)" />
+                    <q-btn flat round class="text-white hover-gold" icon="edit" @click="openDialog(addon)" />
                     <q-btn flat round color="negative" icon="delete" @click="confirmDelete(addon)" />
                   </div>
                 </q-item-section>
@@ -47,16 +51,23 @@
 
     <!-- Addon Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card style="min-width: 400px">
-        <q-card-section class="border-gold">
+      <q-card style="min-width: 400px" class="glass-purple border-gold">
+        <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Acréscimo' : 'Novo Acréscimo' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
-          <q-card-section class="q-pt-none">
+          <q-card-section>
             <div class="row q-col-gutter-md">
               <div class="col-12">
-                <q-input v-model="form.name" label="Nome do Acréscimo" outlined :rules="[val => !!val || 'Obrigatório']" />
+                <q-input 
+                  v-model="form.name" 
+                  label="Nome do Acréscimo" 
+                  outlined 
+                  dark
+                  label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']" 
+                />
               </div>
               <div class="col-12">
                 <q-input 
@@ -65,18 +76,25 @@
                   type="number" 
                   step="0.01" 
                   outlined 
+                  dark
+                  label-color="gold"
                   :rules="[val => val >= 0 || 'Preço inválido']"
                   prefix="R$"
                 />
               </div>
               <div class="col-12">
-                <q-toggle v-model="form.available" label="Disponível" />
+                <q-toggle 
+                  v-model="form.available" 
+                  label="Disponível" 
+                  color="gold"
+                  class="text-white"
+                />
               </div>
             </div>
           </q-card-section>
 
-          <q-card-actions align="right">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white hover-gold" />
             <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
@@ -85,14 +103,14 @@
 
     <!-- Confirm Delete Dialog -->
     <q-dialog v-model="confirmDeleteVisible" persistent>
-      <q-card>
+      <q-card class="glass-purple border-gold">
         <q-card-section class="row items-center">
-          <q-avatar icon="warning" color="negative" text-color="white" />
-          <span class="q-ml-sm">Tem certeza que deseja excluir o acréscimo "{{ addonToDelete?.name }}"?</span>
+          <q-avatar icon="warning" color="warning" text-color="dark" />
+          <span class="q-ml-sm text-white">Tem certeza que deseja excluir o acréscimo <span class="text-weight-bold text-gold">"{{ addonToDelete?.name }}"</span>?</span>
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Cancelar" color="primary" v-close-popup />
+          <q-btn flat label="Cancelar" class="text-white" v-close-popup />
           <q-btn flat label="Excluir" color="negative" @click="handleDelete" />
         </q-card-actions>
       </q-card>
