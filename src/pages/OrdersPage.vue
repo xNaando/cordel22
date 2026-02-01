@@ -1,69 +1,140 @@
 <template>
   <q-page class="q-pa-md orders-page">
-    <div class="page-header">
-      <h1 class="text-h3 text-weight-bold text-white text-shadow">Meus Pedidos</h1>
+    <div class="row justify-center q-mb-lg">
+      <div class="col-12 col-md-8 col-lg-6 text-center">
+        <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
+            <h1 class="text-h3 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Meus Pedidos</h1>
+            <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Histórico e Acompanhamento</p>
+        </div>
+      </div>
     </div>
 
-    <div class="container q-mt-md">
-      <div v-if="loading" class="text-center q-pa-xl">
-        <q-spinner color="primary" size="80px" />
-        <p class="text-h6 q-mt-md text-white">Carregando seus pedidos...</p>
+    <div class="container">
+      <!-- Loading State -->
+      <div v-if="loading" class="column items-center justify-center q-py-xl">
+        <q-spinner-orbit color="gold" size="80px" />
+        <p class="text-h6 q-mt-md text-white blink-animation">Carregando seus pedidos...</p>
       </div>
 
-      <div v-else-if="userOrders.length === 0" class="text-center q-pa-xl glass-purple shadow-10" style="border-radius: 20px;">
-        <q-icon name="receipt_long" size="100px" color="white" style="opacity: 0.5" />
-        <h3 class="text-h5 text-white q-mt-md">Você ainda não fez nenhum pedido</h3>
-        <q-btn
-          class="btn-gold q-mt-md"
-          label="Ir para o Cardápio"
-          @click="$router.push('/')"
-          rounded
-        />
-      </div>
+      <!-- Empty State -->
+      <transition
+        appear
+        enter-active-class="animated fadeIn"
+        leave-active-class="animated fadeOut"
+      >
+        <div v-if="!loading && userOrders.length === 0" class="flex flex-center q-py-xl">
+          <q-card class="glass-purple text-center q-pa-xl shadow-10" style="border-radius: 30px; max-width: 500px; width: 100%;">
+            <q-icon name="receipt_long" size="100px" color="white" class="q-mb-md opacity-50" />
+            <h3 class="text-h4 text-weight-bold text-white q-my-md">Sem pedidos ainda</h3>
+            <p class="text-subtitle1 text-white-70 q-mb-lg">
+              Experimente nossos deliciosos açaís e acompanhe tudo por aqui!
+            </p>
+            <q-btn
+              class="btn-gold shadow-3 q-px-xl q-py-sm text-weight-bold letter-spacing-1"
+              label="Ver Cardápio"
+              icon="restaurant_menu"
+              @click="$router.push('/')"
+              rounded
+              unelevated
+              size="lg"
+            />
+          </q-card>
+        </div>
+      </transition>
 
-      <div v-else class="row q-col-gutter-md">
-        <div v-for="order in userOrders" :key="order.id" class="col-12 col-md-6" :id="`order-${order.id}`">
+      <!-- Orders List -->
+      <transition-group
+        appear
+        enter-active-class="animated fadeInUp"
+        leave-active-class="animated fadeOut"
+        tag="div"
+        class="row q-col-gutter-lg"
+      >
+        <div 
+          v-for="(order, index) in userOrders" 
+          :key="order.id" 
+          class="col-12 col-md-6 col-lg-4" 
+          :id="`order-${order.id}`"
+          :style="{ animationDelay: `${index * 100}ms` }"
+        >
           <q-card 
-            class="glass-purple shadow-10 order-card" 
+            class="glass-purple order-card column full-height" 
             :class="{ 'highlighted-order': order.id === highlightedId }"
             @click="viewOrder(order.id)"
           >
-            <q-card-section>
-              <div class="row justify-between items-center">
-                <div>
-                  <div class="text-h6 text-weight-bold text-white">Pedido #{{ order.id.slice(-6).toUpperCase() }}</div>
-                  <div class="text-caption text-white-70">{{ formatDate(order.createdAt) }}</div>
+            <!-- Order Header -->
+            <q-card-section class="q-pb-sm">
+              <div class="row justify-between items-start no-wrap">
+                <div class="column">
+                  <div class="row items-center q-gutter-x-sm">
+                    <q-icon name="receipt" color="gold" size="sm" />
+                    <span class="text-h6 text-weight-bold text-white">#{{ order.id.slice(-6).toUpperCase() }}</span>
+                  </div>
+                  <div class="text-caption text-white-70 q-mt-xs flex items-center">
+                    <q-icon name="event" size="xs" class="q-mr-xs" />
+                    {{ formatDate(order.createdAt) }}
+                  </div>
                 </div>
-                <q-chip :color="getStatusColor(order.status)" text-color="white" label-color="white">
+                
+                <q-badge 
+                    :color="getStatusColor(order.status)" 
+                    class="q-py-xs q-px-sm text-weight-bold shadow-2"
+                    rounded
+                >
                   {{ getStatusLabel(order.status) }}
-                </q-chip>
+                </q-badge>
               </div>
             </q-card-section>
 
-            <q-separator dark />
+            <q-separator color="white" dark inset class="opacity-20" />
 
-            <q-card-section>
-              <div v-for="item in order.items" :key="item.productId" class="row justify-between text-white">
-                <span>{{ item.quantity }}x {{ item.productName }}</span>
-                <span>R$ {{ (item.price * item.quantity).toFixed(2) }}</span>
+            <!-- Order Items Preview (Limit to 3 items) -->
+            <q-card-section class="q-py-sm col-grow">
+              <div class="column q-gutter-y-sm">
+                <div 
+                  v-for="item in order.items.slice(0, 3)" 
+                  :key="item.productId" 
+                  class="row justify-between text-white items-center item-row"
+                >
+                  <div class="row items-center col overflow-hidden">
+                    <q-badge color="grey-9 text-gold" :label="item.quantity + 'x'" class="q-mr-sm text-weight-bold" />
+                    <span class="text-ellipsis">{{ item.productName }}</span>
+                  </div>
+                </div>
+                
+                <div v-if="order.items.length > 3" class="text-caption text-gold text-center q-mt-xs font-italic">
+                  + {{ order.items.length - 3 }} outros itens...
+                </div>
               </div>
             </q-card-section>
 
-            <q-separator dark />
+            <q-space />
 
-            <q-card-section>
+            <q-separator color="white" dark inset class="opacity-20" />
+
+            <!-- Order Footer -->
+            <q-card-section class="bg-white-05">
               <div class="row justify-between items-center">
-                <span class="text-weight-bold text-white">Total</span>
-                <span class="text-h6 text-gold text-weight-bold">R$ {{ order.total.toFixed(2) }}</span>
+                <span class="text-subtitle2 text-white-70">Total do Pedido</span>
+                <span class="text-h5 text-gold text-weight-bolder text-shadow">{{ formatCurrency(order.total) }}</span>
               </div>
+              
+              <q-btn
+                flat
+                class="full-width q-mt-sm text-gold hover-gold-bg border-gold-dash"
+                label="Ver Detalhes"
+                icon-right="arrow_forward"
+                rounded
+                dense
+              />
             </q-card-section>
             
-            <q-inner-loading :showing="order.id === viewingId">
-              <q-spinner-dots size="50px" color="gold" />
+            <q-inner-loading :showing="order.id === viewingId" color="gold">
+              <q-spinner-pie size="50px" color="gold" />
             </q-inner-loading>
           </q-card>
         </div>
-      </div>
+      </transition-group>
     </div>
   </q-page>
 </template>
@@ -86,7 +157,9 @@ const highlightedId = ref<string | null>(null);
 
 // Filtrar pedidos apenas do usuário logado
 const userOrders = computed(() => {
-  return ordersStore.orders.filter(order => order.userId === authStore.userId);
+  return ordersStore.orders
+    .filter(order => order.userId === authStore.userId)
+    .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds); // Sort by newest
 });
 
 onMounted(async () => {
@@ -107,30 +180,37 @@ onMounted(async () => {
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-      }, 100);
+      }, 500);
     }
   }, 1000);
 });
 
 const viewOrder = (orderId: string) => {
   viewingId.value = orderId;
-  router.push(`/pedido/${orderId}`);
+  // Small delay to show spinner
+  setTimeout(() => {
+      router.push(`/pedido/${orderId}`);
+  }, 400);
 };
 
 const formatDate = (timestamp: Timestamp): string => {
   if (!timestamp) return '';
   const date = timestamp.toDate();
   return date.toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
+    day: '2-digit', month: 'short',
     hour: '2-digit', minute: '2-digit'
   });
 };
 
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
+
 const getStatusColor = (status: OrderStatus) => {
   const colors: Record<OrderStatus, string> = {
-    pendente: 'orange',
-    preparando: 'blue',
-    saiu_para_entrega: 'purple',
+    pendente: 'warning',
+    preparando: 'info',
+    saiu_para_entrega: 'deep-purple-3',
     entregue: 'positive',
     cancelado: 'negative'
   };
@@ -140,8 +220,8 @@ const getStatusColor = (status: OrderStatus) => {
 const getStatusLabel = (status: OrderStatus) => {
   const labels: Record<OrderStatus, string> = {
     pendente: 'Pendente',
-    preparando: 'Em Preparo',
-    saiu_para_entrega: 'Em Entrega',
+    preparando: 'Preparando',
+    saiu_para_entrega: 'Em Rota',
     entregue: 'Entregue',
     cancelado: 'Cancelado'
   };
@@ -152,14 +232,7 @@ const getStatusLabel = (status: OrderStatus) => {
 <style scoped lang="scss">
 .orders-page {
   min-height: 100vh;
-}
-
-.page-header {
-  background: linear-gradient(135deg, rgba(44, 17, 55, 0.95) 0%, rgba(118, 75, 162, 0.8) 100%);
-  padding: 40px 24px;
-  text-align: center;
-  border-radius: 0 0 30px 30px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  /* Background is handled by global body style, but we can add a subtle overlay if needed */
 }
 
 .container {
@@ -167,36 +240,105 @@ const getStatusLabel = (status: OrderStatus) => {
   margin: 0 auto;
 }
 
+.decoration-lines {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &::before, &::after {
+        content: "";
+        height: 1px;
+        width: 40px;
+        background: #f1c207;
+        margin: 0 10px;
+        opacity: 0.6;
+    }
+}
+
 .order-card {
   border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(241, 194, 7, 0.1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(44, 17, 55, 0.7) !important; // Slightly more transparent for glass effect
+  overflow: hidden;
 
   &:hover {
-    transform: translateY(-5px);
-    border-color: rgba(241, 194, 7, 0.4);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transform: translateY(-8px) scale(1.02);
+    border-color: rgba(241, 194, 7, 0.6);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(241, 194, 7, 0.2);
+    
+    .hover-gold-bg {
+        background: rgba(241, 194, 7, 0.15);
+    }
   }
 
   &.highlighted-order {
     border: 2px solid #f1c207;
-    box-shadow: 0 0 20px rgba(241, 194, 7, 0.4);
-    animation: pulse-gold 2s infinite;
+    box-shadow: 0 0 30px rgba(241, 194, 7, 0.5);
+    animation: glow-pulse 2s infinite;
   }
 }
 
-@keyframes pulse-gold {
-  0% { box-shadow: 0 0 0 0 rgba(241, 194, 7, 0.5); }
-  70% { box-shadow: 0 0 0 15px rgba(241, 194, 7, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(241, 194, 7, 0); }
+.bg-white-05 {
+    background: rgba(255, 255, 255, 0.03);
 }
 
+.opacity-20 { opacity: 0.2; }
+.opacity-50 { opacity: 0.5; }
+.opacity-80 { opacity: 0.8; }
+
 .text-white-70 {
-  opacity: 0.7;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .text-shadow {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.border-gold-dash {
+    border: 1px dashed rgba(241, 194, 7, 0.3);
+}
+
+.text-ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.blink-animation {
+    animation: blink 2s infinite ease-in-out;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+@keyframes glow-pulse {
+  0% { box-shadow: 0 0 5px rgba(241, 194, 7, 0.3); }
+  50% { box-shadow: 0 0 25px rgba(241, 194, 7, 0.6); }
+  100% { box-shadow: 0 0 5px rgba(241, 194, 7, 0.3); }
+}
+
+// Fade in up animation for list
+.animated {
+    animation-duration: 0.6s;
+    animation-fill-mode: both;
+}
+
+.fadeInUp {
+    animation-name: fadeInUp;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
 }
 </style>
