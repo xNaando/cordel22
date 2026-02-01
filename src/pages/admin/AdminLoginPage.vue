@@ -62,15 +62,17 @@
              </div>
           </div>
 
-          <q-btn
-            type="submit"
-            label="Entrar"
-            icon="login"
-            size="lg"
-            class="full-width btn-gold shadow-3"
-            :loading="loading"
-            unelevated
-          />
+          <div class="row justify-center">
+            <q-btn
+              type="submit"
+              label="Entrar"
+              icon="login"
+              size="lg"
+              class="btn-gold shadow-3 q-px-xl"
+              :loading="loading"
+              unelevated
+            />
+          </div>
         </q-form>
       </q-card-section>
 
@@ -188,9 +190,21 @@ const handleLogin = async () => {
     opacity: 1;
 }
 
-/* Override Quasar inputs for consistent premium dark look */
+/* Override Quasar inputs for consistent premium dark look - FORCE NO HOVER/FOCUS CHANGE */
 :deep(.q-field--filled .q-field__control) {
-    background: #1F0C27 !important; /* Solid dark purple closer to theme */
+    background: #1F0C27 !important;
+}
+
+/* Remove Quasar's default hover overlay */
+:deep(.q-field--filled .q-field__control:before) {
+    background: transparent !important;
+    opacity: 0 !important;
+}
+
+/* Ensure background stays solid on hover/focus */
+:deep(.q-field--filled .q-field__control:hover),
+:deep(.q-field--filled.q-field--focused .q-field__control) {
+    background: #1F0C27 !important;
 }
 
 /* Fix Chrome Autofill White Background - Robust Hack */
