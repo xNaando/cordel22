@@ -68,15 +68,19 @@
 
             <q-card-section class="q-pa-md">
               <!-- Customer Info -->
-              <div class="row items-start q-mb-md">
+              <!-- Customer Name -->
+              <div class="row items-center q-mb-sm">
                   <q-avatar icon="person" color="white-10" text-color="gold" size="md" class="q-mr-md" />
-                  <div>
-                      <div class="text-subtitle1 text-white text-weight-bold">{{ order.customerName }}</div>
-                      <div class="row items-center cursor-pointer hover-text-gold" @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')">
-                          <q-icon name="phone" size="14px" class="q-mr-xs text-white-70" />
-                          <span class="text-caption text-white-70 text-decoration-underline">{{ order.customerPhone }}</span>
-                      </div>
-                  </div>
+                  <div class="text-subtitle1 text-white text-weight-bold">{{ order.customerName }}</div>
+              </div>
+
+              <!-- Phone (Styled like Address) -->
+              <div class="phone-box bg-white-05 border-gold-dashed rounded-borders q-pa-sm q-mb-md row items-center relative-position">
+                   <q-icon name="phone" color="gold" size="24px" class="q-mr-md" />
+                   <div class="col">
+                       <div class="text-body2 text-white text-weight-medium">{{ order.customerPhone }}</div>
+                   </div>
+                   <q-btn flat round dense color="gold" icon="content_copy" size="sm" class="absolute-top-right q-ma-xs" @click="copyToClipboard(order.customerPhone, 'Telefone copiado!')" />
               </div>
 
               <!-- Address (Highlighted) -->
