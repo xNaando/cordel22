@@ -76,12 +76,16 @@
 
     <!-- Product Details Dialog -->
     <q-dialog v-model="dialogVisible" position="bottom">
-      <q-card style="width: 100%; max-width: 500px; border-radius: 20px 20px 0 0;">
-        <q-img :src="selectedProduct?.image" :ratio="16/9" style="height: 200px;">
-          <div class="absolute-bottom text-h6">
-            {{ selectedProduct?.name }}
-          </div>
-        </q-img>
+      <q-card class="glass-purple" style="width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; overflow: hidden;">
+        <div class="relative-position">
+            <img 
+                :src="selectedProduct?.image" 
+                style="width: 100%; height: 450px; object-fit: cover; display: block;" 
+            />
+            <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
+                {{ selectedProduct?.name }}
+            </div>
+        </div>
 
         <q-card-section>
           <div class="text-subtitle1 q-mb-sm text-white">{{ selectedProduct?.description }}</div>
@@ -103,7 +107,7 @@
                 <div class="row items-center q-gutter-sm">
                     <q-btn 
                         round dense flat icon="remove_circle_outline" 
-                        color="grey-7"
+                        color="white"
                         @click="updateAddonQuantity(addon.id, -1)"
                         :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
                     />
