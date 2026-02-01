@@ -43,9 +43,6 @@
                     <q-icon name="list_alt" color="gold" size="sm" class="q-mr-sm" />
                     <h2 class="text-h6 text-weight-bold text-white q-my-none">Itens do Pedido</h2>
                   </div>
-                  <div class="text-h6 text-gold text-weight-bolder text-shadow">
-                    {{ formatCurrency(cartTotal) }}
-                  </div>
                 </div>
               <q-separator color="white" dark class="opacity-20 q-mb-md" />
             
@@ -119,6 +116,12 @@
                         </div>
                     </div>
                   </q-slide-item>
+              </div>
+
+              <q-separator color="white" dark class="opacity-20 q-my-md" />
+              <div class="row justify-end items-baseline">
+                 <span class="text-h4 text-gold q-mr-md text-weight-bold text-shadow">Valor Total:</span>
+                 <span class="text-h4 text-gold text-weight-bolder text-shadow">{{ formatCurrency(cartTotal) }}</span>
               </div>
             </q-card-section>
           </q-card>
