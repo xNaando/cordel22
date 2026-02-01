@@ -75,19 +75,19 @@
         </q-img>
 
         <q-card-section>
-          <div class="text-subtitle1 q-mb-sm">{{ selectedProduct?.description }}</div>
-          <div class="text-h6 text-primary">{{ formatCurrency(basePrice) }}</div>
+          <div class="text-subtitle1 q-mb-sm text-white">{{ selectedProduct?.description }}</div>
+          <div class="text-h6 text-gold text-weight-bold text-shadow">{{ formatCurrency(basePrice) }}</div>
         </q-card-section>
 
         <q-separator />
 
         <q-card-section v-if="productAddons.length > 0">
-          <div class="text-subtitle2 text-weight-bold q-mb-sm">Adicionais</div>
+          <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Adicionais</div>
           <q-list separator>
             <q-item v-for="addon in productAddons" :key="addon.id">
               <q-item-section>
-                <q-item-label>{{ addon.name }}</q-item-label>
-                <q-item-label caption>+ {{ formatCurrency(addon.price) }}</q-item-label>
+                <q-item-label class="text-white">{{ addon.name }}</q-item-label>
+                <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
               </q-item-section>
               
               <q-item-section side>
@@ -103,7 +103,7 @@
                     </span>
                     <q-btn 
                         round dense flat icon="add_circle_outline" 
-                        color="primary"
+                        class="text-gold"
                         @click="updateAddonQuantity(addon.id, 1)"
                     />
                 </div>
@@ -122,11 +122,10 @@
            </div>
 
            <q-btn 
-            color="primary" 
             rounded 
             :label="`Adicionar - ${formatCurrency(totalPrice)}`"
             @click="confirmAddToCart"
-            class="q-px-xl"
+            class="q-px-xl btn-gold shadow-10"
            />
         </q-card-actions>
       </q-card>

@@ -1,9 +1,9 @@
 <template>
-  <q-page class="q-pa-md bg-grey-2">
+  <q-page class="q-pa-md admin-addons-page">
     <div class="container">
       <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none">Gerenciar Acréscimos</h1>
-        <q-btn color="primary" icon="add" label="Novo Acréscimo" @click="openDialog()" />
+        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Acréscimos</h1>
+        <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold" />
       </div>
 
       <!-- Loading State -->
@@ -22,19 +22,19 @@
 
               <q-item v-for="addon in addons" :key="addon.id">
                 <q-item-section avatar>
-                  <q-icon name="extension" color="primary" />
+                  <q-icon name="extension" class="text-gold" />
                 </q-item-section>
                 
                 <q-item-section>
-                  <q-item-label class="text-h6">{{ addon.name }}</q-item-label>
-                  <q-item-label caption>
+                  <q-item-label class="text-h6 text-white">{{ addon.name }}</q-item-label>
+                  <q-item-label caption class="text-gold">
                      {{ formatCurrency(addon.price) }}
                   </q-item-label>
                 </q-item-section>
 
                 <q-item-section side>
                   <div class="row q-gutter-sm">
-                    <q-btn flat round color="primary" icon="edit" @click="openDialog(addon)" />
+                    <q-btn flat round class="text-gold" icon="edit" @click="openDialog(addon)" />
                     <q-btn flat round color="negative" icon="delete" @click="confirmDelete(addon)" />
                   </div>
                 </q-item-section>
@@ -48,8 +48,8 @@
     <!-- Addon Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
       <q-card style="min-width: 400px">
-        <q-card-section>
-          <div class="text-h6">{{ isEditing ? 'Editar Acréscimo' : 'Novo Acréscimo' }}</div>
+        <q-card-section class="border-gold">
+          <div class="text-h6 text-gold">{{ isEditing ? 'Editar Acréscimo' : 'Novo Acréscimo' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
@@ -75,9 +75,9 @@
             </div>
           </q-card-section>
 
-          <q-card-actions align="right" class="text-primary">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" />
-            <q-btn flat label="Salvar" type="submit" :loading="submitting" />
+          <q-card-actions align="right">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
       </q-card>

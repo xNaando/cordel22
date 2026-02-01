@@ -4,11 +4,20 @@ body {
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
+    color: white; // Default text color for the app
 }
 
 // Global text color adjustments for readability
 .text-white-70 {
     color: rgba(255, 255, 255, 0.7);
+}
+
+.text-white {
+    color: #ffffff !important;
+}
+
+.text-gold {
+    color: #f1c207 !important;
 }
 
 // Common glassmorphism effect for containers
@@ -27,10 +36,17 @@ body {
     background: rgba(44, 17, 55, 0.9) !important;
     backdrop-filter: blur(8px);
     border: 1px solid rgba(241, 194, 7, 0.3) !important;
+    color: white !important;
 }
 
-.text-gold {
-    color: #f1c207 !important;
+// Override Quasar Cards globally to use the glass-purple theme if requested
+// The user asked to use this background for all cards.
+.q-card {
+    background: rgba(44, 17, 55, 0.9) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(241, 194, 7, 0.3) !important;
+    color: white;
+    border-radius: 20px;
 }
 
 .text-shadow {
@@ -41,4 +57,45 @@ body {
     background: #f1c207 !important;
     color: #2c1137 !important;
     font-weight: bold !important;
+}
+
+// Additional helper classes for gold/white theme
+.border-gold {
+    border: 1px solid #f1c207 !important;
+}
+
+// Quasar input adjustments for dark theme
+.q-field--outlined {
+    .q-field__control {
+        border-color: rgba(241, 194, 7, 0.3) !important;
+
+        &:before {
+            border-color: rgba(241, 194, 7, 0.3) !important;
+        }
+
+        &:hover:before {
+            border-color: #f1c207 !important;
+        }
+    }
+
+    &.q-field--focused {
+        .q-field__control:after {
+            border-color: #f1c207 !important;
+        }
+    }
+
+    .q-field__label,
+    .q-field__native,
+    .q-field__input,
+    .q-placeholder {
+        color: white !important;
+    }
+
+    .q-field__marginal {
+        color: #f1c207 !important;
+    }
+}
+
+.q-item__label--caption {
+    color: rgba(255, 255, 255, 0.7) !important;
 }

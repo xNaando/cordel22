@@ -20,7 +20,7 @@
         <div class="col-12 col-md-7">
           <q-card class="cart-items-card">
             <q-card-section>
-              <h2 class="text-h5 text-weight-bold">Itens do Pedido</h2>
+              <h2 class="text-h5 text-weight-bold text-gold text-shadow">Itens do Pedido</h2>
             </q-card-section>
 
             <q-separator />
@@ -34,13 +34,13 @@
                 </q-item-section>
 
                 <q-item-section>
-                  <q-item-label class="text-weight-bold">{{ item.product.name }}</q-item-label>
-                  <div v-if="item.selectedAddons?.length > 0" class="text-caption text-grey">
+                  <q-item-label class="text-weight-bold text-white">{{ item.product.name }}</q-item-label>
+                  <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70">
                     <div v-for="addon in item.selectedAddons" :key="addon.id">
                         + {{ addon.quantity }}x {{ addon.name }}
                     </div>
                   </div>
-                  <q-item-label caption>R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}</q-item-label>
+                  <q-item-label caption class="text-gold">R$ {{ (item.product.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price * b.quantity),0)).toFixed(2) }}</q-item-label>
                 </q-item-section>
 
                 <q-item-section side>
@@ -79,7 +79,7 @@
         <div class="col-12 col-md-5">
           <q-card class="order-form-card">
             <q-card-section>
-              <h2 class="text-h5 text-weight-bold q-mb-md">Dados para Entrega</h2>
+              <h2 class="text-h5 text-weight-bold q-mb-md text-gold text-shadow">Dados para Entrega</h2>
 
               <q-form @submit="submitOrder" class="q-gutter-md">
                 <div class="row q-col-gutter-sm">
@@ -183,8 +183,8 @@
 
                 <div class="total-section">
                   <div class="row items-center justify-between q-mb-md">
-                    <span class="text-h6">Total</span>
-                    <span class="text-h5 text-primary text-weight-bold">
+                    <span class="text-h6 text-white text-shadow">Total</span>
+                    <span class="text-h5 text-gold text-weight-bold text-shadow">
                       R$ {{ cartTotal.toFixed(2) }}
                     </span>
                   </div>
@@ -193,11 +193,10 @@
 
                   <q-btn
                     type="submit"
-                    color="primary"
                     label="Finalizar Pedido"
                     icon="check_circle"
                     size="lg"
-                    class="full-width"
+                    class="full-width btn-gold shadow-10"
                     :loading="loading"
                     :disable="!settingsStore.storeOpen"
                   />

@@ -4,7 +4,7 @@
       <div class="container">
         <div class="row items-center justify-between">
           <div>
-            <h1 class="text-h3 text-weight-bold text-white q-mb-xs">Dashboard</h1>
+            <h1 class="text-h3 text-weight-bold text-gold text-shadow q-mb-xs">Dashboard</h1>
             <div class="row items-center q-gutter-sm">
                 <p class="text-subtitle1 text-white-70 q-ma-none">Gerenciamento de Pedidos</p>
                 <q-separator vertical color="white" inset />
@@ -70,11 +70,10 @@
               class="q-mr-sm"
             />
             <q-btn
-              color="white"
-              text-color="primary"
               label="Sair"
               icon="logout"
               @click="handleLogout"
+              class="btn-gold"
             />
           </div>
         </div>
@@ -85,13 +84,13 @@
       <!-- Stats Cards -->
       <div class="row q-col-gutter-md q-mb-lg">
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="stat-card stat-pending">
+          <q-card class="stat-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center">
-                <q-icon name="schedule" size="48px" class="q-mr-md" />
+                <q-icon name="schedule" size="48px" class="q-mr-md text-gold" />
                 <div>
-                  <div class="text-h4 text-weight-bold">{{ pendingCount }}</div>
-                  <div class="text-caption">Pendentes</div>
+                  <div class="text-h4 text-weight-bold text-white">{{ pendingCount }}</div>
+                  <div class="text-caption text-gold">Pendentes</div>
                 </div>
               </div>
             </q-card-section>
@@ -99,13 +98,13 @@
         </div>
 
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="stat-card stat-preparing">
+          <q-card class="stat-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center">
-                <q-icon name="restaurant" size="48px" class="q-mr-md" />
+                <q-icon name="restaurant" size="48px" class="q-mr-md text-gold" />
                 <div>
-                  <div class="text-h4 text-weight-bold">{{ preparingCount }}</div>
-                  <div class="text-caption">Em Preparo</div>
+                  <div class="text-h4 text-weight-bold text-white">{{ preparingCount }}</div>
+                  <div class="text-caption text-gold">Em Preparo</div>
                 </div>
               </div>
             </q-card-section>
@@ -113,13 +112,13 @@
         </div>
 
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="stat-card stat-delivery">
+          <q-card class="stat-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center">
-                <q-icon name="delivery_dining" size="48px" class="q-mr-md" />
+                <q-icon name="delivery_dining" size="48px" class="q-mr-md text-gold" />
                 <div>
-                  <div class="text-h4 text-weight-bold">{{ deliveryCount }}</div>
-                  <div class="text-caption">Em Entrega</div>
+                  <div class="text-h4 text-weight-bold text-white">{{ deliveryCount }}</div>
+                  <div class="text-caption text-gold">Em Entrega</div>
                 </div>
               </div>
             </q-card-section>
@@ -127,13 +126,13 @@
         </div>
 
         <div class="col-12 col-sm-6 col-md-3">
-          <q-card class="stat-card stat-total">
+          <q-card class="stat-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center">
-                <q-icon name="receipt_long" size="48px" class="q-mr-md" />
+                <q-icon name="receipt_long" size="48px" class="q-mr-md text-gold" />
                 <div>
-                  <div class="text-h4 text-weight-bold">{{ totalOrders }}</div>
-                  <div class="text-caption">Total Hoje</div>
+                  <div class="text-h4 text-weight-bold text-white">{{ totalOrders }}</div>
+                  <div class="text-caption text-gold">Total Hoje</div>
                 </div>
               </div>
             </q-card-section>
@@ -146,9 +145,9 @@
         <q-tabs
           v-model="filterTab"
           dense
-          class="text-grey"
-          active-color="primary"
-          indicator-color="primary"
+          class="text-white"
+          active-color="gold"
+          indicator-color="gold"
           align="justify"
         >
           <q-tab name="all" label="Todos" />

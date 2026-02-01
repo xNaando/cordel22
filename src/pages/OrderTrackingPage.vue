@@ -22,17 +22,17 @@
         <!-- Order Details -->
         <div class="col-12 col-md-6">
           <q-card class="order-details-card">
-            <q-card-section class="bg-primary text-white">
-              <h2 class="text-h5 text-weight-bold">
+            <q-card-section class="glass-purple text-white border-gold" style="border-radius: 16px 16px 0 0;">
+              <h2 class="text-h5 text-weight-bold text-gold text-shadow">
                 Pedido #{{ currentOrder.id.slice(-6).toUpperCase() }}
               </h2>
-              <p class="q-mb-none">{{ formatDate(currentOrder.createdAt) }}</p>
+              <p class="q-mb-none text-white-70">{{ formatDate(currentOrder.createdAt) }}</p>
             </q-card-section>
 
             <q-separator />
 
             <q-card-section>
-              <h3 class="text-subtitle1 text-weight-bold q-mb-sm">Dados do Cliente</h3>
+              <h3 class="text-subtitle1 text-weight-bold q-mb-sm text-gold">Dados do Cliente</h3>
               <div class="q-mb-xs"><q-icon name="person" /> {{ currentOrder.customerName }}</div>
               <div class="q-mb-xs"><q-icon name="phone" /> {{ currentOrder.customerPhone }}</div>
               <div><q-icon name="location_on" /> {{ currentOrder.customerAddress }}</div>
@@ -41,7 +41,7 @@
             <q-separator />
 
             <q-card-section>
-              <h3 class="text-subtitle1 text-weight-bold q-mb-sm">Itens do Pedido</h3>
+              <h3 class="text-subtitle1 text-weight-bold q-mb-sm text-gold">Itens do Pedido</h3>
               <q-list dense>
                 <q-item v-for="item in currentOrder.items" :key="item.productId">
                   <q-item-section>
@@ -58,8 +58,8 @@
 
             <q-card-section>
               <div class="row items-center justify-between">
-                <span class="text-h6 text-weight-bold">Total</span>
-                <span class="text-h5 text-primary text-weight-bold">
+                <span class="text-h6 text-weight-bold text-white text-shadow">Total</span>
+                <span class="text-h5 text-gold text-weight-bold text-shadow">
                   R$ {{ currentOrder.total.toFixed(2) }}
                 </span>
               </div>
@@ -71,7 +71,7 @@
         <div class="col-12 col-md-6">
           <q-card class="status-card">
             <q-card-section>
-              <h2 class="text-h5 text-weight-bold q-mb-md">Status do Pedido</h2>
+              <h2 class="text-h5 text-weight-bold q-mb-md text-gold text-shadow">Status do Pedido</h2>
               <order-status-timeline 
                 :status="currentOrder.status" 
                 :updated-at="currentOrder.updatedAt"

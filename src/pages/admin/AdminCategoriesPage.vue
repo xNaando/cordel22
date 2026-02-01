@@ -1,9 +1,9 @@
 <template>
-  <q-page class="q-pa-md bg-grey-2">
+  <q-page class="q-pa-md admin-categories-page">
     <div class="container">
       <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none">Gerenciar Categorias</h1>
-        <q-btn color="primary" icon="add" label="Nova Categoria" @click="openDialog()" />
+        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Categorias</h1>
+        <q-btn icon="add" label="Nova Categoria" @click="openDialog()" class="btn-gold" />
       </div>
 
       <!-- Loading State -->
@@ -16,13 +16,13 @@
         <div v-for="category in categories" :key="category.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
           <q-card class="category-card">
             <q-img :src="category.image" :ratio="1">
-              <div class="absolute-bottom text-subtitle2 text-center">
+              <div class="absolute-bottom text-subtitle2 text-center text-gold text-weight-bold" style="background: rgba(0,0,0,0.5)">
                 {{ category.name }}
               </div>
             </q-img>
 
             <q-card-actions align="right">
-              <q-btn flat round color="primary" icon="edit" @click="openDialog(category)" />
+              <q-btn flat round class="text-gold" icon="edit" @click="openDialog(category)" />
               <q-btn flat round color="negative" icon="delete" @click="confirmDelete(category)" />
             </q-card-actions>
           </q-card>
@@ -33,8 +33,8 @@
     <!-- Category Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
       <q-card style="min-width: 400px">
-        <q-card-section>
-          <div class="text-h6">{{ isEditing ? 'Editar Categoria' : 'Nova Categoria' }}</div>
+        <q-card-section class="border-gold">
+          <div class="text-h6 text-gold">{{ isEditing ? 'Editar Categoria' : 'Nova Categoria' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
@@ -72,9 +72,9 @@
             </div>
           </q-card-section>
 
-          <q-card-actions align="right" class="text-primary">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" />
-            <q-btn flat label="Salvar" type="submit" :loading="submitting" />
+          <q-card-actions align="right">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
       </q-card>

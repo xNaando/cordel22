@@ -1,9 +1,9 @@
 <template>
-  <q-page class="q-pa-md bg-grey-2">
+  <q-page class="q-pa-md admin-products-page">
     <div class="container">
       <div class="row items-center justify-between q-mb-lg">
-        <h1 class="text-h4 text-weight-bold q-my-none">Gerenciar Produtos</h1>
-        <q-btn color="primary" icon="add" label="Novo Produto" @click="openDialog()" />
+        <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Produtos</h1>
+        <q-btn icon="add" label="Novo Produto" @click="openDialog()" class="btn-gold" />
       </div>
 
       <!-- Loading State -->
@@ -16,7 +16,7 @@
         <div v-for="product in products" :key="product.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
           <q-card class="product-card">
             <q-img :src="product.image" :ratio="4/3">
-              <div class="absolute-bottom text-subtitle2 text-center">
+              <div class="absolute-bottom text-subtitle2 text-center text-gold text-weight-bold" style="background: rgba(0,0,0,0.5)">
                 {{ formatCurrency(product.price) }}
               </div>
             </q-img>
@@ -24,14 +24,14 @@
             <q-card-section>
               <div class="row items-center no-wrap">
                 <div class="col">
-                  <div class="text-h6 ellipsis">{{ product.name }}</div>
-                  <div class="text-caption text-grey ellipsis-2-lines">{{ product.description }}</div>
+                  <div class="text-h6 ellipsis text-white">{{ product.name }}</div>
+                  <div class="text-caption text-white-70 ellipsis-2-lines">{{ product.description }}</div>
                 </div>
               </div>
             </q-card-section>
 
             <q-card-section class="q-pt-none">
-              <q-chip size="sm" color="primary" text-color="white">
+              <q-chip size="sm" class="btn-gold">
                 {{ getCategoryName(product.category) }}
               </q-chip>
               <q-chip size="sm" :color="product.available ? 'green' : 'red'" text-color="white">
@@ -42,7 +42,7 @@
             <q-separator />
 
             <q-card-actions align="right">
-              <q-btn flat round color="primary" icon="edit" @click="openDialog(product)" />
+              <q-btn flat round class="text-gold" icon="edit" @click="openDialog(product)" />
               <q-btn flat round color="negative" icon="delete" @click="confirmDelete(product)" />
             </q-card-actions>
           </q-card>
@@ -53,8 +53,8 @@
     <!-- Product Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
       <q-card style="min-width: 500px">
-        <q-card-section>
-          <div class="text-h6">{{ isEditing ? 'Editar Produto' : 'Novo Produto' }}</div>
+        <q-card-section class="border-gold">
+          <div class="text-h6 text-gold">{{ isEditing ? 'Editar Produto' : 'Novo Produto' }}</div>
         </q-card-section>
 
         <q-form @submit="handleSubmit">
@@ -132,9 +132,9 @@
             </div>
           </q-card-section>
 
-          <q-card-actions align="right" class="text-primary">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" />
-            <q-btn flat label="Salvar" type="submit" :loading="submitting" />
+          <q-card-actions align="right">
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
       </q-card>

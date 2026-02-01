@@ -1,9 +1,9 @@
 <template>
-  <q-card class="order-card">
-    <q-card-section class="bg-primary text-white">
+  <q-card class="order-card glass-purple">
+    <q-card-section class="border-gold text-white" style="border-radius: 12px 12px 0 0;">
       <div class="row items-center justify-between">
         <div>
-          <div class="text-h6">Pedido #{{ order.id.slice(-6).toUpperCase() }}</div>
+          <div class="text-h6 text-gold text-shadow">Pedido #{{ order.id.slice(-6).toUpperCase() }}</div>
           <div class="text-caption">{{ formatDate(order.createdAt) }}</div>
         </div>
         <q-chip
@@ -17,7 +17,7 @@
     </q-card-section>
 
     <q-card-section>
-      <div class="text-subtitle2 text-weight-bold q-mb-sm">Cliente</div>
+      <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Cliente</div>
       <div class="q-mb-xs"><q-icon name="person" /> {{ order.customerName }}</div>
       <div class="q-mb-xs"><q-icon name="phone" /> {{ order.customerPhone }}</div>
       <div><q-icon name="location_on" /> {{ order.customerAddress }}</div>
@@ -26,7 +26,7 @@
     <q-separator />
 
     <q-card-section>
-      <div class="text-subtitle2 text-weight-bold q-mb-sm">Itens do Pedido</div>
+      <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Itens do Pedido</div>
       <q-list dense>
         <q-item v-for="item in order.items" :key="item.productId">
           <q-item-section>
@@ -43,25 +43,24 @@
 
     <q-card-section>
       <div class="row items-center justify-between">
-        <div class="text-h6 text-weight-bold">Total</div>
-        <div class="text-h6 text-primary text-weight-bold">
+        <div class="text-h6 text-weight-bold text-white text-shadow">Total</div>
+        <div class="text-h6 text-gold text-weight-bold text-shadow">
           R$ {{ order.total.toFixed(2) }}
         </div>
       </div>
     </q-card-section>
-    <q-card-section v-if="order.driverName" class="bg-grey-2">
+    <q-card-section v-if="order.driverName" class="glass-purple border-gold q-ma-sm" style="border-radius: 10px;">
       <div class="row items-center">
-        <q-icon name="delivery_dining" color="primary" size="24px" class="q-mr-sm" />
-        <div class="text-subtitle2">Entregador: <span class="text-weight-bold">{{ order.driverName }}</span></div>
+        <q-icon name="delivery_dining" color="gold" size="24px" class="q-mr-sm" />
+        <div class="text-subtitle2 text-white">Entregador: <span class="text-weight-bold text-gold">{{ order.driverName }}</span></div>
       </div>
     </q-card-section>
 
     <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md column q-gutter-y-sm">
       <q-btn-dropdown
-        color="primary"
         label="Alterar Status"
         icon="update"
-        class="full-width"
+        class="full-width btn-gold"
       >
         <q-list>
           <q-item
@@ -172,8 +171,6 @@ const formatDate = (timestamp: Timestamp): string => {
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(4px);
 
   &:hover {
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
