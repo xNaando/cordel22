@@ -28,7 +28,7 @@
                      <q-icon name="event" class="cursor-pointer text-gold">
                        <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
                          <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
-                           <div class="row items-center justify-end q-pa-sm">
+                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
                              <q-btn v-close-popup label="Fechar" color="white" flat dense />
                            </div>
                          </q-date>
@@ -51,7 +51,7 @@
                      <q-icon name="event" class="cursor-pointer text-gold">
                        <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
                          <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
-                           <div class="row items-center justify-end q-pa-sm">
+                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
                              <q-btn v-close-popup label="Fechar" color="white" flat dense />
                            </div>
                          </q-date>
