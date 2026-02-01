@@ -460,4 +460,16 @@ onUnmounted(() => {
 :deep(.input-premium .q-field__control) {
     background: rgba(0, 0, 0, 0.2) !important;
 }
+
+/* Fix Chrome Autofill Background */
+:deep(input:-webkit-autofill),
+:deep(input:-webkit-autofill:hover),
+:deep(input:-webkit-autofill:focus),
+:deep(input:-webkit-autofill:active) {
+    /* Match the glass-purple theme color, but solid */
+    -webkit-box-shadow: 0 0 0 1000px #2C1137 inset !important;
+    -webkit-text-fill-color: #f1c207 !important;
+    caret-color: #f1c207 !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
 </style>
