@@ -8,7 +8,7 @@
           round
           icon="arrow_back"
           @click="handleBack"
-          class="q-mr-sm"
+          class="q-mr-sm text-gold"
         />
 
         <q-toolbar-title class="row items-center text-gold">
