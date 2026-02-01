@@ -5,6 +5,7 @@ import {
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
+import { watch } from 'vue';
 import routes from './routes';
 import { useAuthStore } from 'src/stores/authStore';
 
@@ -17,7 +18,7 @@ import { useAuthStore } from 'src/stores/authStore';
  * with the Router instance.
  */
 
-export default defineRouter(function (/* { store, ssrContext } */) {
+export default defineRouter(function ({ store }) {
   const createHistory = process.env.SERVER
     ? createMemoryHistory
     : (process.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory);
@@ -33,11 +34,23 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   });
 
   // Initialize auth listener
-  const authStore = useAuthStore();
+  const authStore = useAuthStore(store);
   authStore.initAuthListener();
 
   // Navigation guards
-  Router.beforeEach((to, from, next) => {
+  Router.beforeEach(async (to, from, next) => {
+    // Wait for Firebase Auth to initialize
+    if (!authStore.initialized) {
+      await new Promise<void>(resolve => {
+        const unwatch = watch(() => authStore.initialized, (val) => {
+          if (val) {
+            unwatch();
+            resolve();
+          }
+        });
+      });
+    }
+
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
     const isAdminRoute = to.path.startsWith('/admin');
     const isDriverRoute = to.path.startsWith('/driver');
@@ -62,7 +75,7 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     }
     // 3. Login Anônimo para Clientes (rotas que não são admin nem driver)
     else if (!isAdminRoute && !isDriverRoute && !authStore.isAuthenticated && authStore.initialized) {
-      authStore.loginAnonymous();
+      await authStore.loginAnonymous();
       next();
     }
     else {

@@ -1,12 +1,15 @@
 import { defineStore } from 'pinia';
-import { auth } from 'src/boot/firebase';
+import { auth, db } from 'src/boot/firebase';
 import {
     signInWithEmailAndPassword,
     signOut,
     onAuthStateChanged,
     signInAnonymously,
-    User
+    User,
+    setPersistence,
+    browserLocalPersistence
 } from 'firebase/auth';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 
 interface AuthState {
     user: User | null;
@@ -40,11 +43,11 @@ export const useAuthStore = defineStore('auth', {
         async loginAdmin(email: string, password: string) {
             this.loading = true;
             try {
+                // Force persistence just in case
+                await setPersistence(auth, browserLocalPersistence);
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
                 // Verificar se o usuário é um motoqueiro
-                const { doc, getDoc } = await import('firebase/firestore');
-                const { db } = await import('src/boot/firebase');
                 const driverDoc = await getDoc(doc(db, 'drivers', userCredential.user.uid));
 
                 if (driverDoc.exists()) {
@@ -103,32 +106,19 @@ export const useAuthStore = defineStore('auth', {
         // Inicializar listener de autenticação
         initAuthListener() {
             onAuthStateChanged(auth, async (user) => {
-                console.log('STATUS AUTH:', {
-                    user: user?.email,
-                    isAdmin: this.isAdmin,
-                    isDriver: this.isDriver
+                console.log('STATUS AUTH CHANGED:', {
+                    email: user?.email,
+                    uid: user?.uid
                 });
 
                 this.user = user;
 
                 if (user) {
-                    const { doc, getDoc } = await import('firebase/firestore');
-                    const { db } = await import('src/boot/firebase');
-
-                    // 1. Prioridade absoluta para o Admin (Email fixo)
-                    const userEmail = user.email?.toLowerCase();
-                    if (userEmail === 'admin@admin.com') {
-                        console.log('>> SESSÃO ADMIN CONFIRMADA');
-                        this.isAdmin = true;
-                        this.isDriver = false;
-                        this.driverData = null;
-                        this.stopDriverRealtimeListener();
-                    }
-                    // 2. Outros usuários (Motoqueiros ou Clientes)
-                    else {
+                    try {
                         const driverDoc = await getDoc(doc(db, 'drivers', user.uid));
+
                         if (driverDoc.exists() && driverDoc.data()?.active) {
-                            console.log('>> SESSÃO MOTOQUEIRO CONFIRMADA');
+                            console.log('>> SESSÃO MOTOQUEIRO RESTAURADA');
                             this.isDriver = true;
                             this.isAdmin = false;
                             this.driverData = { id: driverDoc.id, ...driverDoc.data() };
@@ -137,12 +127,28 @@ export const useAuthStore = defineStore('auth', {
                             console.log('>> MOTOQUEIRO INATIVO -> LOGOUT');
                             this.logout();
                         } else {
-                            this.isAdmin = false;
-                            this.isDriver = false;
-                            this.driverData = null;
+                            // Se não é motoqueiro e não é anônimo, é ADMIN
+                            if (!user.isAnonymous) {
+                                console.log('>> SESSÃO ADMIN RESTAURADA (Genérico)');
+                                this.isAdmin = true;
+                                this.isDriver = false;
+                                this.driverData = null;
+                                this.stopDriverRealtimeListener();
+                            } else {
+                                // Cliente Anônimo
+                                this.isAdmin = false;
+                                this.isDriver = false;
+                                this.driverData = null;
+                            }
                         }
+                    } catch (e) {
+                        console.error('Erro ao verificar usuário:', e);
+                        // Fallback seguro
+                        this.isAdmin = false;
+                        this.isDriver = false;
                     }
                 } else {
+                    console.log('>> NENHUM USUÁRIO LOGADO');
                     this.isAdmin = false;
                     this.isDriver = false;
                     this.driverData = null;
@@ -150,6 +156,7 @@ export const useAuthStore = defineStore('auth', {
                 }
 
                 this.initialized = true;
+                console.log('>> AUTH INITIALIZED COMPLETE. isAdmin:', this.isAdmin);
 
                 // Fluxo anônimo apenas se não for rota de login/admin/driver
                 const hash = window.location.hash;

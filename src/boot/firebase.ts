@@ -1,6 +1,6 @@
 import { boot } from 'quasar/wrappers';
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -19,6 +19,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 
 // Initialize Firebase services
 const auth = getAuth(firebaseApp);
+setPersistence(auth, browserLocalPersistence);
 const db = getFirestore(firebaseApp);
 const storage = getStorage(firebaseApp);
 
