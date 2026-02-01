@@ -143,6 +143,8 @@
                   color="gold"
                   label-color="gold"
                   popup-content-class="glass-purple text-white"
+                  emit-value
+                  map-options
                 >
                     <template v-slot:selected-item="scope">
                         <q-chip

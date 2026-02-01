@@ -189,9 +189,12 @@ const filteredProducts = computed(() => {
 
 const productAddons = computed(() => {
   if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
-  // Filter addons that match the IDs in product.addonIds
+  
   return addonsStore.addons.filter(addon => 
-    selectedProduct.value?.addonIds?.includes(addon.id) && addon.available
+      selectedProduct.value?.addonIds?.some((id: any) => {
+          const val = typeof id === 'object' ? id.value : id;
+          return val === addon.id;
+      }) && addon.available
   );
 });
 
