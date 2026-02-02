@@ -12,8 +12,19 @@
     <div class="container q-pa-md">
 
       <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden">
-        <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-start justify-md-center categories-inner">
+      <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden relative-position">
+
+        <q-btn
+          flat
+          round
+          color="gold"
+          icon="chevron_left"
+          class="absolute-left q-ml-none custom-nav-btn"
+          style="top: 50%; transform: translateY(-50%); z-index: 10;"
+          @click="scrollCategories('left')"
+        />
+
+        <div ref="categoriesScroll" class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-start justify-md-center categories-inner scroll-smooth">
 
           <!-- Static "Todos" Category -->
           <div
@@ -46,6 +57,16 @@
           </div>
 
         </div>
+
+        <q-btn
+          flat
+          round
+          color="gold"
+          icon="chevron_right"
+          class="absolute-right q-mr-none custom-nav-btn"
+          style="top: 50%; transform: translateY(-50%); z-index: 10;"
+          @click="scrollCategories('right')"
+        />
       </div>
 
       <!-- Products Display -->
@@ -326,6 +347,19 @@ const goToCart = () => {
   }
   router.push('/carrinho');
 };
+
+const categoriesScroll = ref<HTMLElement | null>(null);
+
+const scrollCategories = (direction: 'left' | 'right') => {
+  if (!categoriesScroll.value) return;
+  const scrollAmount = 200;
+  const currentScroll = categoriesScroll.value.scrollLeft;
+
+  categoriesScroll.value.scrollTo({
+    left: direction === 'left' ? currentScroll - scrollAmount : currentScroll + scrollAmount,
+    behavior: 'smooth'
+  });
+};
 </script>
 
 <style scoped lang="scss">
@@ -412,6 +446,19 @@ const goToCart = () => {
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+.custom-nav-btn {
+  /* No background, no hover background */
+  background: transparent !important;
+
+  &:hover, &:active, &:focus {
+    background: transparent !important;
+  }
 }
 </style>
 
