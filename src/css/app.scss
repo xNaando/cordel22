@@ -5,6 +5,10 @@ body {
     background-attachment: fixed;
     background-repeat: no-repeat;
     color: white; // Default text color for the app
+
+    @media (max-width: 600px) {
+        background-image: url('/images/fundo-celular.png');
+    }
 }
 
 // Global text color adjustments for readability
