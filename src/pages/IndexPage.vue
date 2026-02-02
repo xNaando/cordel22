@@ -395,8 +395,8 @@ const scrollCategories = (direction: 'left' | 'right') => {
   padding: 40px 16px 20px;
 
   @media (max-width: 600px) {
-    padding: 25px 16px 0px;
-    margin-bottom: -25px;
+    padding: 25px 16px 30px;
+    /* margin-bottom: -25px; Removed to show text */
   }
 
 }
