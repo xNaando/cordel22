@@ -98,7 +98,7 @@
 
     <!-- Product Details Dialog -->
     <q-dialog v-model="dialogVisible">
-      <q-card class="glass-purple column no-wrap relative-position" style="width: 90vw; max-width: 500px; max-height: 80vh; border-radius: 20px;">
+      <q-card class="glass-purple column no-wrap relative-position product-detail-card">
         <q-btn
           icon="close"
           round
@@ -115,7 +115,7 @@
             <div class="relative-position">
                 <img
                     :src="selectedProduct?.image"
-                    style="width: 100%; height: 450px; object-fit: cover; display: block;"
+                    class="product-detail-image"
                 />
                 <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
                     {{ selectedProduct?.name }}
@@ -468,6 +468,29 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
   &:hover, &:active, &:focus {
     background: transparent !important;
+  }
+}
+
+.product-detail-card {
+  width: 90vw;
+  max-width: 500px;
+  max-height: 80vh;
+  border-radius: 20px;
+
+  @media (max-width: 600px) {
+    max-height: 90vh;
+    width: 95vw;
+  }
+}
+
+.product-detail-image {
+  width: 100%;
+  height: 450px;
+  object-fit: cover;
+  display: block;
+
+  @media (max-width: 600px) {
+    height: 220px;
   }
 }
 </style>
