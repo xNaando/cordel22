@@ -68,6 +68,7 @@
           <product-card
             :product="product"
             @add-to-cart="openProductDialog"
+            @click="openProductDialog(product)"
           />
         </div>
       </div>
