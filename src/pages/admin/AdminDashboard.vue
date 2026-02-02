@@ -188,8 +188,17 @@
                      >
                        <template v-slot:append>
                          <q-icon name="event" class="cursor-pointer text-gold" size="28px">
-                           <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                             <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <q-popup-proxy ref="startDatePopup" transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                             <q-date
+                                v-model="startDate"
+                                mask="DD/MM/YYYY"
+                                color="gold"
+                                dark
+                                text-color="black"
+                                class="glass-purple no-shadow"
+                                :locale="ptBrLocale"
+                                @update:model-value="startDatePopup?.hide()"
+                             >
                                <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
                                  <q-btn v-close-popup label="Fechar" color="white" flat dense />
                                </div>
@@ -211,8 +220,17 @@
                      >
                        <template v-slot:append>
                          <q-icon name="event" class="cursor-pointer text-gold" size="28px">
-                           <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                             <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <q-popup-proxy ref="endDatePopup" transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                             <q-date
+                                v-model="endDate"
+                                mask="DD/MM/YYYY"
+                                color="gold"
+                                dark
+                                text-color="black"
+                                class="glass-purple no-shadow"
+                                :locale="ptBrLocale"
+                                @update:model-value="endDatePopup?.hide()"
+                             >
                                <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
                                  <q-btn v-close-popup label="Fechar" color="white" flat dense />
                                </div>
@@ -331,6 +349,10 @@ const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
 const startDate = ref(date.formatDate(today, 'DD/MM/YYYY')); // Default to today for "Day View"
 const endDate = ref(date.formatDate(today, 'DD/MM/YYYY'));
+
+// Popup Refs for auto-close
+const startDatePopup = ref<any>(null);
+const endDatePopup = ref<any>(null);
 
 const filterTab = ref<string>('all');
 const showDriverSelector = ref(false);
@@ -549,6 +571,18 @@ onUnmounted(() => {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 16px;
+}
+
+/* Custom Date Picker Styling */
+:deep(.q-date__calendar-item button.bg-gold) {
+    background: transparent !important;
+    border: 2px solid #f1c207 !important;
+    color: #f1c207 !important;
+    font-weight: bold;
+}
+
+:deep(.q-date__calendar-item button.bg-gold .q-btn__content) {
+    color: #f1c207 !important;
 }
 
 .text-white-70 {
