@@ -3,12 +3,12 @@
     <q-header elevated class="glass-header text-white">
       <q-toolbar>
         <q-toolbar-title class="row items-center">
-          <q-avatar size="40px" class="q-mr-sm" style="border: 2px solid #f1c207;">
-             <q-icon name="two_wheeler" color="gold" size="24px" />
+          <q-avatar size="56px" class="q-mr-sm" style="border: 2px solid #f1c207;">
+             <img src="/images/logo.png">
           </q-avatar>
           <span class="text-weight-bold text-gold text-shadow">Motoqueiros Cordel Açai</span>
         </q-toolbar-title>
-        
+
         <q-btn v-if="authStore.isAuthenticated" flat round icon="logout" color="gold" @click="handleLogout" />
       </q-toolbar>
     </q-header>

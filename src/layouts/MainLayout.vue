@@ -13,6 +13,12 @@
           />
         </div>
 
+        <q-btn flat round dense to="/" class="q-mr-sm" style="height: 64px">
+           <q-avatar size="56px">
+             <img src="/images/logo.png">
+           </q-avatar>
+        </q-btn>
+
         <div class="row q-gutter-x-sm justify-center col-grow no-wrap">
           <q-btn
             flat
