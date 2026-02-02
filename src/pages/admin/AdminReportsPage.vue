@@ -8,7 +8,7 @@
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-px-md">
       <!-- Filters Section -->
       <q-card class="glass-purple border-gold q-mb-md">
         <q-card-section>
@@ -61,7 +61,7 @@
                  </q-input>
                 </div>
             </div>
-            
+
             <div class="col-12 col-md-3">
                <q-select
                 v-model="orderType"
@@ -111,7 +111,7 @@
                 clearable
               />
             </div>
-            
+
             <div class="col-12 col-md-1 text-right">
                 <q-btn class="btn-gold full-width" icon="restore" @click="resetFilters" :loading="loading">
                    <q-tooltip>Limpar</q-tooltip>
@@ -123,7 +123,7 @@
 
       <!-- KPI Cards -->
       <div class="row q-col-gutter-md q-mb-lg">
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-6 col-sm-6 col-md-3">
           <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
               <div class="text-subtitle2 text-gold">Vendas Totais</div>
@@ -131,8 +131,8 @@
             </q-card-section>
           </q-card>
         </div>
-        
-        <div class="col-12 col-sm-6 col-md-3">
+
+        <div class="col-6 col-sm-6 col-md-3">
           <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
               <div class="text-subtitle2 text-gold">Total de Pedidos</div>
@@ -141,7 +141,7 @@
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-6 col-sm-6 col-md-3">
           <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
               <div class="text-subtitle2 text-gold">Ticket Médio</div>
@@ -150,7 +150,7 @@
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-6 col-sm-6 col-md-3">
           <q-card class="kpi-card glass-purple border-gold">
             <q-card-section>
               <div class="text-subtitle2 text-gold">Tempo Médio de Entrega</div>
@@ -236,6 +236,7 @@
             dark
             color="gold"
             card-class="bg-transparent"
+            :grid="$q.screen.xs"
           >
              <template v-slot:body-cell-status="props">
                 <q-td :props="props">
@@ -331,7 +332,7 @@ const filteredOrders = computed(() => {
         // date.extractDate(str, 'DD/MM/YYYY') returns Date object
         const start = date.extractDate(startDate.value, 'DD/MM/YYYY');
         const end = date.extractDate(endDate.value, 'DD/MM/YYYY');
-        
+
         // Set end date to end of day to include orders on that day
         end.setHours(23, 59, 59, 999);
         start.setHours(0, 0, 0, 0);
@@ -354,12 +355,12 @@ const filteredOrders = computed(() => {
          // This is expensive but fine for small datasets
          // We need to match Item -> Product -> Category
          // Assuming productsStore is loaded or we load it.
-         // Effectively we skip this complex filtering for now or implement it partially if we had productId 
+         // Effectively we skip this complex filtering for now or implement it partially if we had productId
          // which we DO have in OrderItem.
          // But we assume products store categories are consistent.
          // Let's leave it simple:
          // If we really need it, we check if any item in order has productId that belongs to selected Category.
-         // I'll skip strict category filtering on the *Order Rows* for now to avoid perf issues/complexity unless critical, 
+         // I'll skip strict category filtering on the *Order Rows* for now to avoid perf issues/complexity unless critical,
          // BUT update the "Sales by Category" chart.
     }
 
@@ -381,26 +382,26 @@ const averageDeliveryTime = computed(() => {
     // createdAt to updatedAt
     const delivered = filteredOrders.value.filter(o => o.status === 'entregue' && o.updatedAt && o.createdAt);
     if (!delivered.length) return 0;
-    
+
     const totalMinutes = delivered.reduce((acc, o) => {
         const diff = (o.updatedAt.seconds - o.createdAt.seconds) / 60;
         return acc + diff;
     }, 0);
-    
+
     return Math.round(totalMinutes / delivered.length);
 });
 
 
 // Charts Layout
 const salesChartOptions = computed(() => ({
-    chart: { 
-        id: 'sales-chart', 
+    chart: {
+        id: 'sales-chart',
         toolbar: { show: false },
         background: 'transparent',
         foreColor: '#fff'
-    }, 
+    },
     theme: { mode: 'dark' },
-    xaxis: { 
+    xaxis: {
         type: 'datetime',
         labels: { style: { colors: '#fff' } }
     },
@@ -411,9 +412,9 @@ const salesChartOptions = computed(() => ({
     stroke: { curve: 'smooth', colors: ['#f1c207'] },
     colors: ['#f1c207'],
     dataLabels: { enabled: false },
-    tooltip: { 
+    tooltip: {
         theme: 'dark',
-        x: { format: 'dd MMM HH:mm' } 
+        x: { format: 'dd MMM HH:mm' }
     }
 }));
 
@@ -421,7 +422,7 @@ const salesChartSeries = computed(() => {
     // Group orders by date/hour for the chart
     // For simplicity, just plot every order total vs time
     // Or simpler: Daily aggregation
-    
+
     // Aggregate by Date (Day) to make the chart smoother
     const dailyData: Record<string, number> = {};
 
@@ -431,7 +432,7 @@ const salesChartSeries = computed(() => {
         const timestamp = date.extractDate(dayKey, 'YYYY-MM-DD').getTime();
 
         if (!dailyData[timestamp]) dailyData[timestamp] = 0;
-        
+
         if (chartMetric.value === 'sales') {
             dailyData[timestamp] += o.total;
         } else {
@@ -468,23 +469,23 @@ const statusChartSeries = computed(() => {
         'saiu_para_entrega': 0,
         'cancelado': 0
     };
-    
+
     filteredOrders.value.forEach(o => {
         if (counts[o.status] !== undefined) counts[o.status]++;
     });
 
-    // Merge saiu_para_entrega into Entregando/Entregue visual or separate? 
+    // Merge saiu_para_entrega into Entregando/Entregue visual or separate?
     // Let's use specific:
     // We have 4 labels in Options. Let's match them order.
     // 'Pendente', 'Preparando', 'Entregue' (Completed), 'Cancelado'
     // Where does 'saiu_para_entrega' go? Maybe in Preparando or Entregue? Or add new slice.
     // Let's add it to options
     return [
-        counts['pendente'], 
-        counts['preparando'], 
-        counts['entregue'], 
+        counts['pendente'],
+        counts['preparando'],
+        counts['entregue'],
         counts['cancelado']
-    ]; 
+    ];
     // Wait, need to sync labels with data.
     // Fixed below in ref.
 });
@@ -521,21 +522,21 @@ const realStatusSeries = computed(() => {
 
 // Products Ranking
 const productsChartOptions = {
-    chart: { 
-        id: 'products-ranking', 
-        toolbar: { show: false }, 
-        background: 'transparent', 
-        foreColor: '#fff' 
+    chart: {
+        id: 'products-ranking',
+        toolbar: { show: false },
+        background: 'transparent',
+        foreColor: '#fff'
     },
     theme: { mode: 'dark' },
-    plotOptions: { 
-        bar: { 
+    plotOptions: {
+        bar: {
             horizontal: true,
             borderRadius: 4
-        } 
+        }
     },
     colors: ['#f1c207'],
-    xaxis: { 
+    xaxis: {
         categories: [],
         labels: { style: { colors: '#fff' } }
     },
@@ -547,7 +548,7 @@ const productsChartOptions = {
 
 const productsChartSeries = computed(() => {
     const productSales: Record<string, number> = {};
-    
+
     filteredOrders.value.forEach(order => {
         order.items.forEach(item => {
             if (!productSales[item.productName]) productSales[item.productName] = 0;

@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-px-md">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -17,7 +17,7 @@
 
       <!-- Products Grid -->
       <div v-else class="row q-col-gutter-md">
-        <div v-for="product in products" :key="product.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div v-for="product in products" :key="product.id" class="col-6 col-sm-6 col-md-4 col-lg-3">
           <q-card class="product-card glass-purple border-gold">
             <q-img :src="product.image" :ratio="1">
               <div class="absolute-top-left q-pa-xs bg-transparent">
@@ -60,17 +60,17 @@
           <q-card-section>
             <div class="row q-col-gutter-md">
               <div class="col-12 col-md-8">
-                <q-input 
-                    v-model="form.name" 
-                    label="Nome do Produto" 
+                <q-input
+                    v-model="form.name"
+                    label="Nome do Produto"
                     placeholder="Ex: Açaí Turbinado"
-                    outlined 
+                    outlined
                     dark
                     dense
                     color="gold"
                     label-color="gold"
                     class="q-mb-sm"
-                    :rules="[val => !!val || 'Obrigatório']" 
+                    :rules="[val => !!val || 'Obrigatório']"
                 />
               </div>
                <div class="col-12 col-md-4">
@@ -92,12 +92,12 @@
               </div>
 
               <div class="col-12">
-                <q-input 
-                    v-model="form.description" 
-                    label="Descrição Detalhada" 
-                    type="textarea" 
-                    rows="3" 
-                    outlined 
+                <q-input
+                    v-model="form.description"
+                    label="Descrição Detalhada"
+                    type="textarea"
+                    rows="3"
+                    outlined
                     dark
                     color="gold"
                     label-color="gold"
@@ -105,12 +105,12 @@
               </div>
 
               <div class="col-12 col-md-6">
-                <q-input 
-                  v-model.number="form.price" 
-                  label="Preço" 
-                  type="number" 
-                  step="0.01" 
-                  outlined 
+                <q-input
+                  v-model.number="form.price"
+                  label="Preço"
+                  type="number"
+                  step="0.01"
+                  outlined
                   dark
                   dense
                   color="gold"
@@ -121,15 +121,15 @@
               </div>
 
               <div class="col-12 col-md-6 row items-center">
-                <q-toggle 
-                    v-model="form.available" 
-                    label="Disponível para Venda" 
-                    color="gold" 
+                <q-toggle
+                    v-model="form.available"
+                    label="Disponível para Venda"
+                    color="gold"
                     keep-color
                     class="text-weight-medium"
                 />
               </div>
-              
+
               <div class="col-12">
                 <div class="text-subtitle2 text-gold q-mb-sm">Acréscimos Permitidos</div>
                 <q-select
@@ -160,7 +160,7 @@
                     </template>
                 </q-select>
               </div>
-              
+
               <!-- Image Upload -->
               <div class="col-12">
                 <div class="text-subtitle2 text-gold q-mb-sm">Imagem do Produto</div>
@@ -254,7 +254,7 @@ const imageFile = ref<File | null>(null);
 const categoryOptions = computed(() => {
   return categories.value.map(cat => ({
     label: cat.name,
-    value: cat.id 
+    value: cat.id
   }));
 });
 
@@ -269,7 +269,7 @@ const form = reactive<Omit<Product, 'id'>>({
   name: '',
   description: '',
   price: 0,
-  category: '', 
+  category: '',
   image: '',
   available: true,
   addonIds: []
@@ -328,7 +328,7 @@ const openDialog = (product?: Product) => {
 
 const handleImageUpload = async (file: File) => {
   if (!file) return;
-  
+
   uploadingImage.value = true;
   try {
     const url = await uploadImageToImgBB(file);
@@ -388,7 +388,7 @@ const confirmDelete = (product: Product) => {
 
 const handleDelete = async () => {
   if (!productToDelete.value) return;
-  
+
   try {
     const result = await productsStore.deleteProduct(productToDelete.value.id);
     if (result.success) {

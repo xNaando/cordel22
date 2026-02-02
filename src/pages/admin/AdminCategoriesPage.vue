@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-px-md">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -17,7 +17,7 @@
 
       <!-- Categories Grid -->
       <div v-else class="row q-col-gutter-md">
-        <div v-for="category in categories" :key="category.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div v-for="category in categories" :key="category.id" class="col-6 col-sm-6 col-md-4 col-lg-3">
           <q-card class="category-card glass-purple border-gold">
             <q-img :src="category.image" :ratio="1">
               <div class="absolute-bottom row items-center justify-between q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
@@ -48,16 +48,16 @@
           <q-card-section>
             <div class="row q-col-gutter-md">
               <div class="col-12">
-                <q-input 
-                  v-model="form.name" 
-                  label="Nome da Categoria" 
-                  outlined 
+                <q-input
+                  v-model="form.name"
+                  label="Nome da Categoria"
+                  outlined
                   dark
                   label-color="gold"
-                  :rules="[val => !!val || 'Obrigatório']" 
+                  :rules="[val => !!val || 'Obrigatório']"
                 />
               </div>
-              
+
               <!-- Image Upload -->
               <div class="col-12">
                 <p class="text-subtitle2 q-mb-sm text-white">Imagem da Categoria</p>
@@ -69,7 +69,7 @@
                     <q-btn flat size="sm" color="negative" label="Remover" @click="form.image = ''" />
                   </div>
                 </div>
-                
+
                 <q-file
                   v-model="imageFile"
                   label="Carregar Imagem"
@@ -167,7 +167,7 @@ const openDialog = (category?: Category) => {
 
 const handleImageUpload = async (file: File) => {
   if (!file) return;
-  
+
   uploadingImage.value = true;
   try {
     const url = await uploadImageToImgBB(file);
@@ -227,7 +227,7 @@ const confirmDelete = (category: Category) => {
 
 const handleDelete = async () => {
   if (!categoryToDelete.value) return;
-  
+
   try {
     await categoriesStore.deleteCategory(categoryToDelete.value.id);
     $q.notify({

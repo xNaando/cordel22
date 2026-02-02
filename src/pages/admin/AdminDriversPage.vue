@@ -14,7 +14,7 @@
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-px-md">
       <div class="row q-col-gutter-md">
         <div v-for="driver in drivers" :key="driver.id" class="col-12 col-sm-6 col-md-4">
           <q-card class="driver-card glass-purple border-gold">
@@ -56,37 +56,37 @@
         </q-card-section>
 
         <q-card-section class="q-pt-none">
-          <q-input 
-            v-model="form.name" 
-            label="Nome Completo" 
-            dark dense outlined 
+          <q-input
+            v-model="form.name"
+            label="Nome Completo"
+            dark dense outlined
             color="gold" label-color="gold"
-            class="q-mb-md" 
-            autofocus 
+            class="q-mb-md"
+            autofocus
           />
-          <q-input 
-            v-model="form.email" 
-            label="Email" 
-            dark dense outlined 
+          <q-input
+            v-model="form.email"
+            label="Email"
+            dark dense outlined
             color="gold" label-color="gold"
-            class="q-mb-md" 
-            :disable="isEditing" 
+            class="q-mb-md"
+            :disable="isEditing"
           />
           <q-input
             v-if="!isEditing"
             v-model="form.password"
             label="Senha Inicial"
             type="password"
-            dark dense outlined 
+            dark dense outlined
             color="gold" label-color="gold"
             class="q-mb-md"
           />
-          <q-input 
-            v-model="form.phone" 
-            label="Telefone" 
-            dark dense outlined 
+          <q-input
+            v-model="form.phone"
+            label="Telefone"
+            dark dense outlined
             color="gold" label-color="gold"
-            mask="(##) #####-####" 
+            mask="(##) #####-####"
           />
         </q-card-section>
 
@@ -168,7 +168,7 @@ const handleSave = async () => {
       // 1. Criar usuário no Firebase Auth usando uma instância secundária
       const { initializeApp, deleteApp } = await import('firebase/app');
       const { getAuth, createUserWithEmailAndPassword } = await import('firebase/auth');
-      
+
       const firebaseConfig = {
           apiKey: "AIzaSyB8z25yWG0M2IWcvNfDPpy5oi_ENWPs9s8",
           authDomain: "cordel-luzia-acai.firebaseapp.com",
@@ -180,10 +180,10 @@ const handleSave = async () => {
 
       const secondaryApp = initializeApp(firebaseConfig, 'Secondary');
       const secondaryAuth = getAuth(secondaryApp);
-      
+
       try {
         const userCredential = await createUserWithEmailAndPassword(secondaryAuth, form.value.email, form.value.password);
-        
+
         await driversStore.addDriver(userCredential.user.uid, {
           name: form.value.name,
           email: form.value.email,
@@ -232,7 +232,7 @@ const confirmDelete = (driver: Driver) => {
 
 const executeDelete = async () => {
     if (!driverToDelete.value) return;
-    
+
     const result = await driversStore.deleteDriver(driverToDelete.value.id);
     if (result.success) {
       $q.notify({ message: 'Motoqueiro excluído', color: 'positive' });

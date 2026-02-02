@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div class="container">
+    <div class="container q-px-md">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
@@ -28,7 +28,7 @@
                 <q-item-section avatar>
                   <q-icon name="extension" class="text-gold" />
                 </q-item-section>
-                
+
                 <q-item-section>
                   <q-item-label class="text-h6 text-white">{{ addon.name }}</q-item-label>
                   <q-item-label caption class="text-gold text-weight-bold">
@@ -60,22 +60,22 @@
           <q-card-section>
             <div class="row q-col-gutter-md">
               <div class="col-12">
-                <q-input 
-                  v-model="form.name" 
-                  label="Nome do Acréscimo" 
-                  outlined 
+                <q-input
+                  v-model="form.name"
+                  label="Nome do Acréscimo"
+                  outlined
                   dark
                   label-color="gold"
-                  :rules="[val => !!val || 'Obrigatório']" 
+                  :rules="[val => !!val || 'Obrigatório']"
                 />
               </div>
               <div class="col-12">
-                <q-input 
-                  v-model.number="form.price" 
-                  label="Preço" 
-                  type="number" 
-                  step="0.01" 
-                  outlined 
+                <q-input
+                  v-model.number="form.price"
+                  label="Preço"
+                  type="number"
+                  step="0.01"
+                  outlined
                   dark
                   label-color="gold"
                   :rules="[val => val >= 0 || 'Preço inválido']"
@@ -83,9 +83,9 @@
                 />
               </div>
               <div class="col-12">
-                <q-toggle 
-                  v-model="form.available" 
-                  label="Disponível" 
+                <q-toggle
+                  v-model="form.available"
+                  label="Disponível"
                   color="gold"
                   class="text-white"
                 />
@@ -211,7 +211,7 @@ const confirmDelete = (addon: Addon) => {
 
 const handleDelete = async () => {
   if (!addonToDelete.value) return;
-  
+
   try {
     await addonsStore.deleteAddon(addonToDelete.value.id);
     $q.notify({
