@@ -11,63 +11,72 @@
 
     <div class="container q-pa-md">
 
-      <!-- Categories Filter (Bolotas) -->
-      <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden relative-position">
+      <!-- Categories Filter -->
+      <div class="row justify-center">
+        <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden relative-position" :class="{ 'has-overflow': showArrows }">
 
-        <q-btn
-          flat
-          round
-          color="gold"
-          icon="chevron_left"
-          class="absolute-left q-ml-none custom-nav-btn"
-          style="top: 50%; transform: translateY(-50%); z-index: 10;"
-          @click="scrollCategories('left')"
-        />
+          <q-btn
+            v-if="showArrows"
+            flat
+            round
+            color="gold"
+            icon="chevron_left"
+            class="absolute-left q-ml-none custom-nav-btn"
+            style="top: 50%; transform: translateY(-50%); z-index: 10;"
+            @click="scrollCategories('left')"
+          />
 
-        <div ref="categoriesScroll" class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-start justify-md-center categories-inner scroll-smooth">
-
-          <!-- Static "Todos" Category -->
           <div
-            class="category-item column items-center cursor-pointer"
-            :class="{ 'active': selectedCategory === 'all' }"
-            @click="selectCategory('all')"
+            ref="categoriesScroll"
+            class="row no-wrap q-gutter-md overflow-auto hide-scrollbar categories-inner scroll-smooth"
+            :class="showArrows ? 'justify-start' : 'justify-center'"
           >
-            <q-avatar
-              size="100px"
-              class="category-avatar shadow-5"
-              style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
-            />
-            <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">Todos</span>
+
+            <!-- Static "Todos" Category -->
+            <div
+              class="category-item column items-center cursor-pointer"
+              :class="{ 'active': selectedCategory === 'all' }"
+              @click="selectCategory('all')"
+            >
+              <q-avatar
+                size="100px"
+                class="category-avatar shadow-5"
+                style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
+              />
+              <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">Todos</span>
+            </div>
+
+            <!-- Dynamic Categories -->
+            <div
+              v-for="category in categories"
+              :key="category.id"
+              class="category-item column items-center cursor-pointer"
+              :class="{ 'active': selectedCategory === category.id }"
+              @click="selectCategory(category.id)"
+            >
+              <q-avatar
+                size="100px"
+                class="category-avatar shadow-5"
+                :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
+              />
+              <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">{{ category.name }}</span>
+            </div>
+
           </div>
 
-          <!-- Dynamic Categories -->
-          <div
-            v-for="category in categories"
-            :key="category.id"
-            class="category-item column items-center cursor-pointer"
-            :class="{ 'active': selectedCategory === category.id }"
-            @click="selectCategory(category.id)"
-          >
-            <q-avatar
-              size="100px"
-              class="category-avatar shadow-5"
-              :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
-            />
-            <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">{{ category.name }}</span>
-          </div>
-
+          <q-btn
+            v-if="showArrows"
+            flat
+            round
+            color="gold"
+            icon="chevron_right"
+            class="absolute-right q-mr-none custom-nav-btn"
+            style="top: 50%; transform: translateY(-50%); z-index: 10;"
+            @click="scrollCategories('right')"
+          />
         </div>
-
-        <q-btn
-          flat
-          round
-          color="gold"
-          icon="chevron_right"
-          class="absolute-right q-mr-none custom-nav-btn"
-          style="top: 50%; transform: translateY(-50%); z-index: 10;"
-          @click="scrollCategories('right')"
-        />
       </div>
+
 
       <!-- Products Display -->
 
@@ -216,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product, CartAddon } from 'src/stores/productsStore';
@@ -359,10 +368,33 @@ const goToCart = () => {
 };
 
 const categoriesScroll = ref<HTMLElement | null>(null);
+const showArrows = ref(false);
+
+const checkOverflow = () => {
+  const el = categoriesScroll.value;
+  if (el) {
+    showArrows.value = el.scrollWidth > el.clientWidth;
+  }
+};
+
+watch(categories, async () => {
+    await nextTick();
+    checkOverflow();
+}, { deep: true });
+
+onMounted(() => {
+    window.addEventListener('resize', checkOverflow);
+    // Initial check after everything is mounted and potentially fetched
+    setTimeout(checkOverflow, 500);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', checkOverflow);
+});
 
 const scrollCategories = (direction: 'left' | 'right') => {
   if (!categoriesScroll.value) return;
-  const scrollAmount = 200;
+  const scrollAmount = 300;
   const currentScroll = categoriesScroll.value.scrollLeft;
 
   categoriesScroll.value.scrollTo({
@@ -389,6 +421,14 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
 .categories-wrapper {
   border-radius: 30px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  transition: all 0.3s ease;
+
+  &.has-overflow {
+    width: 100%;
+  }
 }
 
 .categories-inner {
