@@ -297,7 +297,7 @@ const confirmAddToCart = () => {
     .filter(addon => (selectedAddonsQuantities.value[addon.id] || 0) > 0)
     .map(addon => ({
         ...addon,
-        quantity: selectedAddonsQuantities.value[addon.id]
+        quantity: selectedAddonsQuantities.value[addon.id] ?? 0
     }));
 
   productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd);
@@ -349,11 +349,15 @@ const goToCart = () => {
 
 .categories-inner {
   padding: 40px 16px 20px;
+
+  @media (max-width: 600px) {
+    padding: 25px 16px 0px;
+    margin-bottom: -25px;
+  }
+
 }
 
-.categories-purple-bg {
-  // Redundant, removed
-}
+
 
 .category-item {
   opacity: 0.8;
