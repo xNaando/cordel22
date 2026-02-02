@@ -462,17 +462,45 @@ const handleUnassignDriver = async (orderId: string) => {
   });
 };
 
-const toggleStore = async (val: boolean) => {
-    const result = await settingsStore.toggleStoreStatus(val);
-    if (result.success) {
-        $q.notify({
-            message: val ? 'Loja ABERTA com sucesso!' : 'Loja FECHADA com sucesso!',
-            color: val ? 'positive' : 'warning',
-            icon: val ? 'store' : 'lock'
-        });
-    } else {
-        $q.notify({ message: 'Erro ao alterar status', color: 'negative' });
-    }
+const toggleStore = (val: boolean) => {
+    $q.dialog({
+        title: val ? 'Abrir Loja' : 'Fechar Loja',
+        message: val
+            ? 'Tem certeza que deseja <span class="text-positive text-weight-bold">ABRIR</span> a loja para novos pedidos?'
+            : 'Tem certeza que deseja <span class="text-negative text-weight-bold">FECHAR</span> a loja? Novos clientes não poderão fazer pedidos.',
+        html: true,
+        class: 'glass-purple border-gold text-gold',
+        dark: true,
+        persistent: true,
+        ok: {
+            label: val ? 'Abrir' : 'Fechar',
+            color: val ? 'positive' : 'negative',
+            push: true
+        },
+        cancel: {
+            label: 'Cancelar',
+            color: 'gold',
+            outline: true
+        }
+    }).onOk(async () => {
+        const result = await settingsStore.toggleStoreStatus(val);
+        if (result.success) {
+            $q.notify({
+                message: val ? 'Loja ABERTA com sucesso!' : 'Loja FECHADA com sucesso!',
+                color: val ? 'positive' : 'warning',
+                icon: val ? 'store' : 'lock',
+                position: 'top',
+                classes: 'glass-positive'
+            });
+        } else {
+            $q.notify({ message: 'Erro ao alterar status', color: 'negative' });
+        }
+    }).onCancel(() => {
+        // Enforce the old value visually if cancelled (optional, but good UX if v-model updated eagerly)
+        // With q-toggle :model-value (one-way), it shouldn't visually update until store changes,
+        // but if it does, we might need a force update.
+        // For now, since we use :model-value="settingsStore.storeOpen", it should remain correct.
+    });
 };
 
 const handleLogout = async () => {
