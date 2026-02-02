@@ -243,8 +243,8 @@ const selectedAddonsQuantities = ref<Record<string, number>>({});
 const quantity = ref(1);
 
 // Bindable data
-const categories = computed(() => categoriesStore.categories);
-const products = computed(() => productsStore.products);
+const categories = computed(() => categoriesStore.categories.filter(c => c.available !== false));
+const products = computed(() => productsStore.products.filter(p => p.available));
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
 
 const filteredProducts = computed(() => {
