@@ -103,6 +103,16 @@
         <!-- Scrollable Content -->
         <div class="col scroll">
             <div class="relative-position">
+                <q-btn
+                    icon="close"
+                    round
+                    flat
+                    dense
+                    color="white"
+                    class="absolute-top-right q-ma-md"
+                    style="background: rgba(0, 0, 0, 0.4); z-index: 99;"
+                    v-close-popup
+                />
                 <img
                     :src="selectedProduct?.image"
                     style="width: 100%; height: 450px; object-fit: cover; display: block;"
