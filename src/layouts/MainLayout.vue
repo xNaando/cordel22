@@ -13,11 +13,11 @@
           />
         </div>
 
-        <div class="row q-gutter-x-sm justify-center col-grow">
+        <div class="row q-gutter-x-sm justify-center col-grow no-wrap">
           <q-btn
             flat
             rounded
-            label="Cardápio"
+            :label="$q.screen.gt.xs ? 'Cardápio' : ''"
             icon="restaurant_menu"
             @click="$router.push('/')"
             :class="{ 'active-nav': route.path === '/' }"
@@ -25,7 +25,7 @@
           <q-btn
             flat
             rounded
-            label="Meus Pedidos"
+            :label="$q.screen.gt.xs ? 'Meus Pedidos' : ''"
             icon="receipt_long"
             @click="$router.push('/pedidos')"
             :class="{ 'active-nav': route.path === '/pedidos' }"
@@ -33,7 +33,7 @@
           <q-btn
             flat
             rounded
-            label="Carrinho"
+            :label="$q.screen.gt.xs ? 'Carrinho' : ''"
             icon="shopping_cart"
             @click="$router.push('/carrinho')"
             :class="{ 'active-nav': route.path === '/carrinho' }"
@@ -68,10 +68,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useQuasar } from 'quasar';
 import { useRoute } from 'vue-router';
 import { useProductsStore } from 'src/stores/productsStore';
 import StoreClosedBanner from 'src/components/StoreClosedBanner.vue';
 
+const $q = useQuasar();
 const route = useRoute();
 const productsStore = useProductsStore();
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
