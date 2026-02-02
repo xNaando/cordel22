@@ -4,7 +4,7 @@
       <div class="col-12 col-md-8 col-lg-6 text-center">
         <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
             <h1 class="text-h4 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Meus Pedidos</h1>
-            <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Histórico e Acompanhamento</p>
+            <p class="text-subtitle1 text-gold text-shadow opacity-80 decoration-lines">Histórico</p>
         </div>
       </div>
     </div>
