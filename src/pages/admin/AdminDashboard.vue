@@ -166,60 +166,73 @@
 
       <!-- Date Filters (Replaces Tabs) -->
       <q-card class="glass-purple no-shadow q-mb-lg border-gold" style="border-radius: 12px; overflow: hidden">
-         <q-card-section class="q-py-md">
-            <div class="row items-center q-gutter-md">
-                <div class="text-subtitle1 text-gold text-weight-bold q-mr-md">Período:</div>
+         <q-card-section class="q-py-lg q-px-md">
+            <div class="row items-center justify-between q-col-gutter-md">
+                <div class="col-12 col-md-auto text-center q-mb-sm-none">
+                     <div class="text-h5 text-gold text-weight-bold row items-center justify-center">
+                        <q-icon name="date_range" size="32px" class="q-mr-sm" />
+                        Período
+                     </div>
+                </div>
 
-                <q-input
-                   v-model="startDate"
-                   dense
-                   outlined
-                   dark
-                   label="Data Inicial"
-                   label-color="gold"
-                   color="gold"
-                   class="col-12 col-sm-3 col-md-2 input-gold-border"
-                   mask="##/##/####"
-                 >
-                   <template v-slot:append>
-                     <q-icon name="event" class="cursor-pointer text-gold">
-                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                         <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
-                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
-                           </div>
-                         </q-date>
-                       </q-popup-proxy>
-                     </q-icon>
-                   </template>
-                 </q-input>
+                <div class="col-12 col-md row q-col-gutter-md justify-center justify-md-start">
+                    <q-input
+                       v-model="startDate"
+                       outlined
+                       dark
+                       label="Data Inicial"
+                       label-color="gold"
+                       color="gold"
+                       class="col-12 col-sm-5 col-md-4 input-gold-border text-subtitle1"
+                       mask="##/##/####"
+                     >
+                       <template v-slot:append>
+                         <q-icon name="event" class="cursor-pointer text-gold" size="28px">
+                           <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                             <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                               <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
+                                 <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                               </div>
+                             </q-date>
+                           </q-popup-proxy>
+                         </q-icon>
+                       </template>
+                     </q-input>
 
-                  <q-input
-                   v-model="endDate"
-                   dense
-                   outlined
-                   dark
-                   label="Data Final"
-                   label-color="gold"
-                   color="gold"
-                   class="col-12 col-sm-3 col-md-2 input-gold-border"
-                   mask="##/##/####"
-                 >
-                   <template v-slot:append>
-                     <q-icon name="event" class="cursor-pointer text-gold">
-                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
-                         <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
-                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
-                           </div>
-                         </q-date>
-                       </q-popup-proxy>
-                     </q-icon>
-                   </template>
-                 </q-input>
+                      <q-input
+                       v-model="endDate"
+                       outlined
+                       dark
+                       label="Data Final"
+                       label-color="gold"
+                       color="gold"
+                       class="col-12 col-sm-5 col-md-4 input-gold-border text-subtitle1"
+                       mask="##/##/####"
+                     >
+                       <template v-slot:append>
+                         <q-icon name="event" class="cursor-pointer text-gold" size="28px">
+                           <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                             <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                               <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
+                                 <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                               </div>
+                             </q-date>
+                           </q-popup-proxy>
+                         </q-icon>
+                       </template>
+                     </q-input>
+                </div>
 
-                 <div class="text-caption text-white-70 q-ml-sm gt-xs">
-                     Exibindo <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span> pedidos neste período
+                 <div class="col-12 col-md-auto text-center gt-sm">
+                     <div class="text-h6 text-white-70">
+                         Total: <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span>
+                     </div>
+                 </div>
+                 <!-- Mobile Counter -->
+                 <div class="col-12 text-center lt-md">
+                     <div class="text-subtitle1 text-white-70">
+                         Total: <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span>
+                     </div>
                  </div>
             </div>
          </q-card-section>
