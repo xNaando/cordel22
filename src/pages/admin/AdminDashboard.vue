@@ -550,15 +550,15 @@ onUnmounted(() => {
 
 // Active States for Cards
 .active-card {
-    background: linear-gradient(135deg, rgba(241, 194, 7, 0.8), rgba(255, 152, 0, 0.8)) !important; // Gold/Orange for 'All'
-    border-color: #fff !important;
-    box-shadow: 0 0 15px rgba(241, 194, 7, 0.5);
+    background: linear-gradient(135deg, #424242 0%, #212121 100%) !important; /* Neutral Dark for "Todos" */
+    border-color: #f1c207 !important;
+    box-shadow: 0 0 15px rgba(241, 194, 7, 0.4);
 }
 
 .active-card-warning {
-    background: linear-gradient(135deg, #f2c037 0%, #d4a017 100%) !important;
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%) !important; /* Visual Orange for Warning/Pending */
     border-color: #fff !important;
-    box-shadow: 0 0 15px rgba(242, 192, 55, 0.5);
+    box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
 }
 
 .active-card-info {
