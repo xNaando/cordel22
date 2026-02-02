@@ -1,7 +1,7 @@
 <template>
-  <q-page class="login-page flex flex-center">
+  <q-page class="login-page flex flex-center q-pa-md">
     <div class="overlay"></div>
-    
+
     <q-card class="login-card glass-purple border-gold">
       <q-card-section class="text-center q-pb-none relative-position">
         <div class="logo-section column items-center">
@@ -57,7 +57,7 @@
 
           <div v-if="errorMessage" class="error-box glass-error q-pa-sm text-center rounded-borders q-my-sm">
              <div class="row items-center justify-center text-negative text-weight-bold">
-                 <q-icon name="error" class="q-mr-sm" size="sm" /> 
+                 <q-icon name="error" class="q-mr-sm" size="sm" />
                  {{ errorMessage }}
              </div>
           </div>
