@@ -65,87 +65,164 @@
     </div>
 
     <div class="container q-px-md">
-      <!-- Stats Cards -->
-      <div class="row q-col-gutter-md q-mb-lg">
-        <div class="col-6 col-sm-6 col-md">
-          <q-card class="stat-card glass-purple border-gold">
-            <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="text-caption text-orange text-uppercase text-weight-bold">Pendentes</div>
-                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ pendingCount }}</div>
-              </div>
-              <q-icon name="schedule" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-orange opacity-50" />
-            </q-card-section>
-          </q-card>
+      <!-- Stats Cards (Filters) -->
+      <div class="row q-col-gutter-sm q-mb-lg">
+        <!-- Card: TODOS -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                :class="{ 'active-card': filterTab === 'all', 'glass-purple': filterTab !== 'all' }"
+                @click="filterTab = 'all'"
+                v-ripple
+            >
+                <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="list_alt" size="28px" class="q-mb-xs" :class="filterTab === 'all' ? 'text-white' : 'text-gold'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'all' ? 'text-white' : 'text-white-70'">Todos</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'all' ? 'text-white' : 'text-gold'">{{ totalOrdersCount }}</div>
+                </q-card-section>
+            </q-card>
         </div>
 
-        <div class="col-6 col-sm-6 col-md">
-          <q-card class="stat-card glass-purple border-gold">
-             <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="text-caption text-info text-uppercase text-weight-bold">Em Preparo</div>
-                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ preparingCount }}</div>
-              </div>
-              <q-icon name="restaurant" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-info opacity-50" />
-            </q-card-section>
-          </q-card>
+        <!-- Card: PENDENTES -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                :class="{ 'active-card-warning': filterTab === 'pendente', 'glass-purple': filterTab !== 'pendente' }"
+                @click="filterTab = 'pendente'"
+                v-ripple
+            >
+                <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="schedule" size="28px" class="q-mb-xs" :class="filterTab === 'pendente' ? 'text-white' : 'text-orange'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'pendente' ? 'text-white' : 'text-white-70'">Pendentes</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'pendente' ? 'text-white' : 'text-orange'">{{ pendingCount }}</div>
+                </q-card-section>
+            </q-card>
         </div>
 
-        <div class="col-6 col-sm-6 col-md">
-          <q-card class="stat-card glass-purple border-gold">
-             <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="text-caption text-purple-3 text-uppercase text-weight-bold">Em Entrega</div>
-                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ deliveryCount }}</div>
-              </div>
-              <q-icon name="two_wheeler" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-purple-3 opacity-50" />
-            </q-card-section>
-          </q-card>
+        <!-- Card: EM PREPARO -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                :class="{ 'active-card-info': filterTab === 'preparando', 'glass-purple': filterTab !== 'preparando' }"
+                @click="filterTab = 'preparando'"
+                v-ripple
+            >
+                 <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="restaurant" size="28px" class="q-mb-xs" :class="filterTab === 'preparando' ? 'text-white' : 'text-info'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'preparando' ? 'text-white' : 'text-white-70'">Preparo</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'preparando' ? 'text-white' : 'text-info'">{{ preparingCount }}</div>
+                </q-card-section>
+            </q-card>
         </div>
 
-        <div class="col-6 col-sm-6 col-md">
-          <q-card class="stat-card glass-purple border-gold">
-            <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="text-caption text-positive text-uppercase text-weight-bold">Concluídas</div>
-                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ completedCount }}</div>
-              </div>
-              <q-icon name="check_circle" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-positive opacity-50" />
-            </q-card-section>
-          </q-card>
+        <!-- Card: EM ENTREGA -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                :class="{ 'active-card-purple': filterTab === 'saiu_para_entrega', 'glass-purple': filterTab !== 'saiu_para_entrega' }"
+                @click="filterTab = 'saiu_para_entrega'"
+                v-ripple
+            >
+                 <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="two_wheeler" size="28px" class="q-mb-xs" :class="filterTab === 'saiu_para_entrega' ? 'text-white' : 'text-purple-3'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'saiu_para_entrega' ? 'text-white' : 'text-white-70'">Entrega</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'saiu_para_entrega' ? 'text-white' : 'text-purple-3'">{{ deliveryCount }}</div>
+                </q-card-section>
+            </q-card>
         </div>
 
-        <div class="col-6 col-sm-6 col-md">
-          <q-card class="stat-card glass-purple border-gold">
-            <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="text-caption text-negative text-uppercase text-weight-bold">Cancelado</div>
-                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ cancelledCount }}</div>
-              </div>
-              <q-icon name="cancel" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-negative opacity-50" />
-            </q-card-section>
-          </q-card>
+         <!-- Card: CONCLUÍDAS -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                 :class="{ 'active-card-positive': filterTab === 'entregue', 'glass-purple': filterTab !== 'entregue' }"
+                @click="filterTab = 'entregue'"
+                v-ripple
+            >
+                 <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="check_circle" size="28px" class="q-mb-xs" :class="filterTab === 'entregue' ? 'text-white' : 'text-positive'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'entregue' ? 'text-white' : 'text-white-70'">Concluídas</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'entregue' ? 'text-white' : 'text-positive'">{{ completedCount }}</div>
+                </q-card-section>
+            </q-card>
+        </div>
+
+         <!-- Card: CANCELADOS -->
+        <div class="col-6 col-sm-4 col-md-2">
+            <q-card
+                class="stat-card cursor-pointer"
+                :class="{ 'active-card-negative': filterTab === 'cancelado', 'glass-purple': filterTab !== 'cancelado' }"
+                @click="filterTab = 'cancelado'"
+                v-ripple
+            >
+                 <q-card-section class="column items-center justify-center text-center q-pa-sm" style="height: 100%">
+                    <q-icon name="cancel" size="28px" class="q-mb-xs" :class="filterTab === 'cancelado' ? 'text-white' : 'text-negative'" />
+                    <div class="text-caption text-uppercase text-weight-bold" :class="filterTab === 'cancelado' ? 'text-white' : 'text-white-70'">Cancelado</div>
+                    <div class="text-h5 text-weight-bold" :class="filterTab === 'cancelado' ? 'text-white' : 'text-negative'">{{ cancelledCount }}</div>
+                </q-card-section>
+            </q-card>
         </div>
       </div>
 
-      <!-- Filter Tabs -->
-      <q-card class="glass-purple no-shadow q-mb-md border-gold" style="border-radius: 12px; overflow: hidden">
-        <q-tabs
-          v-model="filterTab"
-          dense
-          class="text-white bg-transparent"
-          active-color="gold"
-          indicator-color="gold"
-          align="justify"
-          active-class="bg-white-10"
-        >
-          <q-tab name="all" label="Todos" icon="list" />
-          <q-tab name="pendente" label="Pendentes" icon="schedule" class="text-orange" />
-          <q-tab name="preparando" label="Em Preparo" icon="soup_kitchen" class="text-info" />
-          <q-tab name="saiu_para_entrega" label="Em Entrega" icon="two_wheeler" class="text-purple-3" />
-          <q-tab name="entregue" label="Entregues" icon="check_circle" class="text-positive" />
-          <q-tab name="cancelado" label="Cancelados" icon="cancel" class="text-negative" />
-        </q-tabs>
+      <!-- Date Filters (Replaces Tabs) -->
+      <q-card class="glass-purple no-shadow q-mb-lg border-gold" style="border-radius: 12px; overflow: hidden">
+         <q-card-section class="q-py-md">
+            <div class="row items-center q-gutter-md">
+                <div class="text-subtitle1 text-gold text-weight-bold q-mr-md">Período:</div>
+
+                <q-input
+                   v-model="startDate"
+                   dense
+                   outlined
+                   dark
+                   label="Data Inicial"
+                   label-color="gold"
+                   color="gold"
+                   class="col-12 col-sm-3 col-md-2 input-gold-border"
+                   mask="##/##/####"
+                 >
+                   <template v-slot:append>
+                     <q-icon name="event" class="cursor-pointer text-gold">
+                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                         <q-date v-model="startDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                           </div>
+                         </q-date>
+                       </q-popup-proxy>
+                     </q-icon>
+                   </template>
+                 </q-input>
+
+                  <q-input
+                   v-model="endDate"
+                   dense
+                   outlined
+                   dark
+                   label="Data Final"
+                   label-color="gold"
+                   color="gold"
+                   class="col-12 col-sm-3 col-md-2 input-gold-border"
+                   mask="##/##/####"
+                 >
+                   <template v-slot:append>
+                     <q-icon name="event" class="cursor-pointer text-gold">
+                       <q-popup-proxy transition-show="scale" transition-hide="scale" anchor="top right" self="top right">
+                         <q-date v-model="endDate" mask="DD/MM/YYYY" color="gold" dark class="glass-purple no-shadow" :locale="ptBrLocale">
+                           <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
+                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                           </div>
+                         </q-date>
+                       </q-popup-proxy>
+                     </q-icon>
+                   </template>
+                 </q-input>
+
+                 <div class="text-caption text-white-70 q-ml-sm gt-xs">
+                     Exibindo <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span> pedidos neste período
+                 </div>
+            </div>
+         </q-card-section>
       </q-card>
 
       <!-- Orders List -->
@@ -218,7 +295,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
+import { useQuasar, date } from 'quasar';
 import { useAuthStore } from 'src/stores/authStore';
 
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
@@ -233,27 +310,69 @@ const ordersStore = useOrdersStore();
 const settingsStore = useSettingsStore();
 const driversStore = useDriversStore();
 
+// Date Setup
+const today = new Date();
+const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+const startDate = ref(date.formatDate(today, 'DD/MM/YYYY')); // Default to today for "Day View"
+const endDate = ref(date.formatDate(today, 'DD/MM/YYYY'));
+
 const filterTab = ref<string>('all');
 const showDriverSelector = ref(false);
 const selectedOrderId = ref<string | null>(null);
+
+const ptBrLocale = {
+  days: 'Domingo_Segunda_Terça_Quarta_Quinta_Sexta_Sábado'.split('_'),
+  daysShort: 'Dom_Seg_Ter_Qua_Qui_Sex_Sáb'.split('_'),
+  months: 'Janeiro_Fevereiro_Março_Abril_Maio_Junho_Julho_Agosto_Setembro_Outubro_Novembro_Dezembro'.split('_'),
+  monthsShort: 'Jan_Fev_Mar_Abr_Mai_Jun_Jul_Ago_Set_Out_Nov_Dez'.split('_'),
+  firstDayOfWeek: 0,
+  format24h: true,
+  pluralDay: 'dias'
+};
 
 // Computed properties
 const orders = computed(() => ordersStore.orders);
 const activeDrivers = computed(() => driversStore.drivers.filter(d => d.active));
 
-const filteredOrders = computed(() => {
-  if (filterTab.value === 'all') {
-    return orders.value;
-  }
-  return ordersStore.ordersByStatus(filterTab.value as OrderStatus);
+// Helper to filter by date
+const ordersInDateRange = computed(() => {
+    let list = [...orders.value];
+
+    if (startDate.value && endDate.value) {
+        const start = date.extractDate(startDate.value, 'DD/MM/YYYY');
+        const end = date.extractDate(endDate.value, 'DD/MM/YYYY');
+
+        // Set hours for inclusive comparison
+        start.setHours(0, 0, 0, 0);
+        end.setHours(23, 59, 59, 999);
+
+        list = list.filter(o => {
+            if (!o.createdAt) return false;
+            const orderDate = o.createdAt.toDate();
+            return orderDate >= start && orderDate <= end;
+        });
+    }
+
+    return list;
 });
 
-const pendingCount = computed(() => ordersStore.pendingOrdersCount);
-const preparingCount = computed(() => ordersStore.preparingOrdersCount);
-const deliveryCount = computed(() => ordersStore.ordersByStatus('saiu_para_entrega').length);
-const completedCount = computed(() => ordersStore.ordersByStatus('entregue').length);
-const cancelledCount = computed(() => ordersStore.ordersByStatus('cancelado').length);
-const totalOrders = computed(() => orders.value.length);
+
+const filteredOrders = computed(() => {
+  if (filterTab.value === 'all') {
+    return ordersInDateRange.value;
+  }
+  return ordersInDateRange.value.filter(o => o.status === filterTab.value);
+});
+
+
+// Counts based on DATE RANGE
+const totalOrdersCount = computed(() => ordersInDateRange.value.length);
+const pendingCount = computed(() => ordersInDateRange.value.filter(o => o.status === 'pendente').length);
+const preparingCount = computed(() => ordersInDateRange.value.filter(o => o.status === 'preparando').length);
+const deliveryCount = computed(() => ordersInDateRange.value.filter(o => o.status === 'saiu_para_entrega').length);
+const completedCount = computed(() => ordersInDateRange.value.filter(o => o.status === 'entregue').length);
+const cancelledCount = computed(() => ordersInDateRange.value.filter(o => o.status === 'cancelado').length);
 
 // Methods
 const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
@@ -405,12 +524,52 @@ onUnmounted(() => {
   border-radius: 12px;
   transition: all 0.3s ease;
   height: 100%;
+  border: 1px solid rgba(241, 194, 7, 0.3); // Default border
+  // No glass-purple here by default on ALL, handled by dynamic classes
 
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-    border-color: #f1c207 !important;
   }
+}
+
+// Active States for Cards
+.active-card {
+    background: linear-gradient(135deg, rgba(241, 194, 7, 0.8), rgba(255, 152, 0, 0.8)) !important; // Gold/Orange for 'All'
+    border-color: #fff !important;
+    box-shadow: 0 0 15px rgba(241, 194, 7, 0.5);
+}
+
+.active-card-warning {
+    background: linear-gradient(135deg, #f2c037 0%, #d4a017 100%) !important;
+    border-color: #fff !important;
+    box-shadow: 0 0 15px rgba(242, 192, 55, 0.5);
+}
+
+.active-card-info {
+    background: linear-gradient(135deg, #31CCEC 0%, #26a69a 100%) !important;
+    border-color: #fff !important;
+}
+
+.active-card-purple {
+    background: linear-gradient(135deg, #ab47bc 0%, #8e24aa 100%) !important;
+    border-color: #fff !important;
+}
+
+.active-card-positive {
+     background: linear-gradient(135deg, #21ba45 0%, #1b5e20 100%) !important;
+     border-color: #fff !important;
+}
+
+.active-card-negative {
+     background: linear-gradient(135deg, #c10015 0%, #8c000f 100%) !important;
+     border-color: #fff !important;
+}
+
+
+// Date Input Style override
+:deep(.input-gold-border .q-field__control) {
+    border-radius: 8px;
 }
 
 .hover-effect:hover {
