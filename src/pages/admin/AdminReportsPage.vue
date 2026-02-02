@@ -256,6 +256,31 @@
             card-class="bg-transparent"
             :grid="$q.screen.xs"
           >
+             <!-- Mobile Custom Grid Item -->
+             <template v-slot:item="props">
+                <div class="q-pa-xs col-xs-12 col-sm-6 col-md-4">
+                  <q-card class="glass-purple border-gold q-ma-xs">
+                    <q-card-section class="row justify-between items-center q-pb-none">
+                       <div class="text-subtitle2 text-gold">#{{ props.row.id.substring(0, 8) }}...</div>
+                       <div class="text-caption text-white-70">{{ formatDate(props.row.createdAt) }}</div>
+                    </q-card-section>
+
+                    <q-card-section class="q-py-sm">
+                       <div class="text-white text-weight-bold text-subtitle1">{{ props.row.customerName || 'Cliente sem nome' }}</div>
+                    </q-card-section>
+
+                    <q-separator color="gold" />
+
+                    <q-card-section class="row justify-between items-center">
+                        <q-chip :color="getStatusColor(props.row.status)" text-color="white" size="sm" class="q-ma-none">
+                            {{ formatStatus(props.row.status) }}
+                        </q-chip>
+                        <div class="text-h6 text-gold text-weight-bold">{{ formatCurrency(props.row.total) }}</div>
+                    </q-card-section>
+                  </q-card>
+                </div>
+             </template>
+
              <template v-slot:body-cell-status="props">
                 <q-td :props="props">
                     <q-chip :color="getStatusColor(props.value)" text-color="white" size="sm">

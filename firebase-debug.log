@@ -1,0 +1,16 @@
+[debug] [2026-02-02T22:24:06.745Z] ----------------------------------------------------------------------
+[debug] [2026-02-02T22:24:06.748Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Augusto\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2026-02-02T22:24:06.748Z] CLI Version:   15.5.1
+[debug] [2026-02-02T22:24:06.748Z] Platform:      win32
+[debug] [2026-02-02T22:24:06.748Z] Node Version:  v24.13.0
+[debug] [2026-02-02T22:24:06.748Z] Time:          Mon Feb 02 2026 19:24:06 GMT-0300 (Horário Padrão de Brasília)
+[debug] [2026-02-02T22:24:06.748Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-02-02T22:24:08.335Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-02-02T22:24:08.335Z] > authorizing via signed-in user (augustolorinho@gmail.com)
+[debug] [2026-02-02T22:24:08.335Z] [iam] checking project cordel-luzia-acai for permissions ["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
+[debug] [2026-02-02T22:24:08.336Z] Checked if tokens are valid: true, expires at: 1770074562215
+[debug] [2026-02-02T22:24:08.336Z] Checked if tokens are valid: true, expires at: 1770074562215
+[debug] [2026-02-02T22:24:08.337Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions [none]
+[debug] [2026-02-02T22:24:08.337Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions  x-goog-user-project=cordel-luzia-acai
+[debug] [2026-02-02T22:24:08.337Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
