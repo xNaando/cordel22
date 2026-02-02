@@ -97,16 +97,35 @@
     </q-dialog>
 
     <!-- Confirm Delete Dialog -->
+    <!-- Confirm Delete Dialog -->
     <q-dialog v-model="confirmDeleteVisible" persistent>
-      <q-card class="glass-purple border-gold">
-        <q-card-section class="row items-center">
-          <q-avatar icon="warning" color="warning" text-color="dark" />
-          <span class="q-ml-sm text-white">Tem certeza que deseja excluir a categoria <span class="text-weight-bold text-gold">"{{ categoryToDelete?.name }}"</span>?</span>
+      <q-card class="glass-purple" style="width: 400px; max-width: 90vw; border-radius: 20px;">
+        <q-card-section class="column items-center q-pt-lg q-pb-none">
+          <q-avatar icon="delete_forever" color="red-5" text-color="white" size="80px" class="shadow-5 q-mb-md" />
+          <div class="text-h6 text-white text-center text-weight-bold">Confirmar Exclusão</div>
+          <div class="text-subtitle1 text-white-70 text-center q-mt-sm">
+            Tem certeza que deseja excluir a categoria
+          </div>
+          <div class="text-h5 text-gold text-weight-bolder text-center q-my-sm text-shadow">
+            "{{ categoryToDelete?.name }}"
+          </div>
+          <div class="text-caption text-grey-4 text-center">
+            Esta ação não pode ser desfeita.
+          </div>
         </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat label="Cancelar" class="text-white border-gold" v-close-popup />
-          <q-btn flat label="Excluir" color="negative" @click="handleDelete" />
+        <q-card-actions align="center" class="q-pa-md column q-gutter-y-sm">
+          <q-btn
+            label="Excluir Categoria"
+            class="full-width btn-gold shadow-3 text-weight-bold"
+            @click="handleDelete"
+          />
+          <q-btn
+            flat
+            label="Cancelar"
+            class="full-width text-white text-weight-bold"
+            v-close-popup
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
