@@ -12,32 +12,41 @@
       </div>
     </q-img>
 
-    <q-card-section class="q-pa-none" style="padding: 12px 16px 16px;">
-      <div class="row no-wrap items-center">
-        <!-- Info Column -->
-        <div class="column col justify-center">
-          <div class="text-subtitle1 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
-            {{ product.name }}
-          </div>
-          <div class="product-description text-white-70 line-clamp-1">
-            {{ product.description }}
-          </div>
-          <div class="text-h6 text-gold text-weight-bolder text-shadow q-mt-xs">
+    <q-card-section class="q-pa-sm"> <!-- Reduced padding -->
+      <div class="column">
+
+        <!-- Title -->
+        <div class="text-subtitle2 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
+          {{ product.name }}
+        </div>
+
+        <!-- Description (Expanded) -->
+        <div class="product-description text-white-70 line-clamp-2 q-mt-xs" style="min-height: 2.4em;">
+          {{ product.description }}
+        </div>
+
+        <!-- Price & Action Row -->
+        <div class="row items-center justify-between q-mt-sm">
+          <div class="text-subtitle1 text-gold text-weight-bolder text-shadow">
             R$ {{ product.price.toFixed(2) }}
+          </div>
+
+          <div v-if="product.available">
+            <q-btn
+              round
+              dense
+              flat
+              size="sm"
+              icon="add_shopping_cart"
+              @click.stop="addToCart"
+              class="add-btn btn-gold shadow-3"
+              style="font-size: 10px; padding: 6px;"
+            >
+             <!-- Reduced size significantly -->
+            </q-btn>
           </div>
         </div>
 
-        <div class="column q-ml-md flex-center" v-if="product.available">
-          <q-btn
-            round
-            size="22px"
-            icon="shopping_cart"
-            @click.stop="addToCart"
-            class="add-btn btn-gold shadow-5"
-          >
-            <q-tooltip anchor="center left" self="center right">Adicionar ao carrinho</q-tooltip>
-          </q-btn>
-        </div>
       </div>
     </q-card-section>
   </q-card>
@@ -78,7 +87,7 @@ const addToCart = () => {
       transform: rotate(360deg) scale(1.1);
       box-shadow: 0 0 15px rgba(241, 194, 7, 0.5);
     }
-    
+
     .product-image {
         filter: brightness(1.1);
     }
@@ -102,6 +111,13 @@ const addToCart = () => {
 .line-clamp-1 {
   display: -webkit-box;
   -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

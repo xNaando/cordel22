@@ -10,19 +10,19 @@
     </div>
 
     <div class="container q-pa-md">
-      
+
       <!-- Categories Filter (Bolotas) -->
       <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden">
         <div class="row no-wrap q-gutter-md overflow-auto hide-scrollbar justify-start justify-md-center categories-inner">
-          
+
           <!-- Static "Todos" Category -->
-          <div 
+          <div
             class="category-item column items-center cursor-pointer"
             :class="{ 'active': selectedCategory === 'all' }"
             @click="selectCategory('all')"
           >
-            <q-avatar 
-              size="100px" 
+            <q-avatar
+              size="100px"
               class="category-avatar shadow-5"
               style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
             />
@@ -30,15 +30,15 @@
           </div>
 
           <!-- Dynamic Categories -->
-          <div 
+          <div
             v-for="category in categories"
             :key="category.id"
             class="category-item column items-center cursor-pointer"
             :class="{ 'active': selectedCategory === category.id }"
             @click="selectCategory(category.id)"
           >
-            <q-avatar 
-              size="100px" 
+            <q-avatar
+              size="100px"
               class="category-avatar shadow-5"
               :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
             />
@@ -49,12 +49,12 @@
       </div>
 
       <!-- Products Display -->
-      
-      <!-- State 1: "Todos" Selected - Show All grouped or grid? 
+
+      <!-- State 1: "Todos" Selected - Show All grouped or grid?
            User said: "filtrar os produtos que estao naquela categoria"
            Let's show a single grid for simplicity and cleaner UI given dynamic nature.
       -->
-      
+
       <div v-if="filteredProducts.length === 0" class="text-center q-pa-xl">
         <h3 class="text-h5 text-grey-7">Nenhum produto encontrado nesta categoria.</h3>
       </div>
@@ -63,7 +63,7 @@
         <div
           v-for="product in filteredProducts"
           :key="product.id"
-          class="col-12 col-sm-6 col-md-4"
+          class="col-6 col-sm-6 col-md-4"
         >
           <product-card
             :product="product"
@@ -75,15 +75,15 @@
     </div>
 
     <!-- Product Details Dialog -->
-    <q-dialog v-model="dialogVisible" position="bottom">
-      <q-card class="glass-purple column no-wrap" style="width: 100%; max-width: 500px; max-height: 90vh; border-radius: 20px 20px 0 0;">
-        
+    <q-dialog v-model="dialogVisible">
+      <q-card class="glass-purple column no-wrap" style="width: 90vw; max-width: 500px; max-height: 90vh; border-radius: 20px;">
+
         <!-- Scrollable Content -->
         <div class="col scroll">
             <div class="relative-position">
-                <img 
-                    :src="selectedProduct?.image" 
-                    style="width: 100%; height: 450px; object-fit: cover; display: block;" 
+                <img
+                    :src="selectedProduct?.image"
+                    style="width: 100%; height: 450px; object-fit: cover; display: block;"
                 />
                 <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
                     {{ selectedProduct?.name }}
@@ -106,11 +106,11 @@
                         <q-item-label class="text-white">{{ addon.name }}</q-item-label>
                         <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
                     </q-item-section>
-                    
+
                     <q-item-section side>
                         <div class="row items-center q-gutter-sm">
-                            <q-btn 
-                                round dense flat icon="remove_circle_outline" 
+                            <q-btn
+                                round dense flat icon="remove_circle_outline"
                                 color="white"
                                 @click="updateAddonQuantity(addon.id, -1)"
                                 :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
@@ -118,8 +118,8 @@
                             <span class="text-subtitle1 text-weight-bold text-white" style="min-width: 20px; text-align: center;">
                                 {{ selectedAddonsQuantities[addon.id] || 0 }}
                             </span>
-                            <q-btn 
-                                round dense flat icon="add_circle_outline" 
+                            <q-btn
+                                round dense flat icon="add_circle_outline"
                                 class="text-gold"
                                 @click="updateAddonQuantity(addon.id, 1)"
                             />
@@ -141,8 +141,8 @@
              <q-btn round flat icon="add" color="white" @click="quantity++" />
            </div>
 
-           <q-btn 
-            rounded 
+           <q-btn
+            rounded
             :label="`Adicionar - ${formatCurrency(totalPrice)}`"
             @click="confirmAddToCart"
             class="q-px-lg btn-gold shadow-3 text-weight-bold"
@@ -196,8 +196,8 @@ const filteredProducts = computed(() => {
 
 const productAddons = computed(() => {
   if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
-  
-  return addonsStore.addons.filter(addon => 
+
+  return addonsStore.addons.filter(addon =>
       selectedProduct.value?.addonIds?.some((id: any) => {
           const val = typeof id === 'object' ? id.value : id;
           return val === addon.id;
@@ -272,7 +272,7 @@ const confirmAddToCart = () => {
     }));
 
   productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd);
-  
+
   $q.notify({
     message: `${selectedProduct.value.name} adicionado ao carrinho!`,
     color: 'positive',
@@ -280,7 +280,7 @@ const confirmAddToCart = () => {
     position: 'top',
     timeout: 1500
   });
-  
+
   dialogVisible.value = false;
 };
 
@@ -329,7 +329,7 @@ const goToCart = () => {
   opacity: 0.8;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   min-width: 120px;
-  
+
   &:hover {
     opacity: 1;
     transform: translateY(-8px);
@@ -337,7 +337,7 @@ const goToCart = () => {
 
   &.active {
     opacity: 1;
-    
+
     .category-avatar {
       box-shadow: 0 0 0 4px #f1c207, 0 0 25px rgba(241, 194, 7, 0.6);
       transform: scale(1.15);
