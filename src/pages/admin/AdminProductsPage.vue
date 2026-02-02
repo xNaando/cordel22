@@ -20,11 +20,7 @@
         <div v-for="product in products" :key="product.id" class="col-6 col-sm-6 col-md-4 col-lg-3">
           <q-card class="product-card glass-purple border-gold">
             <q-img :src="product.image" :ratio="1">
-              <div class="absolute-top-left q-pa-xs bg-transparent">
-                 <q-chip size="sm" :color="product.available ? 'positive' : 'negative'" text-color="white" icon="circle">
-                    {{ product.available ? 'Ativo' : 'Inativo' }}
-                 </q-chip>
-              </div>
+
 
               <div class="absolute-bottom q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
                 <div class="row items-center justify-between">
@@ -33,7 +29,19 @@
                 </div>
                 <div class="row items-center justify-between q-mt-xs">
                    <div class="text-caption text-white-70 ellipsis" style="max-width: 120px">{{ getCategoryName(product.category) }}</div>
-                   <div class="row q-gutter-x-xs">
+                   <div class="row q-gutter-x-xs items-center">
+                      <q-toggle
+                        :model-value="product.available"
+                        checked-icon="check"
+                        unchecked-icon="clear"
+                        color="gold"
+                        size="sm"
+                        @update:model-value="(val) => toggleProductAvailability(product, val)"
+                      >
+                          <q-tooltip>
+                              {{ product.available ? 'Ativo' : 'Inativo' }}
+                          </q-tooltip>
+                      </q-toggle>
                       <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(product)">
                         <q-tooltip>Editar</q-tooltip>
                       </q-btn>
@@ -411,8 +419,29 @@ const handleDelete = async () => {
       icon: 'error'
     });
   } finally {
-    confirmDeleteVisible.value = false;
     productToDelete.value = null;
+  }
+};
+
+const toggleProductAvailability = async (product: Product, newValue: boolean) => {
+  try {
+    const result = await productsStore.updateProduct(product.id, { available: newValue });
+    if (result.success) {
+      $q.notify({
+        message: `Produto ${newValue ? 'ativado' : 'desativado'} com sucesso`,
+        color: 'positive',
+        icon: 'check_circle',
+        timeout: 1000
+      });
+    } else {
+       throw new Error('Falha ao atualizar');
+    }
+  } catch (error) {
+    $q.notify({
+      message: 'Erro ao atualizar status',
+      color: 'negative',
+      icon: 'error'
+    });
   }
 };
 </script>

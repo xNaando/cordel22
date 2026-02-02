@@ -37,7 +37,19 @@
                 </q-item-section>
 
                 <q-item-section side>
-                  <div class="row q-gutter-sm">
+                  <div class="row items-center q-gutter-sm">
+                    <q-toggle
+                      :model-value="addon.available"
+                      checked-icon="check"
+                      unchecked-icon="clear"
+                      color="gold"
+                      @update:model-value="(val) => toggleAddonAvailability(addon, val)"
+                    >
+                        <q-tooltip>
+                            {{ addon.available ? 'Ativo' : 'Inativo' }}
+                        </q-tooltip>
+                    </q-toggle>
+                    <q-separator vertical dark class="q-mx-sm" />
                     <q-btn flat round class="text-white hover-gold" icon="edit" @click="openDialog(addon)" />
                     <q-btn flat round color="negative" icon="delete" @click="confirmDelete(addon)" />
                   </div>
@@ -201,6 +213,28 @@ const handleSubmit = async () => {
     });
   } finally {
     submitting.value = false;
+  }
+};
+
+const toggleAddonAvailability = async (addon: Addon, newValue: boolean) => {
+  try {
+    const result = await addonsStore.updateAddon(addon.id, { available: newValue });
+    if (result.success) {
+      $q.notify({
+        message: `Acréscimo ${newValue ? 'ativado' : 'desativado'} com sucesso`,
+        color: 'positive',
+        icon: 'check_circle',
+        timeout: 1000
+      });
+    } else {
+       throw new Error('Falha ao atualizar');
+    }
+  } catch (error) {
+    $q.notify({
+      message: 'Erro ao atualizar status',
+      color: 'negative',
+      icon: 'error'
+    });
   }
 };
 

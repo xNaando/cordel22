@@ -22,7 +22,19 @@
             <q-img :src="category.image" :ratio="1">
               <div class="absolute-bottom row items-center justify-between q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
                 <div class="text-subtitle2 text-gold text-weight-bold col-grow">{{ category.name }}</div>
-                <div class="row q-gutter-x-xs navbar-actions">
+                <div class="row q-gutter-x-xs navbar-actions items-center">
+                    <q-toggle
+                      :model-value="category.available ?? true"
+                      checked-icon="check"
+                      unchecked-icon="clear"
+                      color="gold"
+                      size="sm"
+                      @update:model-value="(val) => toggleCategoryAvailability(category, val)"
+                    >
+                        <q-tooltip>
+                            {{ (category.available ?? true) ? 'Ativo' : 'Inativo' }}
+                        </q-tooltip>
+                    </q-toggle>
                   <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(category)">
                     <q-tooltip>Editar</q-tooltip>
                   </q-btn>
@@ -263,6 +275,28 @@ const handleDelete = async () => {
   } finally {
     confirmDeleteVisible.value = false;
     categoryToDelete.value = null;
+  }
+};
+
+const toggleCategoryAvailability = async (category: Category, newValue: boolean) => {
+  try {
+    const result = await categoriesStore.updateCategory(category.id, { available: newValue });
+    if (result.success) {
+      $q.notify({
+        message: `Categoria ${newValue ? 'ativada' : 'desativada'} com sucesso`,
+        color: 'positive',
+        icon: 'check_circle',
+        timeout: 1000
+      });
+    } else {
+       throw new Error('Falha ao atualizar');
+    }
+  } catch (error) {
+    $q.notify({
+      message: 'Erro ao atualizar status',
+      color: 'negative',
+      icon: 'error'
+    });
   }
 };
 </script>
