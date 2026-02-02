@@ -1,6 +1,6 @@
 <template>
   <q-page class="cart-page q-pb-xl"> <!-- Padding bottom for safe area / sticky footer -->
-    
+
     <!-- Page Header -->
     <div class="row justify-center q-mb-md">
       <div class="col-12 col-md-8 col-lg-6 text-center">
@@ -12,7 +12,7 @@
     </div>
 
     <div class="container q-px-md">
-        
+
       <!-- Empty State -->
       <transition appear enter-active-class="animated fadeIn">
         <div v-if="cart.length === 0" class="column items-center justify-center q-py-xl empty-state-container">
@@ -45,11 +45,11 @@
                   </div>
                 </div>
               <q-separator color="white" dark class="opacity-20 q-mb-md" />
-            
+
               <!-- Scrollable list wrapper if needed, but usually full height is better -->
               <div class="column q-gutter-y-md">
-                  <q-slide-item 
-                    v-for="(item, index) in cart" 
+                  <q-slide-item
+                    v-for="(item, index) in cart"
                     :key="index"
                     @right="opt => onSlideRemove(opt, index)"
                     right-color="negative"
@@ -75,14 +75,14 @@
                                     {{ item.product.name }}
                                 </span>
                                 <!-- Remove btn (desktop mainly) -->
-                                <q-btn 
-                                    flat round dense size="sm" 
-                                    icon="close" color="grey-5" 
+                                <q-btn
+                                    flat round dense size="sm"
+                                    icon="close" color="grey-5"
                                     class="absolute-top-right q-ma-xs desktop-only"
                                     @click="removeItem(index)"
                                 />
                              </div>
-                             
+
                              <!-- Addons -->
                              <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70 q-my-sm">
                                 <div v-for="addon in item.selectedAddons" :key="addon.id" class="row items-center">
@@ -98,16 +98,16 @@
                                 </span>
 
                                 <div class="quantity-control glass-control row items-center no-wrap shadow-1">
-                                    <q-btn 
-                                        round dense flat 
-                                        icon="remove" size="sm" 
+                                    <q-btn
+                                        round dense flat
+                                        icon="remove" size="sm"
                                         color="white"
                                         @click="updateQuantity(index, item.quantity - 1)"
                                     />
                                     <span class="text-subtitle1 text-white text-weight-bold q-mx-md">{{ item.quantity }}</span>
-                                    <q-btn 
-                                        round dense flat 
-                                        icon="add" size="sm" 
+                                    <q-btn
+                                        round dense flat
+                                        icon="add" size="sm"
                                         color="gold"
                                         @click="updateQuantity(index, item.quantity + 1)"
                                     />
@@ -120,7 +120,7 @@
 
               <q-separator color="white" dark class="opacity-20 q-my-md" />
               <div class="row justify-end items-baseline">
-                 <span class="text-h4 text-gold q-mr-md text-weight-bold text-shadow">Valor Total:</span>
+                 <span class="text-h4 text-gold q-mr-md text-weight-bold text-shadow">Total:</span>
                  <span class="text-h4 text-gold text-weight-bolder text-shadow">{{ formatCurrency(cartTotal) }}</span>
               </div>
             </q-card-section>
@@ -155,11 +155,11 @@
                 <!-- Address -->
                 <div class="row q-col-gutter-sm">
                    <div class="col-7">
-                        <q-input 
-                            v-model="addressCep" 
-                            label="CEP" 
-                            outlined dark color="gold" 
-                            class="input-premium" 
+                        <q-input
+                            v-model="addressCep"
+                            label="CEP"
+                            outlined dark color="gold"
+                            class="input-premium"
                             mask="#####-###" unmasked-value
                             :rules="[val => !val || val.length === 8 || 'Inválido']"
                         >
@@ -189,7 +189,7 @@
                     </div>
                 </div>
 
-                
+
                 <div class="row justify-end q-mt-md">
                    <q-btn
                     label="Finalizar Pedido"
@@ -207,9 +207,9 @@
           </q-card>
         </div>
       </div>
-    
 
-      
+
+
       <!-- Spacer for footer -->
       <div class="q-pa-xl"></div>
     </div>
@@ -256,7 +256,7 @@ const updateQuantity = (index: number, quantity: number) => {
       // Optional: prompt to confirm removal? For now, we allow 1 as min in +/- buttons logic
       // But if standard is to remove on 0:
       // productsStore.updateQuantity(index, 0); // Logic typically handles removal inside store or we check here
-      return; 
+      return;
   }
   productsStore.updateQuantity(index, quantity);
 };
@@ -326,7 +326,7 @@ const submitOrder = async () => {
       $q.notify({ message: 'Preencha todos os campos obrigatórios', color: 'warning', icon: 'warning' });
       return;
   }
-  
+
   const formattedAddress = `${addressStreet.value}, ${addressNumber.value} - ${addressNeighborhood.value}, ${addressCity.value} - ${addressState.value}` + (addressComplement.value ? ` (${addressComplement.value})` : '');
 
   // Auth Handling
