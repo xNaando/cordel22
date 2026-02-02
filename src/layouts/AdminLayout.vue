@@ -25,11 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useNotifications } from 'src/composables/useNotifications';
 
 const route = useRoute();
 const router = useRouter();
+const { requestPermission } = useNotifications();
 
 const showBackButton = computed(() => {
   return route.path !== '/admin/login' && route.path !== '/admin/dashboard';
@@ -42,4 +44,8 @@ const handleBack = () => {
     router.push('/admin/dashboard');
   }
 };
+
+onMounted(async () => {
+  await requestPermission();
+});
 </script>

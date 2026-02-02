@@ -13,6 +13,7 @@ import {
     where
 } from 'firebase/firestore';
 import { CartItem } from './productsStore';
+import { useNotifications } from 'src/composables/useNotifications';
 
 export type OrderStatus = 'pendente' | 'preparando' | 'saiu_para_entrega' | 'entregue' | 'cancelado';
 
@@ -167,7 +168,7 @@ export const useOrdersStore = defineStore('orders', {
                 await updateDoc(orderRef, {
                     driverId: deleteField(),
                     driverName: deleteField(),
-                    // Voltamos para preparando se desvincular? 
+                    // Voltamos para preparando se desvincular?
                     // O usuário não especificou, mas geralmente faz sentido se não saiu ainda.
                     // Vamos manter o status atual e apenas remover o vínculo por enquanto.
                     updatedAt: Timestamp.now()
@@ -181,10 +182,11 @@ export const useOrdersStore = defineStore('orders', {
 
         // Listener em tempo real para todos os pedidos (admin)
         startOrdersListener() {
-            // Se já existe um listener, não criar outro
-            if (this.unsubscribeOrders) {
-                return;
-            }
+            if (this.unsubscribeOrders) return;
+
+            const { sendNotification } = useNotifications();
+            // Use timestamp to filter out existing orders from triggering notifications
+            const listenerStart = new Date();
 
             const ordersQuery = query(
                 collection(db, 'orders'),
@@ -196,6 +198,20 @@ export const useOrdersStore = defineStore('orders', {
                     id: doc.id,
                     ...doc.data()
                 } as Order));
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const newOrder = change.doc.data() as Order;
+                        // Only notify if the order was created AFTER we started listening
+                        // This prevents notifications for existing orders on page load
+                        if (newOrder.createdAt && newOrder.createdAt.toDate() > listenerStart) {
+                            sendNotification('Novo Pedido Recebido!', {
+                                body: `Cliente: ${newOrder.customerName} - Total: R$ ${newOrder.total.toFixed(2)}`
+                            });
+                        }
+                    }
+                });
+
             }, (error) => {
                 console.error('Erro no listener de pedidos:', error);
             });
