@@ -50,7 +50,7 @@
 
     <!-- Dialog para Adicionar/Editar -->
     <q-dialog v-model="showAddDialog" persistent backdrop-filter="blur(4px)">
-      <q-card class="glass-purple border-gold" style="min-width: 400px">
+      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 400px'">
         <q-card-section>
           <div class="text-h5 text-gold text-weight-bold">{{ isEditing ? 'Editar Motoqueiro' : 'Novo Motoqueiro' }}</div>
         </q-card-section>

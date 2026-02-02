@@ -39,7 +39,7 @@
 
     <!-- Category Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card style="min-width: 400px" class="glass-purple border-gold">
+      <q-card :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 400px'" class="glass-purple border-gold">
         <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Categoria' : 'Nova Categoria' }}</div>
         </q-card-section>

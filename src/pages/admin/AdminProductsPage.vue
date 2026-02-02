@@ -51,7 +51,7 @@
 
     <!-- Product Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card class="glass-purple border-gold" style="min-width: 500px">
+      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 500px'">
         <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Produto' : 'Novo Produto' }}</div>
         </q-card-section>
