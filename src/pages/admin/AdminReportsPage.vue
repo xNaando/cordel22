@@ -261,12 +261,15 @@
                 <div class="q-pa-xs col-xs-12 col-sm-6 col-md-4">
                   <q-card class="glass-purple border-gold q-ma-xs">
                     <q-card-section class="row justify-between items-center q-pb-none">
-                       <div class="text-subtitle2 text-gold">#{{ props.row.id.substring(0, 8) }}...</div>
+                       <!-- Removed ID -->
                        <div class="text-caption text-white-70">{{ formatDate(props.row.createdAt) }}</div>
                     </q-card-section>
 
                     <q-card-section class="q-py-sm">
                        <div class="text-white text-weight-bold text-subtitle1">{{ props.row.customerName || 'Cliente sem nome' }}</div>
+                       <div class="text-caption text-gold" v-if="props.row.driverId">
+                           <q-icon name="two_wheeler" size="xs" /> {{ getDriverName(props.row.driverId) }}
+                       </div>
                     </q-card-section>
 
                     <q-separator color="gold" />
@@ -287,6 +290,12 @@
                         {{ formatStatus(props.value) }}
                     </q-chip>
                 </q-td>
+             </template>
+             <template v-slot:body-cell-driverId="props">
+                 <q-td :props="props">
+                     <span v-if="props.value">{{ getDriverName(props.value) }}</span>
+                     <span v-else class="text-grey">-</span>
+                 </q-td>
              </template>
              <template v-slot:body-cell-total="props">
                 <q-td :props="props">
@@ -620,8 +629,9 @@ const productsChartSeries = computed(() => {
 
 // Table Columns
 const columns: any[] = [
-  { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
+  // { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true }, // Removed ID
   { name: 'customerName', label: 'Cliente', field: 'customerName', align: 'left' },
+  { name: 'driverId', label: 'Motoqueiro', field: 'driverId', align: 'left' },
   { name: 'createdAt', label: 'Data', field: 'createdAt', align: 'left', sortable: true },
   { name: 'status', label: 'Status', field: 'status', align: 'center', sortable: true },
   { name: 'total', label: 'Total', field: 'total', align: 'right', sortable: true },
@@ -657,6 +667,12 @@ const getStatusColor = (status: string) => {
     'cancelado': 'negative'
   };
   return map[status] || 'grey';
+};
+
+const getDriverName = (driverId: string) => {
+    if (!driverId) return '-';
+    const driver = driversStore.drivers.find(d => d.id === driverId);
+    return driver ? driver.name : 'Desconhecido';
 };
 
 const calculateMetrics = () => {
