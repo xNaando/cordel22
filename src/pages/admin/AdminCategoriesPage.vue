@@ -117,7 +117,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useCategoriesStore, Category } from 'src/stores/categoriesStore';
-import { uploadImageToImgBB } from 'src/services/imgbb';
+import { uploadImageToFirebase } from 'src/services/firebaseStorage';
 
 const $q = useQuasar();
 const categoriesStore = useCategoriesStore();
@@ -170,7 +170,7 @@ const handleImageUpload = async (file: File) => {
 
   uploadingImage.value = true;
   try {
-    const url = await uploadImageToImgBB(file);
+    const url = await uploadImageToFirebase(file, 'categories');
     form.image = url;
     $q.notify({
       message: 'Imagem carregada com sucesso!',

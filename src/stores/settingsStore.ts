@@ -4,7 +4,6 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 
 interface SettingsState {
     storeOpen: boolean;
-    imgbbApiKey: string;
     loading: boolean;
     unsubscribe: (() => void) | null;
 }
@@ -12,7 +11,6 @@ interface SettingsState {
 export const useSettingsStore = defineStore('settings', {
     state: (): SettingsState => ({
         storeOpen: true, // Default open
-        imgbbApiKey: '',
         loading: false,
         unsubscribe: null
     }),
@@ -27,7 +25,6 @@ export const useSettingsStore = defineStore('settings', {
                     const data = docSnap.data();
                     // If storeOpen is undefined, default to true
                     this.storeOpen = data.storeOpen !== undefined ? data.storeOpen : true;
-                    this.imgbbApiKey = data.imgbbApiKey || '';
                 }
                 this.loading = false;
             }, (error) => {

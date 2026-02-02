@@ -232,7 +232,7 @@ import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { useAddonsStore } from 'src/stores/addonsStore';
-import { uploadImageToImgBB } from 'src/services/imgbb';
+import { uploadImageToFirebase } from 'src/services/firebaseStorage';
 
 const $q = useQuasar();
 const productsStore = useProductsStore();
@@ -331,8 +331,12 @@ const handleImageUpload = async (file: File) => {
 
   uploadingImage.value = true;
   try {
-    const url = await uploadImageToImgBB(file);
-    form.image = url;
+    const fileToUpload = imageFile.value; // Use imageFile.value as per instruction
+    if (!fileToUpload) { // Add a check for null fileToUpload
+      throw new Error('No file selected for upload.');
+    }
+    const url = await uploadImageToFirebase(fileToUpload, 'products');
+    form.image = url; // Changed from productForm.value.image to form.image to match existing code
     $q.notify({
       message: 'Imagem carregada com sucesso!',
       color: 'positive',
