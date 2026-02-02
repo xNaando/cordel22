@@ -43,7 +43,7 @@
                 class="category-avatar shadow-5"
                 style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
               />
-              <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">Todos</span>
+              <span class="q-mt-md text-weight-bolder text-white text-shadow category-text">Todos</span>
             </div>
 
             <!-- Dynamic Categories -->
@@ -59,7 +59,7 @@
                 class="category-avatar shadow-5"
                 :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
               />
-              <span class="q-mt-md text-h6 text-weight-bolder text-white text-shadow">{{ category.name }}</span>
+              <span class="q-mt-md text-weight-bolder text-white text-shadow category-text">{{ category.name }}</span>
             </div>
 
           </div>
