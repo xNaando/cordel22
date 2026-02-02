@@ -2,7 +2,7 @@
   <q-page class="reports-page">
     <div class="page-header q-mb-lg">
       <div class="container">
-         <div class="row items-center justify-between q-py-md">
+         <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
             <h1 class="text-h3 text-weight-bold text-gold text-shadow q-my-none">Relatórios</h1>
          </div>
       </div>

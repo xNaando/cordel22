@@ -2,7 +2,7 @@
   <q-page class="admin-addons-page">
     <div class="page-header q-mb-lg">
       <div class="container">
-        <div class="row items-center justify-between q-py-md">
+        <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
           <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Acréscimos</h1>
           <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold text-weight-bold" />
         </div>
