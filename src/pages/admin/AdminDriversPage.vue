@@ -59,17 +59,19 @@
           <q-input
             v-model="form.name"
             label="Nome Completo"
-            dark dense outlined
+            filled
+            dark
             color="gold" label-color="gold"
-            class="q-mb-md"
+            class="q-mb-md input-premium"
             autofocus
           />
           <q-input
             v-model="form.email"
             label="Email"
-            dark dense outlined
+            filled
+            dark
             color="gold" label-color="gold"
-            class="q-mb-md"
+            class="q-mb-md input-premium"
             :disable="isEditing"
           />
           <q-input
@@ -77,16 +79,19 @@
             v-model="form.password"
             label="Senha Inicial"
             type="password"
-            dark dense outlined
+            filled
+            dark
             color="gold" label-color="gold"
-            class="q-mb-md"
+            class="q-mb-md input-premium"
           />
           <q-input
             v-model="form.phone"
             label="Telefone"
-            dark dense outlined
+            filled
+            dark
             color="gold" label-color="gold"
             mask="(##) #####-####"
+            class="input-premium"
           />
         </q-card-section>
 
@@ -264,5 +269,38 @@ onUnmounted(() => {
     transform: translateY(-4px);
     box-shadow: 0 4px 15px rgba(241, 194, 7, 0.2);
   }
+}
+
+.input-premium {
+    font-size: 1.1em;
+}
+
+/* Override Quasar inputs for consistent premium dark look - FORCE NO HOVER/FOCUS CHANGE */
+:deep(.q-field--filled .q-field__control) {
+    background: #1F0C27 !important;
+}
+
+/* Remove Quasar's default hover overlay */
+:deep(.q-field--filled .q-field__control:before) {
+    background: transparent !important;
+    opacity: 0 !important;
+}
+
+/* Ensure background stays solid on hover/focus */
+:deep(.q-field--filled .q-field__control:hover),
+:deep(.q-field--filled.q-field--focused .q-field__control) {
+    background: #1F0C27 !important;
+}
+
+/* Fix Chrome Autofill White Background - Robust Hack */
+:deep(input:-webkit-autofill),
+:deep(input:-webkit-autofill:hover),
+:deep(input:-webkit-autofill:focus),
+:deep(input:-webkit-autofill:active) {
+    /* Match the solid background color above exactly */
+    -webkit-box-shadow: 0 0 0 1000px #1F0C27 inset !important;
+    -webkit-text-fill-color: #f1c207 !important;
+    caret-color: #f1c207 !important;
+    transition: background-color 5000s ease-in-out 0s;
 }
 </style>
