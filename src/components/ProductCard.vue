@@ -16,7 +16,7 @@
       <div class="column">
 
         <!-- Title -->
-        <div class="text-subtitle2 text-weight-bolder text-white text-shadow line-clamp-1" style="line-height: 1.2;">
+        <div class="text-subtitle2 text-weight-bolder text-white text-shadow line-clamp-1 product-title" style="line-height: 1.2;">
           {{ product.name }}
         </div>
 
@@ -124,5 +124,11 @@ const addToCart = () => {
 
 .bg-black-50 {
   background-color: rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 1024px) {
+  .product-title {
+    font-size: 1.2rem !important; /* Larger title on desktop */
+  }
 }
 </style>
