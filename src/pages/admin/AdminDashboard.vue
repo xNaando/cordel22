@@ -175,7 +175,7 @@
                      </div>
                 </div>
 
-                <div class="col-12 col-md row q-col-gutter-md justify-center justify-md-start">
+                <div class="col-12 col-md row q-col-gutter-md justify-center justify-md-start items-center">
                     <q-input
                        v-model="startDate"
                        outlined
@@ -183,7 +183,7 @@
                        label="Data Inicial"
                        label-color="gold"
                        color="gold"
-                       class="col-12 col-sm-5 col-md-4 input-gold-border text-subtitle1"
+                       class="col-12 col-sm-5 col-md-3 input-gold-border text-subtitle1"
                        mask="##/##/####"
                      >
                        <template v-slot:append>
@@ -206,7 +206,7 @@
                        label="Data Final"
                        label-color="gold"
                        color="gold"
-                       class="col-12 col-sm-5 col-md-4 input-gold-border text-subtitle1"
+                       class="col-12 col-sm-5 col-md-3 input-gold-border text-subtitle1"
                        mask="##/##/####"
                      >
                        <template v-slot:append>
@@ -221,17 +221,19 @@
                          </q-icon>
                        </template>
                      </q-input>
+
+                     <!-- Total Counter (Desktop) -->
+                     <div class="col-md-auto gt-sm q-ml-md">
+                         <div class="text-subtitle1 text-white-70 text-uppercase text-weight-bold">
+                             TOTAL DE PEDIDOS: <span class="text-h5 text-gold text-weight-bold q-ml-xs">{{ filteredOrders.length }}</span>
+                         </div>
+                     </div>
                 </div>
 
-                 <div class="col-12 col-md-auto text-center gt-sm">
-                     <div class="text-h6 text-white-70">
-                         Total: <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span>
-                     </div>
-                 </div>
                  <!-- Mobile Counter -->
                  <div class="col-12 text-center lt-md">
-                     <div class="text-subtitle1 text-white-70">
-                         Total: <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span>
+                     <div class="text-subtitle1 text-white-70 text-uppercase">
+                         TOTAL DE PEDIDOS: <span class="text-gold text-weight-bold">{{ filteredOrders.length }}</span>
                      </div>
                  </div>
             </div>
