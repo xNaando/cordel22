@@ -10,7 +10,7 @@
               <h1 class="text-h5 text-weight-bold text-gold text-shadow q-my-none" style="line-height: 1.1">Dashboard</h1>
               <div class="text-caption text-white-70">Gerenciamento</div>
             </div>
-            
+
             <q-separator vertical color="gold" style="opacity: 0.3; height: 30px" />
 
             <div class="store-status-wrapper">
@@ -47,9 +47,9 @@
              <q-btn flat round color="white" icon="two_wheeler" to="/admin/drivers">
                 <q-tooltip class="bg-black">Motoqueiros</q-tooltip>
              </q-btn>
-             
+
              <q-separator vertical color="white" inset />
-             
+
              <q-btn
                dense
                flat
@@ -67,62 +67,62 @@
     <div class="container q-px-md">
       <!-- Stats Cards -->
       <div class="row q-col-gutter-md q-mb-lg">
-        <div class="col-12 col-sm-6 col-md">
+        <div class="col-6 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-orange text-uppercase text-weight-bold">Pendentes</div>
-                <div class="text-h4 text-weight-bold text-white">{{ pendingCount }}</div>
+                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ pendingCount }}</div>
               </div>
-              <q-icon name="schedule" size="40px" class="text-orange opacity-50" />
+              <q-icon name="schedule" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-orange opacity-50" />
             </q-card-section>
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md">
+        <div class="col-6 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
              <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-info text-uppercase text-weight-bold">Em Preparo</div>
-                <div class="text-h4 text-weight-bold text-white">{{ preparingCount }}</div>
+                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ preparingCount }}</div>
               </div>
-              <q-icon name="restaurant" size="40px" class="text-info opacity-50" />
+              <q-icon name="restaurant" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-info opacity-50" />
             </q-card-section>
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md">
+        <div class="col-6 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
              <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-purple-3 text-uppercase text-weight-bold">Em Entrega</div>
-                <div class="text-h4 text-weight-bold text-white">{{ deliveryCount }}</div>
+                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ deliveryCount }}</div>
               </div>
-              <q-icon name="two_wheeler" size="40px" class="text-purple-3 opacity-50" />
+              <q-icon name="two_wheeler" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-purple-3 opacity-50" />
             </q-card-section>
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md">
+        <div class="col-6 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-positive text-uppercase text-weight-bold">Concluídas</div>
-                <div class="text-h4 text-weight-bold text-white">{{ completedCount }}</div>
+                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ completedCount }}</div>
               </div>
-              <q-icon name="check_circle" size="40px" class="text-positive opacity-50" />
+              <q-icon name="check_circle" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-positive opacity-50" />
             </q-card-section>
           </q-card>
         </div>
 
-        <div class="col-12 col-sm-6 col-md">
+        <div class="col-6 col-sm-6 col-md">
           <q-card class="stat-card glass-purple border-gold">
             <q-card-section class="row items-center justify-between no-wrap">
               <div>
                 <div class="text-caption text-negative text-uppercase text-weight-bold">Cancelado</div>
-                <div class="text-h4 text-weight-bold text-white">{{ cancelledCount }}</div>
+                <div :class="$q.screen.lt.sm ? 'text-h6' : 'text-h4'" class="text-weight-bold text-white">{{ cancelledCount }}</div>
               </div>
-              <q-icon name="cancel" size="40px" class="text-negative opacity-50" />
+              <q-icon name="cancel" :size="$q.screen.lt.sm ? '24px' : '40px'" class="text-negative opacity-50" />
             </q-card-section>
           </q-card>
         </div>
@@ -264,7 +264,7 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
   }
 
   const result = await ordersStore.updateOrderStatus(orderId, newStatus);
-  
+
   if (result.success) {
     $q.notify({
       message: 'Status atualizado com sucesso!',
@@ -285,7 +285,7 @@ const confirmAssignDriver = async (driver: any) => {
   if (!selectedOrderId.value) return;
 
   const result = await ordersStore.assignDriver(selectedOrderId.value, driver.id, driver.name);
-  
+
   if (result.success) {
     $q.notify({
       message: `Pedido atribuído a ${driver.name}`,
@@ -405,7 +405,7 @@ onUnmounted(() => {
   border-radius: 12px;
   transition: all 0.3s ease;
   height: 100%;
-  
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
