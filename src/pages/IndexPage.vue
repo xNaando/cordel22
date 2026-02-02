@@ -1,6 +1,6 @@
 <template>
   <q-page class="menu-page">
-    <div class="row justify-center q-mb-lg">
+    <div class="row justify-center q-mb-sm">
       <div class="col-12 col-md-8 col-lg-6 text-center">
         <div class="glass-purple q-py-md q-px-xl shadow-10" style="border-radius: 0 0 30px 30px; border-top: none;">
             <h1 class="text-h4 text-weight-bolder text-white text-shadow q-mb-xs q-mt-none">Cardápio</h1>
@@ -12,8 +12,8 @@
     <div class="container q-pa-md">
 
       <!-- Categories Filter -->
-      <div class="row justify-center">
-        <div class="categories-wrapper q-mb-lg glass-purple shadow-10 overflow-hidden relative-position" :class="{ 'has-overflow': showArrows }">
+      <div class="row justify-center" style="margin-bottom: 20px">
+        <div class="categories-wrapper q-mb-xl glass-purple shadow-10 overflow-hidden relative-position" :class="{ 'has-overflow': showArrows }">
 
           <q-btn
             v-if="showArrows"
