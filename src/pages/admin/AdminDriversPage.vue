@@ -118,7 +118,7 @@
 
         <q-card-actions align="center" class="q-pb-md q-px-md">
           <q-btn flat label="Cancelar" class="text-white border-gold q-mr-sm" v-close-popup rounded />
-          <q-btn color="negative" icon="delete" label="Confirmar Exclusão" push rounded @click="executeDelete" />
+          <q-btn color="negative" label="Exclusão" push rounded @click="executeDelete" />
         </q-card-actions>
       </q-card>
     </q-dialog>
