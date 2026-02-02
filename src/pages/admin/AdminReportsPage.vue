@@ -679,6 +679,10 @@ onUnmounted(() => {
     color: #f1c207 !important;
 }
 
+:deep(.q-date__header) {
+    color: white !important;
+}
+
 .kpi-card {
   border-radius: 12px;
   height: 100%;

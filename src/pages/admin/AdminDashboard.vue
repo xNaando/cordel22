@@ -585,6 +585,10 @@ onUnmounted(() => {
     color: #f1c207 !important;
 }
 
+:deep(.q-date__header) {
+    color: white !important;
+}
+
 .text-white-70 {
   opacity: 0.7;
 }
