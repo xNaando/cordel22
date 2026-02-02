@@ -22,6 +22,12 @@ export interface OrderItem {
     productName: string;
     quantity: number;
     price: number;
+    selectedAddons?: {
+        id: string;
+        name: string;
+        price: number;
+        quantity: number;
+    }[];
 }
 
 export interface Order {
@@ -88,10 +94,19 @@ export const useOrdersStore = defineStore('orders', {
                     productId: item.product.id,
                     productName: item.product.name,
                     quantity: item.quantity,
-                    price: item.product.price
+                    price: item.product.price,
+                    selectedAddons: item.selectedAddons ? item.selectedAddons.map(addon => ({
+                        id: addon.id,
+                        name: addon.name,
+                        price: addon.price,
+                        quantity: addon.quantity
+                    })) : []
                 }));
 
-                const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const total = items.reduce((sum, item) => {
+                    const addonsTotal = (item.selectedAddons || []).reduce((acc, addon) => acc + (addon.price * addon.quantity), 0);
+                    return sum + ((item.price + addonsTotal) * item.quantity);
+                }, 0);
 
                 const orderData = {
                     userId,

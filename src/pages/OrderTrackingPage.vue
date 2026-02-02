@@ -55,16 +55,25 @@
             <q-card-section>
               <h3 class="text-subtitle1 text-weight-bold q-mb-md text-gold"><q-icon name="receipt_long" class="q-mr-xs"/> Itens</h3>
               <q-list dense dark separator>
-                <q-item v-for="item in currentOrder.items" :key="item.productId" class="q-px-none">
-                  <q-item-section>
-                    <q-item-label class="text-white">{{ item.quantity }}x {{ item.productName }}</q-item-label>
-                    <q-item-label caption class="text-white-70" v-if="item.selectedAddons?.length">
-                         + {{ item.selectedAddons.length }} adicionais
-                    </q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <q-item-label class="text-gold text-weight-bold">R$ {{ ((item.price + (item.selectedAddons?.reduce((a,b)=>a+(b.price*b.quantity),0)||0)) * item.quantity).toFixed(2) }}</q-item-label>
-                  </q-item-section>
+                <q-item v-for="item in currentOrder.items" :key="item.productId" class="q-px-none column items-start">
+                  <div class="row full-width justify-between items-center">
+                      <q-item-section>
+                        <q-item-label class="text-white">{{ item.quantity }}x {{ item.productName }}</q-item-label>
+                      </q-item-section>
+                      <q-item-section side>
+                        <q-item-label class="text-gold text-weight-bold">
+                            R$ {{ ((item.price + (item.selectedAddons?.reduce((a,b)=>a+(b.price*b.quantity),0)||0)) * item.quantity).toFixed(2) }}
+                        </q-item-label>
+                      </q-item-section>
+                  </div>
+
+                   <!-- Addons Display -->
+                  <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-md full-width">
+                        <div v-for="addon in item.selectedAddons" :key="addon.id" class="text-caption text-white-70 row items-center">
+                            <q-icon name="add_circle" size="10px" color="gold" class="q-mr-xs" />
+                            {{ addon.quantity }}x {{ addon.name }} (+ R$ {{ addon.price.toFixed(2) }})
+                        </div>
+                  </div>
                 </q-item>
               </q-list>
             </q-card-section>
@@ -87,8 +96,8 @@
           <q-card class="glass-purple shadow-10 status-card full-height">
             <q-card-section>
               <h2 class="text-h5 text-weight-bold q-mb-lg text-white text-center text-shadow">Status do Pedido</h2>
-              <order-status-timeline 
-                :status="currentOrder.status" 
+              <order-status-timeline
+                :status="currentOrder.status"
                 :updated-at="currentOrder.updatedAt"
               />
             </q-card-section>

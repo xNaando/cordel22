@@ -28,13 +28,25 @@
     <q-card-section>
       <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Itens do Pedido</div>
       <q-list dense>
-        <q-item v-for="item in order.items" :key="item.productId">
-          <q-item-section>
-            <q-item-label>{{ item.quantity }}x {{ item.productName }}</q-item-label>
-          </q-item-section>
-          <q-item-section side>
-            <q-item-label>R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-label>
-          </q-item-section>
+        <q-item v-for="item in order.items" :key="item.productId" class="column items-start">
+          <div class="row full-width justify-between items-center">
+             <q-item-section>
+                <q-item-label>{{ item.quantity }}x {{ item.productName }}</q-item-label>
+             </q-item-section>
+             <q-item-section side>
+                <q-item-label>
+                    R$ {{ ((item.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price*b.quantity),0)) * item.quantity).toFixed(2) }}
+                </q-item-label>
+             </q-item-section>
+          </div>
+
+          <!-- Addons Display -->
+          <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-md full-width">
+             <div v-for="addon in item.selectedAddons" :key="addon.id" class="text-caption text-white-70 row items-center">
+                <q-icon name="add_circle" size="10px" color="gold" class="q-mr-xs" />
+                {{ addon.quantity }}x {{ addon.name }} (+ R$ {{ addon.price.toFixed(2) }})
+             </div>
+          </div>
         </q-item>
       </q-list>
     </q-card-section>

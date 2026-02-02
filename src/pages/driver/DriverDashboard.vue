@@ -56,9 +56,9 @@
                    </div>
                    <div class="text-caption text-white-70">{{ formatDate(order.createdAt) }}</div>
                 </div>
-                <q-chip 
-                    :color="getStatusColor(order.status)" 
-                    text-color="white" 
+                <q-chip
+                    :color="getStatusColor(order.status)"
+                    text-color="white"
                     icon="two_wheeler"
                     class="text-weight-bold shadow-2"
                 >
@@ -95,22 +95,22 @@
               <!-- Actions -->
               <div class="row q-col-gutter-sm">
                   <div class="col-6">
-                      <q-btn 
-                        :href="`https://wa.me/55${order.customerPhone.replace(/\D/g, '')}`" 
+                      <q-btn
+                        :href="`https://wa.me/55${order.customerPhone.replace(/\D/g, '')}`"
                         target="_blank"
                         class="full-width btn-glass-green text-weight-bold"
                         icon="chat"
-                        label="WhatsApp" 
+                        label="WhatsApp"
                         no-caps
                     />
                   </div>
                   <div class="col-6">
-                       <q-btn 
-                        :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.customerAddress)}`" 
+                       <q-btn
+                        :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.customerAddress)}`"
                         target="_blank"
                         class="full-width btn-glass-blue text-weight-bold"
                         icon="map"
-                        label="Mapa" 
+                        label="Mapa"
                         no-caps
                     />
                   </div>
@@ -128,13 +128,25 @@
               <q-card class="bg-transparent">
                 <q-card-section class="q-pa-md">
                      <q-list dark separator>
-                        <q-item v-for="item in order.items" :key="item.productId" class="q-px-none">
-                            <q-item-section>
-                                <q-item-label class="text-white">{{ item.quantity }}x <span class="text-weight-bold">{{ item.productName }}</span></q-item-label>
-                            </q-item-section>
-                            <q-item-section side>
-                                <q-item-label class="text-gold text-weight-bold">R$ {{ (item.price * item.quantity).toFixed(2) }}</q-item-label>
-                            </q-item-section>
+                        <q-item v-for="item in order.items" :key="item.productId" class="q-px-none column items-start">
+                           <div class="row full-width justify-between items-center">
+                              <q-item-section>
+                                  <q-item-label class="text-white">{{ item.quantity }}x <span class="text-weight-bold">{{ item.productName }}</span></q-item-label>
+                              </q-item-section>
+                              <q-item-section side>
+                                  <q-item-label class="text-gold text-weight-bold">
+                                    R$ {{ ((item.price + (item.selectedAddons || []).reduce((a,b)=>a+(b.price*b.quantity),0)) * item.quantity).toFixed(2) }}
+                                  </q-item-label>
+                              </q-item-section>
+                           </div>
+
+                             <!-- Addons Display -->
+                            <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-md full-width q-mb-sm">
+                                <div v-for="addon in item.selectedAddons" :key="addon.id" class="text-caption text-grey-4 row items-center">
+                                    <q-icon name="add_circle" size="10px" color="gold" class="q-mr-xs" />
+                                    {{ addon.quantity }}x {{ addon.name }}
+                                </div>
+                            </div>
                         </q-item>
                      </q-list>
                      <div class="row justify-between q-mt-md border-top-gold-light q-pt-sm">
@@ -172,7 +184,7 @@ const activeOrdersCount = computed(() => ordersStore.orders.filter(o => o.status
 const completedTodayCount = computed(() => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  
+
   return ordersStore.orders.filter(o => {
     if (o.status !== 'entregue') return false;
     const orderDate = o.updatedAt.toDate();

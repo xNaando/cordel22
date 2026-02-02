@@ -50,15 +50,15 @@
         tag="div"
         class="row q-col-gutter-lg"
       >
-        <div 
-          v-for="(order, index) in userOrders" 
-          :key="order.id" 
-          class="col-12 col-md-6 col-lg-4" 
+        <div
+          v-for="(order, index) in userOrders"
+          :key="order.id"
+          class="col-12 col-md-6 col-lg-4"
           :id="`order-${order.id}`"
           :style="{ animationDelay: `${index * 100}ms` }"
         >
-          <q-card 
-            class="glass-purple order-card column full-height" 
+          <q-card
+            class="glass-purple order-card column full-height"
             :class="{ 'highlighted-order': order.id === highlightedId }"
             @click="viewOrder(order.id)"
           >
@@ -75,9 +75,9 @@
                     {{ formatDate(order.createdAt) }}
                   </div>
                 </div>
-                
-                <q-badge 
-                    :color="getStatusColor(order.status)" 
+
+                <q-badge
+                    :color="getStatusColor(order.status)"
                     class="q-py-xs q-px-sm text-weight-bold shadow-2"
                     rounded
                 >
@@ -91,17 +91,28 @@
             <!-- Order Items Preview (Limit to 3 items) -->
             <q-card-section class="q-py-sm col-grow">
               <div class="column q-gutter-y-sm">
-                <div 
-                  v-for="item in order.items.slice(0, 3)" 
-                  :key="item.productId" 
-                  class="row justify-between text-white items-center item-row"
+                <div
+                  v-for="item in order.items.slice(0, 3)"
+                  :key="item.productId"
+                  class="column item-row q-mb-xs"
                 >
-                  <div class="row items-center col overflow-hidden">
+                  <div class="row items-center col overflow-hidden text-white">
                     <q-badge color="grey-9 text-gold" :label="item.quantity + 'x'" class="q-mr-sm text-weight-bold" />
                     <span class="text-ellipsis">{{ item.productName }}</span>
                   </div>
+
+                  <!-- Addons Preview -->
+                  <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-lg row wrap">
+                     <span
+                        v-for="(addon, idx) in item.selectedAddons"
+                        :key="addon.id"
+                        class="text-caption text-white-70 q-mr-sm"
+                     >
+                        + {{ addon.quantity }}x {{ addon.name }}{{ idx < item.selectedAddons.length - 1 ? ',' : '' }}
+                     </span>
+                  </div>
                 </div>
-                
+
                 <div v-if="order.items.length > 3" class="text-caption text-gold text-center q-mt-xs font-italic">
                   + {{ order.items.length - 3 }} outros itens...
                 </div>
@@ -118,7 +129,7 @@
                 <span class="text-subtitle2 text-white-70">Total do Pedido</span>
                 <span class="text-h5 text-gold text-weight-bolder text-shadow">{{ formatCurrency(order.total) }}</span>
               </div>
-              
+
               <q-btn
                 flat
                 class="full-width q-mt-sm text-gold hover-gold-bg border-gold-dash"
@@ -128,7 +139,7 @@
                 dense
               />
             </q-card-section>
-            
+
             <q-inner-loading :showing="order.id === viewingId" color="gold">
               <q-spinner-pie size="50px" color="gold" />
             </q-inner-loading>
@@ -168,11 +179,11 @@ onMounted(async () => {
 
   // Iniciar listener de pedidos se necessário
   ordersStore.startOrdersListener();
-  
+
   // Aguarda um pouco para os dados carregarem
   setTimeout(() => {
     loading.value = false;
-    
+
     // Rolar para o pedido selecionado se existir
     if (highlightedId.value) {
       setTimeout(() => {
@@ -244,7 +255,7 @@ const getStatusLabel = (status: OrderStatus) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     &::before, &::after {
         content: "";
         height: 1px;
@@ -267,7 +278,7 @@ const getStatusLabel = (status: OrderStatus) => {
     transform: translateY(-8px) scale(1.02);
     border-color: rgba(241, 194, 7, 0.6);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(241, 194, 7, 0.2);
-    
+
     .hover-gold-bg {
         background: rgba(241, 194, 7, 0.15);
     }
