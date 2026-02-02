@@ -89,7 +89,7 @@
           </q-card-section>
 
           <q-card-actions align="right" class="q-pa-md">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white hover-gold" />
+            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white border-gold" />
             <q-btn label="Salvar" type="submit" :loading="submitting" class="btn-gold" />
           </q-card-actions>
         </q-form>
@@ -105,7 +105,7 @@
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Cancelar" class="text-white" v-close-popup />
+          <q-btn flat label="Cancelar" class="text-white border-gold" v-close-popup />
           <q-btn flat label="Excluir" color="negative" @click="handleDelete" />
         </q-card-actions>
       </q-card>

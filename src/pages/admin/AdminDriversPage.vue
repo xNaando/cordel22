@@ -91,7 +91,7 @@
         </q-card-section>
 
         <q-card-actions align="right" class="text-primary">
-          <q-btn flat label="Cancelar" color="white" v-close-popup @click="resetForm" />
+          <q-btn flat label="Cancelar" class="text-white border-gold" v-close-popup @click="resetForm" />
           <q-btn class="btn-gold" :label="isEditing ? 'Salvar' : 'Criar'" @click="handleSave" />
         </q-card-actions>
       </q-card>
@@ -112,7 +112,7 @@
         </q-card-section>
 
         <q-card-actions align="center" class="q-pb-md q-px-md">
-          <q-btn flat label="Cancelar" color="white" v-close-popup class="q-mr-sm" rounded />
+          <q-btn flat label="Cancelar" class="text-white border-gold q-mr-sm" v-close-popup rounded />
           <q-btn color="negative" icon="delete" label="Confirmar Exclusão" push rounded @click="executeDelete" />
         </q-card-actions>
       </q-card>
