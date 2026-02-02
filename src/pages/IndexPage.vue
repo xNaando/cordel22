@@ -151,6 +151,33 @@
       </q-card>
     </q-dialog>
 
+    <!-- Success Confirmation Dialog -->
+    <q-dialog v-model="successDialogVisible">
+      <q-card class="glass-purple" style="width: 90vw; max-width: 400px; border-radius: 20px;">
+        <q-card-section class="column items-center q-pb-none">
+          <q-avatar icon="check_circle" color="positive" text-color="white" size="lg" class="shadow-3" />
+          <div class="text-h6 text-white text-center q-mt-md text-shadow">Adicionado com sucesso!</div>
+          <div class="text-white-70 text-center q-mt-sm">O que deseja fazer agora?</div>
+        </q-card-section>
+
+        <q-card-actions align="center" class="column q-ma-md q-gutter-y-sm">
+           <q-btn
+            outline
+            color="white"
+            label="Continuar comprando"
+            class="full-width text-weight-bold border-gold"
+            v-close-popup
+            @click="closeAllDialogs"
+           />
+           <q-btn
+            label="Ir para o carrinho"
+            class="full-width btn-gold text-weight-bold shadow-3"
+            @click="goToCart"
+           />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
 
 
   </q-page>
@@ -177,6 +204,7 @@ const selectedCategory = ref('all');
 
 // Dialog State
 const dialogVisible = ref(false);
+const successDialogVisible = ref(false); // New dialog state
 const selectedProduct = ref<Product | null>(null);
 // Map addonId -> quantity
 const selectedAddonsQuantities = ref<Record<string, number>>({});
@@ -273,15 +301,16 @@ const confirmAddToCart = () => {
 
   productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd);
 
-  $q.notify({
-    message: `${selectedProduct.value.name} adicionado ao carrinho!`,
-    color: 'positive',
-    icon: 'check_circle',
-    position: 'top',
-    timeout: 1500
-  });
-
+  // Close product details dialog
   dialogVisible.value = false;
+
+  // Show success dialog
+  successDialogVisible.value = true;
+};
+
+const closeAllDialogs = () => {
+    dialogVisible.value = false;
+    successDialogVisible.value = false;
 };
 
 const goToCart = () => {
