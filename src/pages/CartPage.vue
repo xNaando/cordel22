@@ -78,7 +78,7 @@
                                 <q-btn
                                     flat round dense size="sm"
                                     icon="close" color="grey-5"
-                                    class="absolute-top-right q-ma-xs desktop-only"
+                                    class="absolute-top-right q-ma-xs"
                                     @click="removeItem(index)"
                                 />
                              </div>
