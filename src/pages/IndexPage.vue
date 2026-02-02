@@ -98,7 +98,7 @@
 
     <!-- Product Details Dialog -->
     <q-dialog v-model="dialogVisible">
-      <q-card class="glass-purple column no-wrap" style="width: 90vw; max-width: 500px; max-height: 90vh; border-radius: 20px;">
+      <q-card class="glass-purple column no-wrap" style="width: 90vw; max-width: 500px; max-height: 80vh; border-radius: 20px;">
 
         <!-- Scrollable Content -->
         <div class="col scroll">
