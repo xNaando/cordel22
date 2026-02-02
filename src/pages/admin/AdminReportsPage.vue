@@ -450,6 +450,8 @@ const salesChartSeries = computed(() => {
 
     filteredOrders.value.forEach(o => {
         if (!o.createdAt) return;
+        if (o.status !== 'entregue') return; // Consider only delivered orders for the chart
+
         const dayKey = date.formatDate(o.createdAt.toDate(), 'YYYY-MM-DD');
         const timestamp = date.extractDate(dayKey, 'YYYY-MM-DD').getTime();
 
