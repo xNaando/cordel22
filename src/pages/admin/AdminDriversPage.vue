@@ -104,19 +104,22 @@
 
     <!-- Dialog de Confirmação de Exclusão -->
     <q-dialog v-model="showDeleteDialog" persistent backdrop-filter="blur(4px)">
-      <q-card class="glass-purple border-gold q-pa-sm" style="min-width: 350px; border-radius: 20px;">
-        <q-card-section class="column items-center">
-          <q-avatar icon="warning" color="warning" text-color="white" size="60px" class="q-mb-md shadow-5">
-             <div style="position: absolute; width: 100%; height: 100%; border-radius: 50%; opacity: 0.3; background: inherit; animation: pulse 2s infinite"></div>
-          </q-avatar>
-          <div class="text-h5 text-white text-weight-bold text-center">Excluir Motoqueiro?</div>
-          <div class="text-body2 text-white-70 text-center q-mt-sm q-px-md">
-            Você está prestes a remover <span class="text-gold text-weight-bold">{{ driverToDelete?.name }}</span> do sistema.
-            <br><span class="text-negative text-weight-bold q-mt-xs block">Esta ação é irreversível.</span>
+      <q-card class="glass-purple" style="width: 400px; max-width: 90vw; border-radius: 20px;">
+        <q-card-section class="column items-center q-pt-lg q-pb-none">
+          <q-avatar icon="delete_forever" color="red-5" text-color="white" size="80px" class="shadow-5 q-mb-md" />
+          <div class="text-h6 text-white text-center text-weight-bold">Confirmar Exclusão</div>
+          <div class="text-subtitle1 text-white-70 text-center q-mt-sm">
+            Você está prestes a remover o motoqueiro
+          </div>
+          <div class="text-h5 text-gold text-weight-bolder text-center q-my-sm text-shadow">
+            "{{ driverToDelete?.name }}"
+          </div>
+          <div class="text-caption text-grey-4 text-center">
+            Esta ação é irreversível.
           </div>
         </q-card-section>
 
-        <q-card-actions align="center" class="q-pb-md q-px-md">
+        <q-card-actions align="right" class="q-pa-md q-gutter-x-sm">
           <q-btn
             push
             label="Voltar"
@@ -124,15 +127,13 @@
             color="white"
             text-color="dark"
             v-close-popup
-            rounded
           />
           <q-btn
             push
-            color="negative"
-            text-color="white"
             label="Excluir"
             class="shadow-3 text-weight-bold"
-            rounded
+            color="negative"
+            text-color="white"
             @click="executeDelete"
           />
         </q-card-actions>

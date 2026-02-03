@@ -115,15 +115,38 @@
 
     <!-- Confirm Delete Dialog -->
     <q-dialog v-model="confirmDeleteVisible" persistent>
-      <q-card class="glass-purple border-gold">
-        <q-card-section class="row items-center">
-          <q-avatar icon="warning" color="warning" text-color="dark" />
-          <span class="q-ml-sm text-white">Tem certeza que deseja excluir o acréscimo <span class="text-weight-bold text-gold">"{{ addonToDelete?.name }}"</span>?</span>
+      <q-card class="glass-purple" style="width: 400px; max-width: 90vw; border-radius: 20px;">
+        <q-card-section class="column items-center q-pt-lg q-pb-none">
+          <q-avatar icon="delete_forever" color="red-5" text-color="white" size="80px" class="shadow-5 q-mb-md" />
+          <div class="text-h6 text-white text-center text-weight-bold">Confirmar Exclusão</div>
+          <div class="text-subtitle1 text-white-70 text-center q-mt-sm">
+            Tem certeza que deseja excluir o acréscimo
+          </div>
+          <div class="text-h5 text-gold text-weight-bolder text-center q-my-sm text-shadow">
+            "{{ addonToDelete?.name }}"
+          </div>
+          <div class="text-caption text-grey-4 text-center">
+            Esta ação não pode ser desfeita.
+          </div>
         </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn push label="Voltar" color="white" text-color="dark" v-close-popup class="shadow-3" />
-          <q-btn push label="Excluir" color="negative" text-color="white" @click="handleDelete" class="shadow-3" />
+        <q-card-actions align="right" class="q-pa-md q-gutter-x-sm">
+          <q-btn
+            push
+            label="Voltar"
+            class="text-weight-bold shadow-3"
+            color="white"
+            text-color="dark"
+            v-close-popup
+          />
+          <q-btn
+            push
+            label="Excluir"
+            class="shadow-3 text-weight-bold"
+            color="negative"
+            text-color="white"
+            @click="handleDelete"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>

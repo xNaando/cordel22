@@ -126,22 +126,22 @@
           </div>
         </q-card-section>
 
-        <q-card-actions align="center" class="q-pa-md column q-gutter-y-sm">
-          <q-btn
-            push
-            label="Excluir Categoria"
-            class="full-width shadow-3 text-weight-bold"
-            color="negative"
-            text-color="white"
-            @click="handleDelete"
-          />
+        <q-card-actions align="right" class="q-pa-md q-gutter-x-sm">
           <q-btn
             push
             label="Voltar"
-            class="full-width text-weight-bold shadow-3"
+            class="text-weight-bold shadow-3"
             color="white"
             text-color="dark"
             v-close-popup
+          />
+          <q-btn
+            push
+            label="Excluir"
+            class="shadow-3 text-weight-bold"
+            color="negative"
+            text-color="white"
+            @click="handleDelete"
           />
         </q-card-actions>
       </q-card>
