@@ -203,14 +203,16 @@
 
         <q-card-actions align="center" class="column q-ma-md q-gutter-y-sm">
            <q-btn
-            outline
+            push
             color="white"
+            text-color="dark"
             label="Continuar comprando"
-            class="full-width text-weight-bold border-gold"
+            class="full-width text-weight-bold shadow-3"
             v-close-popup
             @click="closeAllDialogs"
            />
            <q-btn
+            push
             label="Ir para o carrinho"
             class="full-width btn-gold text-weight-bold shadow-3"
             @click="goToCart"

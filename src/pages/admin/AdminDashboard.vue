@@ -527,10 +527,21 @@ const handleUnassignDriver = async (orderId: string) => {
   $q.dialog({
     title: 'Desvincular Motoqueiro',
     message: 'Deseja realmente remover o motoqueiro deste pedido? O status do pedido continuará o mesmo.',
-    cancel: true,
-    persistent: true,
     class: 'glass-purple border-gold text-white',
-    dark: true
+    dark: true,
+    persistent: true,
+    ok: {
+      label: 'Confirmar',
+      color: 'positive',
+      push: true,
+      textColor: 'white'
+    },
+    cancel: {
+      label: 'Voltar',
+      color: 'white',
+      textColor: 'dark',
+      push: true
+    }
   }).onOk(async () => {
     const result = await ordersStore.unassignDriver(orderId);
     if (result.success) {
@@ -561,12 +572,14 @@ const toggleStore = (val: boolean) => {
         ok: {
             label: val ? 'Abrir' : 'Fechar',
             color: val ? 'positive' : 'negative',
-            push: true
+            push: true,
+            textColor: 'white'
         },
         cancel: {
-            label: 'Cancelar',
-            color: 'gold',
-            outline: true
+            label: 'Voltar',
+            color: 'white',
+            textColor: 'dark',
+            push: true
         }
     }).onOk(async () => {
         const result = await settingsStore.toggleStoreStatus(val);

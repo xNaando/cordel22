@@ -322,10 +322,10 @@ const onSlideRemove = ({ reset }, index: number) => {
         message: 'Deseja remover este item do carrinho?',
         class: 'glass-purple border-gold',
         dark: true,
-        cancel: true,
+        dark: true,
         persistent: true,
-        ok: { label: 'Sim', color: 'gold', textColor: 'dark' },
-        cancel: { label: 'Não', color: 'grey', flat: true }
+        ok: { label: 'Sim', color: 'positive', push: true, textColor: 'white' },
+        cancel: { label: 'Voltar', color: 'white', textColor: 'dark', push: true }
     }).onOk(() => {
         removeItem(index);
     }).onCancel(() => {

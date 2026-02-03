@@ -101,8 +101,8 @@
           </q-card-section>
 
           <q-card-actions align="right" class="q-pa-md">
-            <q-btn flat label="Cancelar" v-close-popup :disable="submitting" class="text-white border-gold" />
-            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" class="btn-gold" />
+            <q-btn push label="Voltar" v-close-popup :disable="submitting" class="shadow-3" color="white" text-color="dark" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" push color="positive" text-color="white" class="shadow-3" />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -128,14 +128,19 @@
 
         <q-card-actions align="center" class="q-pa-md column q-gutter-y-sm">
           <q-btn
+            push
             label="Excluir Categoria"
-            class="full-width btn-gold shadow-3 text-weight-bold"
+            class="full-width shadow-3 text-weight-bold"
+            color="negative"
+            text-color="white"
             @click="handleDelete"
           />
           <q-btn
-            flat
-            label="Cancelar"
-            class="full-width text-white text-weight-bold"
+            push
+            label="Voltar"
+            class="full-width text-weight-bold shadow-3"
+            color="white"
+            text-color="dark"
             v-close-popup
           />
         </q-card-actions>
