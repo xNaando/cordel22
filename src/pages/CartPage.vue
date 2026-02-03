@@ -217,7 +217,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useProductsStore } from 'src/stores/productsStore';
@@ -250,6 +250,48 @@ const addressComplement = ref('');
 
 const loading = ref(false);
 const searchingCep = ref(false);
+
+// Persistence Logic
+const STORAGE_KEY = 'cart_user_data';
+
+const loadPersistedData = () => {
+  const data = localStorage.getItem(STORAGE_KEY);
+  if (data) {
+    try {
+      const parsed = JSON.parse(data);
+      customerName.value = parsed.customerName || '';
+      customerPhone.value = parsed.customerPhone || '';
+      addressCep.value = parsed.addressCep || '';
+      addressStreet.value = parsed.addressStreet || '';
+      addressNumber.value = parsed.addressNumber || '';
+      addressNeighborhood.value = parsed.addressNeighborhood || '';
+      addressCity.value = parsed.addressCity || '';
+      addressState.value = parsed.addressState || '';
+      addressComplement.value = parsed.addressComplement || '';
+    } catch (e) {
+      console.error('Erro ao carregar dados do cache:', e);
+    }
+  }
+};
+
+watch(
+  [customerName, customerPhone, addressCep, addressStreet, addressNumber, addressNeighborhood, addressCity, addressState, addressComplement],
+  () => {
+    const data = {
+      customerName: customerName.value,
+      customerPhone: customerPhone.value,
+      addressCep: addressCep.value,
+      addressStreet: addressStreet.value,
+      addressNumber: addressNumber.value,
+      addressNeighborhood: addressNeighborhood.value,
+      addressCity: addressCity.value,
+      addressState: addressState.value,
+      addressComplement: addressComplement.value
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  },
+  { deep: true }
+);
 
 const updateQuantity = (index: number, quantity: number) => {
   if (quantity < 1) {
@@ -311,7 +353,7 @@ const fetchAddress = async () => {
        addressNeighborhood.value = data.bairro;
        addressCity.value = data.localidade;
        addressState.value = data.uf;
-       $q.notify({ message: 'Endereço encontrado!', color: 'positive', position: 'top', icon: 'check' });
+       addressState.value = data.uf;
     }
   } catch (error) {
     $q.notify({ message: 'Erro ao buscar CEP', color: 'negative' });
@@ -388,6 +430,7 @@ const submitOrder = async () => {
 
 onMounted(() => {
   settingsStore.startSettingsListener();
+  loadPersistedData();
   // Auto-login if needed
   if (!authStore.isAuthenticated && !authStore.isAdmin) {
     authStore.loginAnonymous();
