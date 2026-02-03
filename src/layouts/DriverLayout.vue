@@ -3,9 +3,7 @@
     <q-header elevated class="glass-header text-white">
       <q-toolbar>
         <q-toolbar-title class="row items-center">
-          <q-avatar size="56px" class="q-mr-sm" style="border: 2px solid #f1c207;">
-             <img src="/images/logo.png">
-          </q-avatar>
+          <img src="/images/logo.png" style="height: 50px;" class="q-mr-sm">
           <span class="text-weight-bold text-gold text-shadow">Motoqueiros Cordel Açai</span>
         </q-toolbar-title>
 
