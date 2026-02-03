@@ -70,6 +70,7 @@
 
     <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md column q-gutter-y-sm">
       <q-btn-dropdown
+        v-if="order.status !== 'entregue' && order.status !== 'cancelado'"
         label="Alterar Status"
         icon="update"
         class="full-width btn-gold"
