@@ -290,12 +290,12 @@
         </q-card-section>
 
         <q-card-section class="q-px-lg text-center">
-          <p class="text-h6 text-white-70">
+          <p class="text-h6 text-white">
             Esta ação é <span class="text-weight-bold text-negative">IRREVERSÍVEL</span>.
           </p>
-          <p class="text-subtitle1 text-white-70">
+          <p class="text-subtitle1 text-white">
             Deseja realmente alterar o status para
-            <span class="text-gold text-weight-bold text-uppercase">"{{ pendingNewStatus }}"</span>?
+            <span class="text-weight-bold text-uppercase" :class="pendingNewStatus === 'entregue' ? 'text-positive' : 'text-negative'">"{{ pendingNewStatus }}"</span>?
           </p>
         </q-card-section>
 
