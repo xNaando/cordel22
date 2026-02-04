@@ -227,7 +227,7 @@ const copyToClipboard = (text: string, message: string) => {
       color: 'positive',
       icon: 'check',
       timeout: 1500,
-      position: 'top'
+      position: 'bottom'
     });
   }).catch(() => {
     $q.notify({

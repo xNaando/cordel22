@@ -311,7 +311,7 @@ const openProductDialog = (product: Product) => {
           message: 'A loja está fechada no momento.',
           color: 'warning',
           icon: 'lock',
-          position: 'top'
+          position: 'bottom'
       });
       return;
   }
@@ -362,7 +362,7 @@ const goToCart = () => {
       message: 'Seu carrinho está vazio',
       color: 'warning',
       icon: 'shopping_cart',
-      position: 'top'
+      position: 'bottom'
     });
     return;
   }

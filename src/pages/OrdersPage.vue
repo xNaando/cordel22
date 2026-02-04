@@ -201,7 +201,7 @@ onMounted(async () => {
       message: 'Pagamento aprovado! Seu pedido aparecerá abaixo.',
       color: 'positive',
       icon: 'check_circle',
-      position: 'top'
+      position: 'bottom'
     });
     router.replace({ path: '/pedidos' });
   }
@@ -231,7 +231,7 @@ onMounted(async () => {
           message: 'Pagamento aprovado! Seu pedido aparecerá abaixo.',
           color: 'positive',
           icon: 'check_circle',
-          position: 'top'
+          position: 'bottom'
         });
       }
     }

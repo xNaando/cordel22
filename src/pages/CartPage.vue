@@ -388,7 +388,7 @@ const removeItem = (index: number) => {
     message: 'Item removido',
     color: 'dark',
     icon: 'delete',
-    position: 'top',
+    position: 'bottom',
     classes: 'glass-positive' // Reusing style name for consistency
   });
 };
@@ -857,7 +857,7 @@ const submitOrder = async () => {
         message: 'Pedido realizado!',
         color: 'positive',
         icon: 'check_circle',
-        position: 'top',
+        position: 'bottom',
         classes: 'glass-positive'
       });
       productsStore.clearCart();

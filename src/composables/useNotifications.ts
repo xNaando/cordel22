@@ -42,7 +42,7 @@ export function useNotifications() {
         Notify.create({
             message: `${title}: ${options?.body || ''}`,
             color: 'primary',
-            position: 'top-right',
+            position: 'bottom',
             icon: 'notifications_active',
             timeout: 5000,
             actions: [{ icon: 'close', color: 'white' }]

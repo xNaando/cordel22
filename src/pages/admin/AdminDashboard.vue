@@ -497,7 +497,7 @@ const processStatusUpdate = async (orderId: string, newStatus: OrderStatus) => {
       message: 'Status atualizado com sucesso!',
       color: 'positive',
       icon: 'check_circle',
-      position: 'top'
+      position: 'bottom'
     });
   } else {
     $q.notify({
@@ -518,7 +518,7 @@ const confirmAssignDriver = async (driver: any) => {
       message: `Pedido atribuído a ${driver.name}`,
       color: 'positive',
       icon: 'delivery_dining',
-      position: 'top'
+      position: 'bottom'
     });
     selectedOrderId.value = null;
   } else {
@@ -595,7 +595,7 @@ const toggleStore = (val: boolean) => {
                 message: val ? 'Loja ABERTA com sucesso!' : 'Loja FECHADA com sucesso!',
                 color: val ? 'positive' : 'warning',
                 icon: val ? 'store' : 'lock',
-                position: 'top',
+                position: 'bottom',
                 classes: 'glass-positive'
             });
         } else {

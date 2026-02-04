@@ -110,7 +110,7 @@ const handleLogin = async () => {
       message: 'Bem-vindo ao sistema de entregas!',
       color: 'positive',
       icon: 'two_wheeler',
-      position: 'top',
+      position: 'bottom',
       classes: 'glass-positive'
     });
     router.push('/driver/dashboard');

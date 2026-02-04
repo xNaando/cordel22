@@ -119,7 +119,7 @@ const copyCode = () => {
     color: 'positive',
     icon: 'check',
     timeout: 1500,
-    position: 'top'
+    position: 'bottom'
   });
 };
 

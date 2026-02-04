@@ -110,7 +110,7 @@ const handleLogin = async () => {
       message: 'Login realizado com sucesso!',
       color: 'positive',
       icon: 'check_circle',
-      position: 'top',
+      position: 'bottom',
       classes: 'glass-positive'
     });
     router.push('/admin/dashboard');
