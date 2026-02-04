@@ -179,14 +179,14 @@
         </div>
       </div>
 
-      <!-- Charts Section -->
+      <!-- Charts Section - Vendas/Entregas por Período (acumulado, linha inteira) -->
       <div class="row q-col-gutter-md q-mb-lg">
-        <div class="col-12 col-md-8">
+        <div class="col-12">
           <q-card class="chart-card glass-purple border-gold">
             <q-card-section>
               <div class="row items-center justify-between">
                   <div class="text-h6 text-gold">
-                      {{ chartMetric === 'sales' ? 'Vendas por Período' : 'Entregas por Período' }}
+                      {{ chartMetric === 'sales' ? 'Vendas por Período (acumulado)' : 'Entregas por Período (acumulado)' }}
                   </div>
                   <div style="min-width: 200px">
                     <q-btn-toggle
@@ -210,17 +210,6 @@
                 <div id="sales-chart" style="min-height: 350px;">
                     <apexchart type="area" height="350" :options="salesChartOptions" :series="salesChartSeries"></apexchart>
                 </div>
-            </q-card-section>
-          </q-card>
-        </div>
-
-        <div class="col-12 col-md-4">
-             <q-card class="chart-card glass-purple border-gold">
-            <q-card-section>
-              <div class="text-h6 text-gold">Pedidos por Status</div>
-            </q-card-section>
-             <q-card-section>
-                  <apexchart type="donut" height="350" :options="statusChartOptions" :series="statusChartSeries"></apexchart>
             </q-card-section>
           </q-card>
         </div>
@@ -383,13 +372,8 @@ const filteredOrders = computed(() => {
 
     // Filter by Date Range
     if (startDate.value && endDate.value) {
-        // Parse dates from DD/MM/YYYY
-        // Using Quasar date utils or manual split
-        // date.extractDate(str, 'DD/MM/YYYY') returns Date object
         const start = date.extractDate(startDate.value, 'DD/MM/YYYY');
         const end = date.extractDate(endDate.value, 'DD/MM/YYYY');
-
-        // Set end date to end of day to include orders on that day
         end.setHours(23, 59, 59, 999);
         start.setHours(0, 0, 0, 0);
 
@@ -400,7 +384,7 @@ const filteredOrders = computed(() => {
         });
     }
 
-    // Filter byStatus
+    // Filter by Status (filtro de Status do Pedido)
     if (orderType.value !== 'all') {
         orders = orders.filter(o => o.status === orderType.value);
     }
@@ -428,14 +412,13 @@ const filteredOrders = computed(() => {
     return orders.sort((a,b) => b.createdAt?.seconds - a.createdAt?.seconds);
 });
 
-// Metrics
-const totalSales = computed(() => filteredOrders.value.filter(o => o.status === 'entregue').reduce((acc, o) => acc + o.total, 0));
-const totalOrders = computed(() => filteredOrders.value.filter(o => o.status === 'entregue').length);
+// Metrics (todos baseados no filtro: data, status, motorista, etc.)
+const totalSales = computed(() => filteredOrders.value.reduce((acc, o) => acc + o.total, 0));
+const totalOrders = computed(() => filteredOrders.value.length);
 const averageTicket = computed(() => totalOrders.value ? totalSales.value / totalOrders.value : 0);
 
 const averageDeliveryTime = computed(() => {
-    // Rough estimate: Only for 'entregue' orders.
-    // createdAt to updatedAt
+    // Tempo médio só faz sentido para pedidos entregues (no conjunto filtrado)
     const delivered = filteredOrders.value.filter(o => o.status === 'entregue' && o.updatedAt && o.createdAt);
     if (!delivered.length) return 0;
 
@@ -475,16 +458,11 @@ const salesChartOptions = computed(() => ({
 }));
 
 const salesChartSeries = computed(() => {
-    // Group orders by date/hour for the chart
-    // For simplicity, just plot every order total vs time
-    // Or simpler: Daily aggregation
-
-    // Aggregate by Date (Day) to make the chart smoother
+    // Agregação por dia (valor do dia)
     const dailyData: Record<string, number> = {};
 
     filteredOrders.value.forEach(o => {
         if (!o.createdAt) return;
-        if (o.status !== 'entregue') return; // Consider only delivered orders for the chart
 
         const dayKey = date.formatDate(o.createdAt.toDate(), 'YYYY-MM-DD');
         const timestamp = date.extractDate(dayKey, 'YYYY-MM-DD').getTime();
@@ -498,84 +476,23 @@ const salesChartSeries = computed(() => {
         }
     });
 
-    const dataPoints = Object.keys(dailyData).map(ts => ({
-        x: parseInt(ts),
-        y: dailyData[ts]
-    })).sort((a,b) => a.x - b.x);
+    // Ordenar datas e converter para acumulado (soma até aquele dia)
+    const sortedEntries = Object.entries(dailyData)
+        .map(([ts, val]) => ({ x: parseInt(ts), daily: val }))
+        .sort((a, b) => a.x - b.x);
+
+    let cumulative = 0;
+    const dataPoints = sortedEntries.map(({ x, daily }) => {
+        cumulative += daily;
+        return { x, y: cumulative };
+    });
 
     return [{
-        name: chartMetric.value === 'sales' ? 'Vendas' : 'Entregas',
+        name: chartMetric.value === 'sales' ? 'Vendas (acumulado)' : 'Entregas (acumulado)',
         data: dataPoints
     }];
 });
 
-
-
-const statusChartOptions = {
-    chart: { background: 'transparent', foreColor: '#fff' },
-    theme: { mode: 'dark' },
-    labels: ['Pendente', 'Preparando', 'Entregue', 'Cancelado'],
-    colors: ['#f2c037', '#29b6f6', '#66bb6a', '#ef5350'], // Using Quasar-like colors
-    legend: { position: 'bottom', labels: { colors: '#fff' } }
-};
-
-const statusChartSeries = computed(() => {
-    const counts = {
-        'pendente': 0,
-        'preparando': 0,
-        'entregue': 0, // 'saiu_para_entrega' maps to ... let's map keys
-        'saiu_para_entrega': 0,
-        'cancelado': 0
-    };
-
-    filteredOrders.value.forEach(o => {
-        if (counts[o.status] !== undefined) counts[o.status]++;
-    });
-
-    // Merge saiu_para_entrega into Entregando/Entregue visual or separate?
-    // Let's use specific:
-    // We have 4 labels in Options. Let's match them order.
-    // 'Pendente', 'Preparando', 'Entregue' (Completed), 'Cancelado'
-    // Where does 'saiu_para_entrega' go? Maybe in Preparando or Entregue? Or add new slice.
-    // Let's add it to options
-    return [
-        counts['pendente'],
-        counts['preparando'],
-        counts['entregue'],
-        counts['cancelado']
-    ];
-    // Wait, need to sync labels with data.
-    // Fixed below in ref.
-});
-
-// Fix status chart options to match dynamic keys
-const realStatusOptions = computed(() => ({
-     chart: { background: 'transparent', foreColor: '#fff' },
-     theme: { mode: 'dark' },
-     labels: ['Pendente', 'Preparando', 'Em Entrega', 'Entregue', 'Cancelado'],
-     colors: ['#FFA726', '#29B6F6', '#AB47BC', '#66BB6A', '#EF5350'],
-     legend: { position: 'bottom', labels: { colors: '#fff' } }
-}));
-
-const realStatusSeries = computed(() => {
-     const counts = {
-        'pendente': 0,
-        'preparando': 0,
-        'saiu_para_entrega': 0,
-        'entregue': 0,
-        'cancelado': 0
-    };
-     filteredOrders.value.forEach(o => {
-        if (counts[o.status] !== undefined) counts[o.status]++;
-    });
-    return [
-        counts['pendente'],
-        counts['preparando'],
-        counts['saiu_para_entrega'],
-        counts['entregue'],
-        counts['cancelado']
-    ];
-});
 
 
 // Products Ranking
