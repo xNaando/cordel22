@@ -6,13 +6,34 @@
           <div class="text-h6 text-gold text-shadow">Pedido #{{ order.id.slice(-6).toUpperCase() }}</div>
           <div class="text-caption">{{ formatDate(order.createdAt) }}</div>
         </div>
-        <q-chip
-          :color="getStatusColor(order.status)"
-          text-color="white"
-          :icon="getStatusIcon(order.status)"
-        >
-          {{ getStatusLabel(order.status) }}
-        </q-chip>
+
+        <div class="row items-center q-gutter-x-sm">
+             <q-badge
+                v-if="order.paymentStatus === 'approved'"
+                color="positive"
+                text-color="white"
+                class="q-py-xs q-px-sm text-weight-bold shadow-2"
+                style="font-size: 0.8rem; border: 1px solid #fff;"
+            >
+                <q-icon name="verified" class="q-mr-xs" /> PAGO
+            </q-badge>
+             <q-badge
+                v-else-if="order.paymentMethod === 'delivery'"
+                color="orange"
+                text-color="white"
+                class="q-py-xs q-px-sm text-weight-bold shadow-2"
+                style="font-size: 0.8rem; border: 1px solid #fff;"
+            >
+                <q-icon name="local_atm" class="q-mr-xs" /> PAGAR NA ENTREGA
+            </q-badge>
+             <q-chip
+              :color="getStatusColor(order.status)"
+              text-color="white"
+              :icon="getStatusIcon(order.status)"
+            >
+              {{ getStatusLabel(order.status) }}
+            </q-chip>
+        </div>
       </div>
     </q-card-section>
 

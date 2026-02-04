@@ -47,6 +47,9 @@
              <q-btn flat round color="white" icon="two_wheeler" to="/admin/drivers">
                 <q-tooltip class="bg-black">Motoqueiros</q-tooltip>
              </q-btn>
+             <q-btn flat round color="white" icon="settings" @click="showSettingsDialog = true">
+                <q-tooltip class="bg-black">Configurações</q-tooltip>
+             </q-btn>
 
              <q-separator vertical color="white" inset />
 
@@ -363,6 +366,8 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+
+    <admin-settings-dialog v-model="showSettingsDialog" />
   </q-page>
 </template>
 
@@ -376,6 +381,7 @@ import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useDriversStore } from 'src/stores/driversStore';
 import OrderCard from 'src/components/OrderCard.vue';
+import AdminSettingsDialog from 'src/components/AdminSettingsDialog.vue';
 
 const router = useRouter();
 const $q = useQuasar();
@@ -397,6 +403,7 @@ const endDatePopup = ref<any>(null);
 
 const filterTab = ref<string>('all');
 const showDriverSelector = ref(false);
+const showSettingsDialog = ref(false);
 const showConfirmDialog = ref(false); // New dialog state
 const selectedOrderId = ref<string | null>(null);
 const pendingNewStatus = ref<OrderStatus | ''>(''); // Track status to confirm

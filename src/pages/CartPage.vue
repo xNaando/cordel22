@@ -150,6 +150,20 @@
                       <template v-slot:prepend><q-icon name="phone" color="gold" /></template>
                     </q-input>
                   </div>
+                  <div class="col-12">
+                    <q-input
+                      v-model="customerEmail"
+                      label="Email (para pagamento online)"
+                      outlined dark color="gold"
+                      class="input-premium"
+                      type="email"
+                      :rules="[
+                        val => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) || 'Email inválido'
+                      ]"
+                    >
+                      <template v-slot:prepend><q-icon name="email" color="gold" /></template>
+                    </q-input>
+                  </div>
                 </div>
 
                 <!-- Address -->
@@ -190,6 +204,57 @@
                 </div>
 
 
+                <!-- Payment Section - Simplified Two Buttons -->
+                <div class="row q-mb-md q-mt-lg">
+                    <div class="col-12">
+                         <q-card class="glass-card q-pa-md">
+                            <div class="text-subtitle1 text-white text-weight-bold q-mb-md flex items-center">
+                                <q-icon name="payments" color="gold" class="q-mr-sm" /> Forma de Pagamento
+                            </div>
+
+                            <div class="row q-col-gutter-md">
+                                <!-- Pagar na Entrega -->
+                                <div class="col-6">
+                                    <q-btn
+                                        @click="paymentMethod = 'delivery'"
+                                        :class="paymentMethod === 'delivery' ? 'btn-gold' : 'glass-btn'"
+                                        class="full-width shadow-2 text-weight-bold"
+                                        style="height: 120px"
+                                        push
+                                        rounded
+                                    >
+                                        <div class="column items-center">
+                                            <q-icon name="local_atm" size="40px" class="q-mb-sm" />
+                                            <div style="font-size: 0.9rem; line-height: 1.2">Pagar na</div>
+                                            <div style="font-size: 0.9rem; line-height: 1.2">Entrega</div>
+                                            <div class="text-caption text-weight-light q-mt-xs" style="font-size: 0.65rem">Dinheiro ou Cartão</div>
+                                        </div>
+                                    </q-btn>
+                                </div>
+
+                                <!-- Pagamento Online -->
+                                <div class="col-6">
+                                    <q-btn
+                                        @click="paymentMethod = 'online_payment'"
+                                        :class="paymentMethod === 'online_payment' ? 'btn-gold' : 'glass-btn'"
+                                        class="full-width shadow-2 text-weight-bold"
+                                        style="height: 120px"
+                                        push
+                                        rounded
+                                    >
+                                        <div class="column items-center">
+                                            <q-icon name="credit_card" size="40px" class="q-mb-sm" />
+                                            <div style="font-size: 0.9rem; line-height: 1.2">Pagamento</div>
+                                            <div style="font-size: 0.9rem; line-height: 1.2">Online</div>
+                                            <div class="text-caption text-weight-light q-mt-xs" style="font-size: 0.65rem">PIX ou Cartão</div>
+                                        </div>
+                                    </q-btn>
+                                </div>
+                            </div>
+                         </q-card>
+                    </div>
+                </div>
+
                 <div class="row justify-end q-mt-md">
                    <q-btn
                     label="Finalizar Pedido"
@@ -199,7 +264,7 @@
                     size="lg"
                     :loading="loading"
                     :disable="!settingsStore.storeOpen"
-                    type="submit"
+                    @click="submitOrder"
                   />
                 </div>
               </q-form>
@@ -220,11 +285,16 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
+import { functions, db } from 'src/boot/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useProductsStore } from 'src/stores/productsStore';
-import { useOrdersStore } from 'src/stores/ordersStore';
+import { useOrdersStore, type PaymentMethod } from 'src/stores/ordersStore';
 import { useAuthStore } from 'src/stores/authStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import axios from 'axios';
+
+
 
 const router = useRouter();
 const $q = useQuasar();
@@ -238,6 +308,7 @@ const cartTotal = computed(() => productsStore.cartTotal);
 
 const customerName = ref('');
 const customerPhone = ref('');
+const customerEmail = ref('');
 
 // Address Fields
 const addressCep = ref('');
@@ -248,8 +319,14 @@ const addressCity = ref('');
 const addressState = ref('');
 const addressComplement = ref('');
 
+const paymentMethod = ref<PaymentMethod>('delivery');
+
 const loading = ref(false);
 const searchingCep = ref(false);
+
+onMounted(() => {
+  loadPersistedData();
+});
 
 // Persistence Logic
 const STORAGE_KEY = 'cart_user_data';
@@ -261,6 +338,7 @@ const loadPersistedData = () => {
       const parsed = JSON.parse(data);
       customerName.value = parsed.customerName || '';
       customerPhone.value = parsed.customerPhone || '';
+      customerEmail.value = parsed.customerEmail || '';
       addressCep.value = parsed.addressCep || '';
       addressStreet.value = parsed.addressStreet || '';
       addressNumber.value = parsed.addressNumber || '';
@@ -275,11 +353,12 @@ const loadPersistedData = () => {
 };
 
 watch(
-  [customerName, customerPhone, addressCep, addressStreet, addressNumber, addressNeighborhood, addressCity, addressState, addressComplement],
+  [customerName, customerPhone, customerEmail, addressCep, addressStreet, addressNumber, addressNeighborhood, addressCity, addressState, addressComplement],
   () => {
     const data = {
       customerName: customerName.value,
       customerPhone: customerPhone.value,
+      customerEmail: customerEmail.value,
       addressCep: addressCep.value,
       addressStreet: addressStreet.value,
       addressNumber: addressNumber.value,
@@ -310,18 +389,16 @@ const removeItem = (index: number) => {
     color: 'dark',
     icon: 'delete',
     position: 'top',
-    timeout: 1000,
     classes: 'glass-positive' // Reusing style name for consistency
   });
 };
 
 // Handle slide remove action
-const onSlideRemove = ({ reset }, index: number) => {
+const onSlideRemove = ({ reset }: { reset: () => void }, index: number) => {
     $q.dialog({
         title: 'Remover Item',
         message: 'Deseja remover este item do carrinho?',
         class: 'glass-purple border-gold',
-        dark: true,
         dark: true,
         persistent: true,
         ok: { label: 'Sim', color: 'positive', push: true, textColor: 'white' },
@@ -362,6 +439,363 @@ const fetchAddress = async () => {
   }
 };
 
+// Payment Brick Logic
+
+
+const loadMercadoPagoScript = () => {
+    return new Promise((resolve, reject) => {
+        if ((window as any).MercadoPago) {
+            resolve((window as any).MercadoPago);
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://sdk.mercadopago.com/js/v2';
+        script.onload = () => resolve((window as any).MercadoPago);
+        script.onerror = reject;
+        document.body.appendChild(script);
+    });
+};
+
+// Setup DOM interceptor to fix SVGs before they're added
+const setupSvgInterceptor = () => {
+    // Only run if not already set up
+    if ((window as any).__svgInterceptorSet) return;
+    (window as any).__svgInterceptorSet = true;
+
+    // Observe body for new nodes
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.addedNodes.length) {
+                mutation.addedNodes.forEach((node) => {
+                    // Check if node is SVG or contains SVG
+                    if (node.nodeName === 'SVG') {
+                        fixSvg(node as SVGElement);
+                    } else if (node.nodeType === 1 && (node as Element).getElementsByTagName) { // Ensure it's an element
+                        const svgs = (node as Element).getElementsByTagName('svg');
+                        for (let i = 0; i < svgs.length; i++) {
+                            const svg = svgs[i];
+                            if (svg) fixSvg(svg);
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+};
+
+
+const fixSvg = (svg: SVGElement) => {
+    if (!svg) return;
+
+    // Force attributes if missing or empty
+    if (!svg.getAttribute('width') || svg.getAttribute('width') === '') {
+        svg.setAttribute('width', '24');
+    }
+    if (!svg.getAttribute('height') || svg.getAttribute('height') === '') {
+        svg.setAttribute('height', '24');
+    }
+
+    // Also try style
+    if (!svg.style.width) svg.style.width = '24px';
+    if (!svg.style.height) svg.style.height = '24px';
+};
+
+// Function to fix SVG attributes - more aggressive approach
+const fixSvgAttributes = () => {
+    const container = document.getElementById('paymentBrick_container');
+    if (!container) return;
+
+    // Fix existing SVGs
+    const svgs = container.querySelectorAll('svg');
+    svgs.forEach(fixSvg);
+};
+
+
+
+// Payment Brick rendering
+const paymentBrickController = ref<any>(null);
+const brickKey = ref(0);
+
+const renderPaymentBrick = async () => {
+    // Safety check for Public Key
+    if (!settingsStore.mercadoPagoPublicKey) {
+        console.warn('Mercado Pago Public Key is missing.');
+        $q.notify({
+            message: 'Aguardando configuração de pagamento... Tente novamente em instantes.',
+            color: 'warning',
+            timeout: 2000
+        });
+        return;
+    }
+
+    try {
+        // Increment key to force DOM refresh
+        brickKey.value++;
+
+        // Wait for DOM update
+        await new Promise(r => setTimeout(r, 100));
+
+        // Setup SVG interceptor BEFORE loading the brick
+        setupSvgInterceptor();
+
+        await loadMercadoPagoScript();
+        const mp = new (window as any).MercadoPago(settingsStore.mercadoPagoPublicKey, {
+            locale: 'pt-BR'
+        });
+        const bricksBuilder = mp.bricks();
+
+        // Determine enabled methods based on selection
+        const paymentMethodsConfig: any = {
+            maxInstallments: 12, // Increased max installments
+            minInstallments: 1,
+        };
+
+        if (paymentMethod.value === 'online_pix') {
+             // Should not happen as we hide the brick, but for safety:
+             paymentMethodsConfig.creditCard = [];
+             paymentMethodsConfig.debitCard = [];
+             paymentMethodsConfig.ticket = [];
+             paymentMethodsConfig.bankTransfer = 'all'; // Enable PIX
+             paymentMethodsConfig.atm = [];
+             paymentMethodsConfig.mercadoPago = [];
+        } else if (paymentMethod.value === 'online_credit_card') {
+             paymentMethodsConfig.bankTransfer = [];
+             paymentMethodsConfig.ticket = [];
+             paymentMethodsConfig.atm = [];
+             paymentMethodsConfig.mercadoPago = []; // Disable Wallet
+             paymentMethodsConfig.debitCard = [];    // Disable Debit
+             paymentMethodsConfig.creditCard = 'all'; // Enable Card
+        }
+
+        const settings = {
+            initialization: {
+                amount: cartTotal.value,
+                payer: {
+                    email: customerEmail.value || (customerName.value && customerName.value.trim() ? `${customerName.value.replace(/\s+/g, '').toLowerCase()}@cliente.com` : 'cliente@cordel.com'),
+                    entityType: 'individual',
+                },
+            },
+            customization: {
+                paymentMethods: paymentMethodsConfig,
+                visual: {
+                    style: {
+                        theme: 'dark',
+                    }
+                },
+            },
+            callbacks: {
+                onReady: () => {
+                   // Brick ready - fix SVG attributes
+                   fixSvgAttributes();
+                   console.log('Payment Brick ready');
+
+                   // Scroll to brick once ready
+                   const container = document.getElementById('paymentBrick_container');
+                   if (container) {
+                       container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                       // Add smooth transition for height changes
+                       container.style.transition = 'height 0.3s ease-in-out, min-height 0.3s ease-in-out';
+
+                       // Variable to track if we clicked
+                       let clicked = false;
+                       let attempts = 0;
+
+                       // Deep Shadow DOM traverser to find elements
+                       const deepQuery = (root: Element | ShadowRoot, predicate: (el: HTMLElement) => boolean): HTMLElement | null => {
+                           if (!root) return null;
+                           const children = root.querySelectorAll('*');
+                           for (let i = 0; i < children.length; i++) {
+                               const el = children[i] as HTMLElement;
+                               if (predicate(el)) return el;
+                               if (el.shadowRoot) {
+                                   const found = deepQuery(el.shadowRoot, predicate);
+                                   if (found) return found;
+                               }
+                           }
+                           return null;
+                       };
+
+                        const autoClickCreditCard = () => {
+                           if (clicked) return true; // Already success
+                           const container = document.getElementById('paymentBrick_container');
+                           if (!container) return false;
+
+                           // Predicate to find the target
+                           const isTarget = (el: HTMLElement) => {
+                               // 1. Check for Radio Input that might be the selector
+                               if (el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'radio') {
+                                   // Check labels or attributes if possible, or just click the first one if we assume Card is top
+                                   // But safer to check surrounding text
+                                   return true;
+                               }
+
+                               // 2. Check for Text matches
+                               const text = el.innerText?.toLowerCase() || '';
+                               if (text.includes('cartão de crédito') || text.includes('novo cartão') || text.includes('adicionar cartão')) {
+                                   // return clickable elements
+                                   return el.tagName === 'BUTTON' || el.tagName === 'LABEL' || el.classList.contains('payment-option');
+                               }
+                               return false;
+                           };
+
+                           // Better Predicate: Find the specific Credit Card Radio or Button
+                           const targetNode = deepQuery(container, (el) => {
+                                const text = el.textContent?.toLowerCase() || '';
+                                // Match text specific to credit card header/option
+                                if (text.includes('cartão de crédito') || text.includes('crédito') || text.includes('novo cartão')) {
+                                    // We want the radio or the container that triggers it.
+                                    // Usually "payment-method-option" class or similar
+                                    if (el.classList.contains('payment-option') || el.getAttribute('role') === 'button' || el.tagName === 'LABEL') {
+                                        return true;
+                                    }
+                                    // If it's just a span with text, we might need its parent
+                                }
+                                return false;
+                           });
+
+                           if (targetNode) {
+                               console.log('Found generic target via DeepQuery:', targetNode);
+                               targetNode.click();
+                               clicked = true;
+                               return true;
+                           }
+
+                           // Fallback strategy: Click the FIRST radio button found (usually Card is first if configured as such)
+                           const firstRadio = deepQuery(container, el => el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'radio');
+                           if (firstRadio) {
+                               console.log('Found radio via DeepQuery, clicking:', firstRadio);
+                               firstRadio.click();
+                               // Also try dispatching change
+                               const event = new Event('change', { bubbles: true });
+                               firstRadio.dispatchEvent(event);
+                               clicked = true;
+                               return true;
+                           }
+                       }
+                   }
+                },
+                onSubmit: async (paymentFormData: any) => {
+                   return processOnlineOrder(paymentFormData);
+                },
+                onError: (error: any) => {
+                    console.error('Brick Error:', error);
+                    $q.notify({ message: 'Erro no módulo de pagamento.', color: 'negative' });
+                },
+            },
+        };
+
+        // Prevent double render
+        if (paymentBrickController.value) {
+            try {
+                (paymentBrickController.value as any).unmount();
+                paymentBrickController.value = null; // Ensure null before re-create
+            } catch (e) { /* ignore unmount error */ }
+        }
+
+        // Wait slightly for clean DOM
+        await new Promise(r => setTimeout(r, 50));
+
+        paymentBrickController.value = await bricksBuilder.create(
+            'payment',
+            'paymentBrick_container',
+            settings
+        );
+
+        // Remove scroll from here as it is now in onReady
+
+        // Fix SVG attributes after render as backup
+        setTimeout(() => fixSvgAttributes(), 100);
+
+    } catch (error) {
+         console.error('Error rendering brick:', error);
+         $q.notify({
+             message: 'Erro ao carregar pagamento. Verifique a Chave Pública nas configurações.',
+             color: 'negative'
+         });
+    }
+};
+
+// Watch for Payment Method change
+watch(paymentMethod, (newVal) => {
+    if (newVal === 'online_credit_card') {
+        renderPaymentBrick();
+    } else {
+        // Unmount if switching away from online payment
+        if (paymentBrickController.value) {
+            try {
+                 (paymentBrickController.value as any).unmount();
+                 paymentBrickController.value = null;
+            } catch (e) {}
+        }
+    }
+});
+
+// Watch for Public Key loading (fix race condition)
+watch(() => settingsStore.mercadoPagoPublicKey, (newVal) => {
+    if (newVal && paymentMethod.value === 'online_credit_card') {
+        renderPaymentBrick();
+    }
+});
+
+const processOnlineOrder = (paymentFormData: any) => {
+    return new Promise<void>(async (resolve, reject) => {
+        try {
+            // Add required fields
+            paymentFormData.transaction_amount = cartTotal.value;
+            // Ensure amount is float/number if needed, usually passed as is
+
+            if (!paymentFormData.payment_method_id) {
+                if (paymentMethod.value === 'online_pix') paymentFormData.payment_method_id = 'pix';
+            }
+
+            console.log('Payment submitted:', paymentFormData);
+
+            // Create order first
+            const formattedAddress = `${addressStreet.value}, ${addressNumber.value} - ${addressNeighborhood.value}, ${addressCity.value} - ${addressState.value}` + (addressComplement.value ? ` (${addressComplement.value})` : '');
+
+            const result = await ordersStore.createOrder(
+                authStore.userId!,
+                customerName.value,
+                customerPhone.value,
+                formattedAddress,
+                JSON.parse(JSON.stringify(cart.value)),
+                paymentMethod.value, // Pass the correct payment method
+                cartTotal.value
+            );
+
+            if (!result.success || !result.orderId) {
+                throw new Error(result.error || 'Falha ao criar pedido');
+            }
+
+            // Call Cloud Function
+            const processPaymentFn = httpsCallable(functions, 'processPayment');
+            const apiResult: any = await processPaymentFn({
+                formData: paymentFormData,
+                orderId: result.orderId
+            });
+
+            const paymentResponse = apiResult.data;
+
+            // Handle PIX
+            if (paymentResponse.status === 'approved') {
+                $q.notify({ message: 'Pagamento Aprovado!', color: 'positive', icon: 'check_circle' });
+                productsStore.clearCart();
+                router.push({ path: '/pedidos', query: { selected: result.orderId } });
+                resolve();
+            } else {
+                $q.notify({ message: paymentResponse.message || 'Erro no pagamento', color: 'negative' });
+                resolve();
+            }
+        } catch (error: any) {
+            console.error('Payment error:', error);
+            $q.notify({ message: error.message || 'Erro no pagamento', color: 'negative' });
+            reject(error);
+        }
+    });
+};
+
 const submitOrder = async () => {
     // Basic validation
   if (!customerName.value || !customerPhone.value || !addressStreet.value || !addressNumber.value || !addressNeighborhood.value) {
@@ -399,17 +833,26 @@ const submitOrder = async () => {
   loading.value = true;
 
   try {
-    const result = await ordersStore.createOrder(
-      authStore.userId,
-      customerName.value,
-      customerPhone.value,
-      formattedAddress,
-      JSON.parse(JSON.stringify(cart.value))
-    );
+    // Handle payment based on method
+    if (paymentMethod.value === 'delivery') {
+      // Delivery payment - create order directly
+      const result = await ordersStore.createOrder(
+        authStore.userId,
+        customerName.value,
+        customerPhone.value,
+        formattedAddress,
+        JSON.parse(JSON.stringify(cart.value)),
+        paymentMethod.value,
+        cartTotal.value
+      );
 
-    loading.value = false;
+      loading.value = false;
 
-    if (result.success && result.orderId) {
+      if (!result.success || !result.orderId) {
+        $q.notify({ message: result.error || 'Erro ao criar pedido.', color: 'negative' });
+        return;
+      }
+
       $q.notify({
         message: 'Pedido realizado!',
         color: 'positive',
@@ -419,27 +862,93 @@ const submitOrder = async () => {
       });
       productsStore.clearCart();
       router.push({ path: '/pedidos', query: { selected: result.orderId } });
-    } else {
-      $q.notify({ message: result.error || 'Erro ao criar pedido.', color: 'negative' });
+
+    } else if (paymentMethod.value === 'online_payment') {
+      // Online payment - create Mercado Pago preference WITHOUT creating order
+      // Order will be created by webhook after payment confirmation
+      try {
+        const createPreferenceFn = httpsCallable(functions, 'createPreference');
+
+        // Prepare items for Mercado Pago
+        const items = cart.value.map(item => {
+          const addonsTotal = (item.selectedAddons || []).reduce((sum, addon) => sum + (addon.price * addon.quantity), 0);
+          return {
+            title: item.product.name,
+            unit_price: item.product.price + addonsTotal,
+            quantity: item.quantity
+          };
+        });
+
+        // Create a PENDING order in Firestore first
+        // This solves the issue of passing too much data in metadata
+        // and guarantees we have the data to create the real order later
+        const pendingOrder = {
+           userId: authStore.userId,
+           customerName: customerName.value,
+           customerPhone: customerPhone.value,
+           customerAddress: formattedAddress,
+           // Store raw items to be reconstructed later
+           items: cart.value.map(item => ({
+             id: item.product.id,
+             productName: item.product.name,
+             quantity: item.quantity,
+             price: item.product.price,
+             selectedAddons: item.selectedAddons ? item.selectedAddons.map(addon => ({
+               id: addon.id,
+               name: addon.name,
+               price: addon.price,
+               quantity: addon.quantity
+             })) : []
+           })),
+           total: cartTotal.value,
+           createdAt: serverTimestamp(),
+           status: 'draft' // Internal status
+        };
+
+        const pendingOrderRef = await addDoc(collection(db, 'pending_orders'), pendingOrder);
+        const pendingOrderId = pendingOrderRef.id;
+
+        console.log('Pending order created:', pendingOrderId);
+
+        const preferenceData = {
+          items,
+          pendingOrderId, // Pass ONLY the ID
+          payer: {
+            name: customerName.value,
+            email: customerEmail.value || `${customerName.value.replace(/\s+/g, '').toLowerCase()}@cliente.com`,
+            phone: customerPhone.value.replace(/\D/g, '')
+          }
+        };
+
+        console.log('Creating Mercado Pago preference...', preferenceData);
+        const preferenceResult: any = await createPreferenceFn(preferenceData);
+
+        if (preferenceResult.data && preferenceResult.data.init_point) {
+          loading.value = false;
+          // Clear cart before redirecting
+          productsStore.clearCart();
+          // Redirect to Mercado Pago Checkout Pro
+          window.location.href = preferenceResult.data.init_point;
+        } else {
+          throw new Error('Failed to create payment preference');
+        }
+      } catch (error: any) {
+        loading.value = false;
+        console.error('Error creating preference:', error);
+        $q.notify({
+          message: 'Erro ao criar pagamento. Tente novamente.',
+          color: 'negative'
+        });
+      }
     }
   } catch (error: any) {
     loading.value = false;
+    console.error(error);
     $q.notify({ message: 'Erro inesperado.', color: 'negative' });
   }
 };
 
-onMounted(() => {
-  settingsStore.startSettingsListener();
-  loadPersistedData();
-  // Auto-login if needed
-  if (!authStore.isAuthenticated && !authStore.isAdmin) {
-    authStore.loginAnonymous();
-  }
-});
 
-onUnmounted(() => {
-    settingsStore.stopSettingsListener();
-});
 </script>
 
 <style scoped lang="scss">
@@ -447,6 +956,27 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
+/* Fix for potential SVG conflicts in Payment Brick */
+#paymentBrick_container :deep(svg) {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+}
+#paymentBrick_container :deep(svg[width=""]),
+#paymentBrick_container :deep(svg[height=""]) {
+    width: 24px !important;
+    height: 24px !important;
+}
+#paymentBrick_container :deep(img) {
+    max-width: none !important;
+    max-height: none !important;
+    display: inline-block !important;
+    border-radius: 0 !important;
+}
+/* ... existing styles ... */
 .cart-card {
     border-radius: 20px;
 }
@@ -514,5 +1044,79 @@ onUnmounted(() => {
     -webkit-text-fill-color: #f1c207 !important;
     caret-color: #f1c207 !important;
     transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Payment Brick Customization */
+
+/* 1. Hide Email Input and Layout Containers for it */
+#paymentBrick_container :deep(form) > div > div > div:has(input[type="email"]) {
+    display: none !important;
+}
+
+/* 2. Hide Specific Disclaimers (Targeting by content/context if possible, but generic 'p' was too aggressive) */
+/* Trying to target the help text below inputs specifically */
+#paymentBrick_container :deep(.helper-text),
+#paymentBrick_container :deep(.svelte-1t5w15o), /* Common MP classes, might change */
+#paymentBrick_container :deep(p[class*="disclaimer"]),
+#paymentBrick_container :deep(div[class*="disclaimer"]) {
+    display: none !important;
+}
+/* Hide the specific "O Pix tem limite..." text which usually appears in a specific container */
+#paymentBrick_container :deep(div.svelte-1dbjm52) { /* Risky specific class */
+    display: none !important;
+}
+
+/* 4. Hide the Internal Submit Button safely */
+#paymentBrick_container :deep(button[type="submit"]) {
+     opacity: 0 !important;
+     position: absolute !important;
+     width: 1px !important;
+     height: 1px !important;
+     pointer-events: none !important;
+     overflow: hidden !important;
+}
+/* Also hide the 'chevron' icon that indicates expansion if possible */
+#paymentBrick_container :deep(.chevron),
+#paymentBrick_container :deep([data-testid="chevron-icon"]) {
+    display: none !important;
+}
+
+#paymentBrick_container :deep(button[type="submit"]),
+#paymentBrick_container :deep(button.svelte-1mc8a4s) {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+/* 5. General SVG Tweaks */
+#paymentBrick_container :deep(svg) {
+    max-width: 32px !important;
+    max-height: 32px !important;
+}
+
+</style>
+
+
+<style>
+/* Unscoped global overrides for Mercado Pago Brick structure */
+/* Hide "Meios de pagamento" and section headers */
+#paymentBrick_container .svelte-header-text,
+#paymentBrick_container h3,
+#paymentBrick_container h2,
+#paymentBrick_container .header-container,
+#paymentBrick_container [class*="header"],
+#paymentBrick_container [class*="Header"] {
+    display: none !important;
+}
+
+/* Hide the payment method list entirely if we are forcing one */
+#paymentBrick_container .payment-method-list,
+#paymentBrick_container ul[class*="list"],
+#paymentBrick_container .svelte-1b635l {
+    display: none !important;
 }
 </style>

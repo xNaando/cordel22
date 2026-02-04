@@ -77,6 +77,14 @@
                 </div>
 
                 <q-badge
+                    v-if="order.paymentStatus === 'approved'"
+                    color="positive"
+                    class="q-py-xs q-px-sm text-weight-bold shadow-2 q-mr-sm"
+                    rounded
+                >
+                    <q-icon name="verified" class="q-mr-xs" /> PAGO
+                </q-badge>
+                <q-badge
                     :color="getStatusColor(order.status)"
                     class="q-py-xs q-px-sm text-weight-bold shadow-2"
                     rounded

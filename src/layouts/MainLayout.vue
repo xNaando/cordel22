@@ -73,19 +73,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useRoute } from 'vue-router';
 import { useProductsStore } from 'src/stores/productsStore';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import StoreClosedBanner from 'src/components/StoreClosedBanner.vue';
 
 const $q = useQuasar();
 const route = useRoute();
 const productsStore = useProductsStore();
+const settingsStore = useSettingsStore();
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
 
 const showBackButton = computed(() => {
   return route.path !== '/';
+});
+
+// Initialize settings listener to load Mercado Pago keys
+onMounted(() => {
+  settingsStore.startSettingsListener();
+});
+
+onUnmounted(() => {
+  settingsStore.stopSettingsListener();
 });
 </script>
 

@@ -3,6 +3,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
+import { getFunctions } from 'firebase/functions';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -22,6 +23,7 @@ const auth = getAuth(firebaseApp);
 setPersistence(auth, browserLocalPersistence);
 const db = getFirestore(firebaseApp);
 const storage = getStorage(firebaseApp);
+const functions = getFunctions(firebaseApp);
 
 export default boot(({ app }) => {
     // Make Firebase services available throughout the app
@@ -29,7 +31,8 @@ export default boot(({ app }) => {
     app.config.globalProperties.$auth = auth;
     app.config.globalProperties.$db = db;
     app.config.globalProperties.$storage = storage;
+    app.config.globalProperties.$functions = functions;
 });
 
 // Export Firebase services for use in composition API
-export { firebaseApp, auth, db, storage };
+export { firebaseApp, auth, db, storage, functions };

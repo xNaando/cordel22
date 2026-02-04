@@ -8,6 +8,12 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow update: if request.auth != null;
     }
+
+    // Pending Orders (Rascunhos para pagamento online)
+    match /pending_orders/{pendingOrderId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null;
+    }
     
     // Motoqueiros (drivers)
     match /drivers/{driverId} {

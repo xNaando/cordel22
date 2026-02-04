@@ -54,16 +54,36 @@
                             R$ {{ order.total.toFixed(2) }}
                         </q-badge>
                    </div>
-                   <div class="text-caption text-white-70">{{ formatDate(order.createdAt) }}</div>
+                     <div class="text-caption text-white-70">{{ formatDate(order.createdAt) }}</div>
                 </div>
-                <q-chip
-                    :color="getStatusColor(order.status)"
-                    text-color="white"
-                    icon="two_wheeler"
-                    class="text-weight-bold shadow-2"
-                >
-                    {{ getStatusLabel(order.status) }}
-                </q-chip>
+                <div class="row items-center q-gutter-x-sm">
+                    <q-badge
+                        v-if="order.paymentStatus === 'approved'"
+                        color="positive"
+                        text-color="white"
+                        class="q-py-xs q-px-sm text-weight-bold shadow-2"
+                        style="font-size: 0.8rem; border: 1px solid #fff;"
+                    >
+                        PAGO
+                    </q-badge>
+                    <q-badge
+                        v-else-if="order.paymentMethod === 'delivery'"
+                        color="orange"
+                        text-color="white"
+                        class="q-py-xs q-px-sm text-weight-bold shadow-2"
+                        style="font-size: 0.8rem; border: 1px solid #fff;"
+                    >
+                        <q-icon name="local_atm" size="14px" class="q-mr-xs" /> PAGAR NA ENTREGA
+                    </q-badge>
+                    <q-chip
+                        :color="getStatusColor(order.status)"
+                        text-color="white"
+                        icon="two_wheeler"
+                        class="text-weight-bold shadow-2"
+                    >
+                        {{ getStatusLabel(order.status) }}
+                    </q-chip>
+                </div>
             </div>
 
             <q-card-section class="q-pa-md">

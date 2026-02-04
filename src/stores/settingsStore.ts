@@ -4,15 +4,21 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 
 interface SettingsState {
     storeOpen: boolean;
+    mercadoPagoAccessToken: string;
+    mercadoPagoPublicKey: string;
     loading: boolean;
     unsubscribe: (() => void) | null;
+    unsubscribePayment: (() => void) | null;
 }
 
 export const useSettingsStore = defineStore('settings', {
     state: (): SettingsState => ({
-        storeOpen: true, // Default open
+        storeOpen: true,
+        mercadoPagoAccessToken: '',
+        mercadoPagoPublicKey: '',
         loading: false,
-        unsubscribe: null
+        unsubscribe: null,
+        unsubscribePayment: null
     }),
 
     actions: {
@@ -20,10 +26,10 @@ export const useSettingsStore = defineStore('settings', {
             if (this.unsubscribe) return;
 
             this.loading = true;
+            // Global settings (Store status)
             this.unsubscribe = onSnapshot(doc(db, 'settings', 'global'), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    // If storeOpen is undefined, default to true
                     this.storeOpen = data.storeOpen !== undefined ? data.storeOpen : true;
                 }
                 this.loading = false;
@@ -31,12 +37,27 @@ export const useSettingsStore = defineStore('settings', {
                 console.error('Error fetching settings:', error);
                 this.loading = false;
             });
+
+            // Payment settings (Mercado Pago Token & Key)
+            this.unsubscribePayment = onSnapshot(doc(db, 'settings', 'payment'), (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    this.mercadoPagoAccessToken = data.accessToken || '';
+                    this.mercadoPagoPublicKey = data.publicKey || '';
+                }
+            }, (error) => {
+                console.error('Error fetching payment settings:', error);
+            });
         },
 
         stopSettingsListener() {
             if (this.unsubscribe) {
                 this.unsubscribe();
                 this.unsubscribe = null;
+            }
+            if (this.unsubscribePayment) {
+                this.unsubscribePayment();
+                this.unsubscribePayment = null;
             }
         },
 
@@ -46,6 +67,16 @@ export const useSettingsStore = defineStore('settings', {
                 return { success: true };
             } catch (error: any) {
                 console.error('Error toggling store status:', error);
+                return { success: false, error: error.message };
+            }
+        },
+
+        async updatePaymentSettings(token: string, key: string) {
+            try {
+                await setDoc(doc(db, 'settings', 'payment'), { accessToken: token, publicKey: key }, { merge: true });
+                return { success: true };
+            } catch (error: any) {
+                console.error('Error updating payment settings:', error);
                 return { success: false, error: error.message };
             }
         }

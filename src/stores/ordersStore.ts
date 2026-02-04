@@ -16,10 +16,12 @@ import { CartItem } from './productsStore';
 import { useNotifications } from 'src/composables/useNotifications';
 import { useAuthStore } from './authStore';
 
-export type OrderStatus = 'pendente' | 'preparando' | 'saiu_para_entrega' | 'entregue' | 'cancelado';
+export type OrderStatus = 'pending' | 'preparing' | 'ready' | 'delivery' | 'completed' | 'cancelled' | 'online_pending';
+export type PaymentMethod = 'money' | 'pix' | 'card' | 'online' | 'online_pix' | 'online_credit_card' | 'delivery_money' | 'delivery' | 'online_payment';
+export type PaymentStatus = 'pending' | 'approved' | 'rejected';
 
 export interface OrderItem {
-  productId: string;
+  id: string;
   productName: string;
   quantity: number;
   price: number;
@@ -40,6 +42,9 @@ export interface Order {
   items: OrderItem[];
   total: number;
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  mercadopagoReference?: string;
   driverId?: string;
   driverName?: string;
   createdAt: Timestamp;
@@ -71,12 +76,12 @@ export const useOrdersStore = defineStore('orders', {
     },
 
     pendingOrdersCount: (state) => {
-      return state.orders.filter(order => order.status === 'pendente').length;
+      return state.orders.filter(order => order.status === 'pending').length;
     },
 
     preparingOrdersCount: (state) => {
-      return state.orders.filter(order => order.status === 'preparando').length;
-    }
+      return state.orders.filter(order => order.status === 'preparing').length;
+    },
   },
 
   actions: {
@@ -86,13 +91,15 @@ export const useOrdersStore = defineStore('orders', {
       customerName: string,
       customerPhone: string,
       customerAddress: string,
-      cartItems: CartItem[]
+      cartItems: CartItem[],
+      paymentMethod: PaymentMethod = 'delivery_money',
+      total: number
     ) {
       console.log('[OrdersStore] createOrder chamado para userId:', userId);
       this.loading = true;
       try {
         const items: OrderItem[] = cartItems.map(item => ({
-          productId: item.product.id,
+          id: item.product.id, // Map product.id to OrderItem.id
           productName: item.product.name,
           quantity: item.quantity,
           price: item.product.price,
@@ -117,6 +124,8 @@ export const useOrdersStore = defineStore('orders', {
           items,
           total,
           status: 'pendente' as OrderStatus,
+          paymentMethod: paymentMethod,
+          paymentStatus: paymentMethod.startsWith('online') ? 'pending' : 'pending',
           createdAt: Timestamp.now(),
           updatedAt: Timestamp.now()
         };
@@ -192,6 +201,19 @@ export const useOrdersStore = defineStore('orders', {
         return { success: true };
       } catch (error: any) {
         console.error('Erro ao desvincular motoqueiro:', error);
+        return { success: false, error: error.message };
+      }
+    },
+
+    // Delete order (for cancelled payments)
+    async deleteOrder(orderId: string) {
+      try {
+        const { deleteDoc } = await import('firebase/firestore');
+        const orderRef = doc(db, 'orders', orderId);
+        await deleteDoc(orderRef);
+        return { success: true };
+      } catch (error: any) {
+        console.error('Erro ao deletar pedido:', error);
         return { success: false, error: error.message };
       }
     },
