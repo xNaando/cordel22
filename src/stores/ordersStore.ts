@@ -44,6 +44,7 @@ export interface Order {
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  paid?: boolean;
   mercadopagoReference?: string;
   driverId?: string;
   driverName?: string;
@@ -126,6 +127,7 @@ export const useOrdersStore = defineStore('orders', {
           status: 'pendente' as OrderStatus,
           paymentMethod: paymentMethod,
           paymentStatus: paymentMethod.startsWith('online') ? 'pending' : 'pending',
+          paid: false,
           createdAt: Timestamp.now(),
           updatedAt: Timestamp.now()
         };

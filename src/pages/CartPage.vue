@@ -925,9 +925,7 @@ const submitOrder = async () => {
 
         if (preferenceResult.data && preferenceResult.data.init_point) {
           loading.value = false;
-          // Clear cart before redirecting
-          productsStore.clearCart();
-          // Redirect to Mercado Pago Checkout Pro
+          // Redirect to Mercado Pago Checkout Pro (cart is cleared only after payment success on OrdersPage)
           window.location.href = preferenceResult.data.init_point;
         } else {
           throw new Error('Failed to create payment preference');

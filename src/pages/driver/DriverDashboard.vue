@@ -58,7 +58,7 @@
                 </div>
                 <div class="row items-center q-gutter-x-sm">
                     <q-badge
-                        v-if="order.paymentStatus === 'approved'"
+                        v-if="order.paymentStatus === 'approved' || order.paid === true"
                         color="positive"
                         text-color="white"
                         class="q-py-xs q-px-sm text-weight-bold shadow-2"

@@ -77,7 +77,7 @@
                 </div>
 
                 <q-badge
-                    v-if="order.paymentStatus === 'approved'"
+                    v-if="order.paymentStatus === 'approved' || order.paid === true"
                     color="positive"
                     class="q-py-xs q-px-sm text-weight-bold shadow-2 q-mr-sm"
                     rounded
@@ -161,14 +161,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useQuasar } from 'quasar';
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
 import { useAuthStore } from 'src/stores/authStore';
+import { useProductsStore } from 'src/stores/productsStore';
 import { Timestamp } from 'firebase/firestore';
 
 const router = useRouter();
 const route = useRoute();
+const $q = useQuasar();
 const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
+const productsStore = useProductsStore();
 
 const loading = ref(true);
 const viewingId = ref<string | null>(null);
@@ -184,6 +188,18 @@ const userOrders = computed(() => {
 onMounted(async () => {
   loading.value = true;
   highlightedId.value = route.query.selected as string || null;
+
+  // Pagamento online aprovado: limpar carrinho e mostrar sucesso (só quando voltamos do MP com success)
+  if (route.query.status === 'success') {
+    productsStore.clearCart();
+    $q.notify({
+      message: 'Pagamento aprovado! Seu pedido aparecerá abaixo.',
+      color: 'positive',
+      icon: 'check_circle',
+      position: 'top'
+    });
+    router.replace({ path: '/pedidos' });
+  }
 
   // Iniciar listener de pedidos se necessário
   ordersStore.startOrdersListener();

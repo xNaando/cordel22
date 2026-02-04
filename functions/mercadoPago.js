@@ -222,18 +222,13 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
             const payment = await paymentClient.get({ id: id });
 
             const status = payment.status;
-            const preferenceId = payment.preference_id;
+            const pendingOrderId = payment.external_reference;
+            const preferenceId = payment.preference_id || null;
 
-            console.log(`Payment ${id} status: ${status}`);
-            console.log(`Preference ID: ${preferenceId}`);
+            console.log(`Payment ${id} status: ${status}, external_reference: ${pendingOrderId}, preference_id: ${preferenceId}`);
 
-            if (status === 'approved' && preferenceId) {
-                // external_reference IS the pending_order_id
-                const pendingOrderId = payment.external_reference;
-
+            if (status === 'approved' && pendingOrderId) {
                 console.log(`Processing Order with Pending ID: ${pendingOrderId}`);
-
-                if (pendingOrderId) {
                     // Fetch the pending order from Firestore
                     const pendingOrderRef = admin.firestore().collection('pending_orders').doc(pendingOrderId);
                     const pendingOrderDoc = await pendingOrderRef.get();
@@ -262,6 +257,7 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
                                 status: 'pendente',
                                 paymentMethod: 'online_payment',
                                 paymentStatus: 'approved',
+                                paid: true,
                                 mercadopagoReference: String(id),
                                 originalPendingOrderId: pendingOrderId,
                                 createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -274,9 +270,9 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
                     } else {
                         console.warn(`Pending order document ${pendingOrderId} not found!`);
                     }
-                } else {
-                    console.warn('No external_reference found in payment, cannot link to pending order.');
                 }
+            } else if (status === 'approved' && !pendingOrderId) {
+                console.warn('Payment approved but no external_reference, cannot link to pending order.');
             }
 
             res.status(200).send("OK");
