@@ -189,9 +189,14 @@ onMounted(async () => {
   loading.value = true;
   highlightedId.value = route.query.selected as string || null;
 
-  // Pagamento online aprovado: limpar carrinho e mostrar sucesso (só quando voltamos do MP com success)
-  if (route.query.status === 'success') {
+  // Pagamento online: limpar carrinho quando voltamos do MP (query params ou fallback por sessionStorage)
+  const cameFromPayment =
+    route.query.status === 'success' ||
+    route.query.payment_id ||
+    route.query.payment_status === 'approved';
+  if (cameFromPayment) {
     productsStore.clearCart();
+    sessionStorage.removeItem('pendingPaymentReturn');
     $q.notify({
       message: 'Pagamento aprovado! Seu pedido aparecerá abaixo.',
       color: 'positive',
@@ -204,9 +209,32 @@ onMounted(async () => {
   // Iniciar listener de pedidos se necessário
   ordersStore.startOrdersListener();
 
-  // Aguarda um pouco para os dados carregarem
+  // Aguarda os dados carregarem; fallback: se veio do MP sem query (link "Voltar") e há pedido pago recente, limpa carrinho
   setTimeout(() => {
     loading.value = false;
+    const hadPendingReturn = sessionStorage.getItem('pendingPaymentReturn');
+    if (hadPendingReturn && !cameFromPayment) {
+      const twoMinutesAgo = Date.now() - 2 * 60 * 1000;
+      const hasRecentPaidOrder = ordersStore.orders
+        .filter((o) => o.userId === authStore.userId)
+        .some(
+          (o) =>
+            (o.paid === true || o.paymentStatus === 'approved') &&
+            o.createdAt &&
+            typeof o.createdAt.toMillis === 'function' &&
+            o.createdAt.toMillis() > twoMinutesAgo
+        );
+      if (hasRecentPaidOrder) {
+        productsStore.clearCart();
+        sessionStorage.removeItem('pendingPaymentReturn');
+        $q.notify({
+          message: 'Pagamento aprovado! Seu pedido aparecerá abaixo.',
+          color: 'positive',
+          icon: 'check_circle',
+          position: 'top'
+        });
+      }
+    }
 
     // Rolar para o pedido selecionado se existir
     if (highlightedId.value) {

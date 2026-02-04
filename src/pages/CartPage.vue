@@ -925,6 +925,7 @@ const submitOrder = async () => {
 
         if (preferenceResult.data && preferenceResult.data.init_point) {
           loading.value = false;
+          sessionStorage.setItem('pendingPaymentReturn', String(Date.now()));
           // Redirect to Mercado Pago Checkout Pro (cart is cleared only after payment success on OrdersPage)
           window.location.href = preferenceResult.data.init_point;
         } else {

@@ -237,14 +237,20 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
                         const orderData = pendingOrderDoc.data();
                         console.log('Found pending order data for ID:', pendingOrderId);
 
-                        // Idempotency Check: Check if order already exists for this payment
-                        const existingOrderSnapshot = await admin.firestore().collection('orders')
+                        // Idempotency: avoid duplicate orders (MP may send multiple webhooks for same payment)
+                        const existingByPaymentId = await admin.firestore().collection('orders')
                             .where('mercadopagoReference', '==', String(id))
                             .limit(1)
                             .get();
+                        const existingByPendingId = await admin.firestore().collection('orders')
+                            .where('originalPendingOrderId', '==', pendingOrderId)
+                            .limit(1)
+                            .get();
 
-                        if (!existingOrderSnapshot.empty) {
-                            console.log('Order already created for this payment. Skipping.');
+                        if (!existingByPaymentId.empty) {
+                            console.log('Order already created for this payment id. Skipping.');
+                        } else if (!existingByPendingId.empty) {
+                            console.log('Order already created for this pending order id. Skipping.');
                         } else {
                             // Create the REAL order in Firestore
                             const orderDoc = {
