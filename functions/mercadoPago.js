@@ -270,7 +270,6 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
                     } else {
                         console.warn(`Pending order document ${pendingOrderId} not found!`);
                     }
-                }
             } else if (status === 'approved' && !pendingOrderId) {
                 console.warn('Payment approved but no external_reference, cannot link to pending order.');
             }
