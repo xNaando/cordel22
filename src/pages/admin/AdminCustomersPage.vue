@@ -94,43 +94,121 @@
 
     <!-- Dialog Adicionar/Editar -->
     <q-dialog v-model="showFormDialog" persistent backdrop-filter="blur(4px)">
-      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 420px'">
-        <q-card-section>
-          <div class="text-h5 text-gold text-weight-bold">{{ isEditing ? 'Editar Cliente' : 'Novo Cliente' }}</div>
+      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 500px'">
+        <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
+          <div class="text-h6 text-gold">{{ isEditing ? 'Editar Cliente' : 'Novo Cliente' }}</div>
         </q-card-section>
-        <q-card-section class="q-pt-none q-gutter-md">
-          <q-input
-            v-model="form.name"
-            label="Nome Completo"
-            outlined dark color="gold" label-color="gold"
-            class="input-premium"
-          >
-            <template #prepend><q-icon name="person" color="gold" /></template>
-          </q-input>
-          <q-input
-            v-model="form.phone"
-            label="Telefone / WhatsApp"
-            outlined dark color="gold" label-color="gold"
-            class="input-premium"
-            mask="(##) #####-####"
-          >
-            <template #prepend><q-icon name="phone" color="gold" /></template>
-          </q-input>
-          <q-input
-            v-model="form.address"
-            label="Endereço"
-            outlined dark color="gold" label-color="gold"
-            class="input-premium"
-            type="textarea"
-            rows="2"
-          >
-            <template #prepend><q-icon name="place" color="gold" /></template>
-          </q-input>
-        </q-card-section>
-        <q-card-actions align="right" class="q-pb-md q-pr-md">
-          <q-btn flat label="Cancelar" color="white" v-close-popup />
-          <q-btn push :label="isEditing ? 'Salvar' : 'Cadastrar'" color="gold" text-color="dark" :loading="saving" @click="submitForm" />
-        </q-card-actions>
+
+        <q-form @submit="submitForm">
+          <q-card-section>
+            <div class="row q-col-gutter-md">
+              <div class="col-12">
+                <q-input
+                  v-model="form.name"
+                  label="Nome Completo"
+                  outlined dark dense color="gold" label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']"
+                >
+                  <template #prepend><q-icon name="person" color="gold" /></template>
+                </q-input>
+              </div>
+              <div class="col-12">
+                <q-input
+                  v-model="form.phone"
+                  label="Telefone / WhatsApp"
+                  outlined dark dense color="gold" label-color="gold"
+                  mask="(##) #####-####"
+                  :rules="[val => !!val || 'Obrigatório']"
+                >
+                  <template #prepend><q-icon name="phone" color="gold" /></template>
+                </q-input>
+              </div>
+
+              <div class="col-12">
+                <q-input
+                  v-model="form.email"
+                  label="Email (para pagamento online)"
+                  outlined dark dense color="gold" label-color="gold"
+                  type="email"
+                >
+                  <template #prepend><q-icon name="email" color="gold" /></template>
+                </q-input>
+              </div>
+
+              <div class="col-12 text-subtitle2 text-gold text-weight-bold q-mt-sm">Endereço</div>
+
+              <div class="col-12 col-md-6">
+                <q-input
+                  v-model="form.cep"
+                  label="CEP"
+                  outlined dark dense color="gold" label-color="gold"
+                  mask="#####-###" unmasked-value
+                  :rules="[val => !val || val.length === 8 || 'Inválido']"
+                >
+                  <template #prepend><q-icon name="pin_drop" color="gold" /></template>
+                  <template #append>
+                    <q-btn flat dense round icon="search" color="gold" :loading="searchingCep" @click.stop="fetchCep" />
+                  </template>
+                </q-input>
+              </div>
+              <div class="col-12 col-md-6">
+                <q-input
+                  v-model="form.number"
+                  label="Número"
+                  outlined dark dense color="gold" label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']"
+                />
+              </div>
+
+              <div class="col-12">
+                <q-input
+                  v-model="form.street"
+                  label="Rua"
+                  outlined dark dense color="gold" label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']"
+                />
+              </div>
+              <div class="col-12">
+                <q-input
+                  v-model="form.neighborhood"
+                  label="Bairro"
+                  outlined dark dense color="gold" label-color="gold"
+                  :rules="[val => !!val || 'Obrigatório']"
+                />
+              </div>
+
+              <div class="col-12">
+                <q-input
+                  v-model="form.complement"
+                  label="Complemento / Referência"
+                  outlined dark dense color="gold" label-color="gold"
+                />
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="right" class="q-pa-md q-gutter-x-sm">
+            <q-btn
+              push
+              label="Voltar"
+              v-close-popup
+              :disable="saving"
+              class="shadow-3"
+              color="white"
+              text-color="dark"
+            />
+            <q-btn
+              type="submit"
+              :label="isEditing ? 'Salvar' : 'Cadastrar'"
+              :loading="saving"
+              :disable="saving"
+              push
+              color="gold"
+              text-color="white"
+              class="shadow-3 btn-gold text-weight-bold"
+            />
+          </q-card-actions>
+        </q-form>
       </q-card>
     </q-dialog>
 
@@ -218,6 +296,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import axios from 'axios';
 import { db } from 'src/boot/firebase';
 
 const $q = useQuasar();
@@ -226,11 +305,32 @@ interface Customer {
   id: string;
   name: string;
   phone: string;
+  email?: string;
+  cep?: string;
+  number?: string;
+  street?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+  complement?: string;
   address: string;
   totalOrders: number;
   totalSpent: number;
   firstOrderAt: Timestamp | null;
   lastOrderAt: Timestamp | null;
+}
+
+interface CustomerForm {
+  name: string;
+  phone: string;
+  email: string;
+  cep: string;
+  number: string;
+  street: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  complement: string;
 }
 
 const customers = ref<Customer[]>([]);
@@ -239,6 +339,7 @@ const loading = ref(false);
 const loadingOrders = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
+const searchingCep = ref(false);
 const search = ref('');
 
 const showFormDialog = ref(false);
@@ -248,7 +349,28 @@ const isEditing = ref(false);
 
 const selectedCustomer = ref<Customer | null>(null);
 const customerToDelete = ref<Customer | null>(null);
-const form = ref({ name: '', phone: '', address: '' });
+const form = ref<CustomerForm>({
+  name: '',
+  phone: '',
+  email: '',
+  cep: '',
+  number: '',
+  street: '',
+  neighborhood: '',
+  city: '',
+  state: '',
+  complement: ''
+});
+
+const buildAddress = (payload: CustomerForm) => {
+  const parts = [] as string[];
+  if (payload.street) parts.push(`${payload.street}${payload.number ? ", " + payload.number : ''}`);
+  if (payload.neighborhood) parts.push(payload.neighborhood);
+  const cityState = [payload.city, payload.state].filter(Boolean).join(' - ');
+  if (cityState) parts.push(cityState);
+  if (payload.complement) parts.push(payload.complement);
+  return parts.filter(Boolean).join(' · ');
+};
 
 const filteredCustomers = computed(() => {
   if (!search.value.trim()) return customers.value;
@@ -274,20 +396,55 @@ const loadCustomers = async () => {
 const openAdd = () => {
   isEditing.value = false;
   selectedCustomer.value = null;
-  form.value = { name: '', phone: '', address: '' };
+  form.value = { name: '', phone: '', email: '', cep: '', number: '', street: '', neighborhood: '', city: '', state: '', complement: '' };
   showFormDialog.value = true;
 };
 
 const openEdit = (customer: Customer) => {
   isEditing.value = true;
   selectedCustomer.value = customer;
-  form.value = { name: customer.name, phone: customer.phone, address: customer.address };
+  form.value = {
+    name: customer.name,
+    phone: customer.phone,
+    email: customer.email || '',
+    cep: customer.cep || '',
+    number: customer.number || '',
+    street: customer.street || '',
+    neighborhood: customer.neighborhood || '',
+    city: customer.city || '',
+    state: customer.state || '',
+    complement: customer.complement || ''
+  };
   showFormDialog.value = true;
 };
 
+const fetchCep = async () => {
+  if (!form.value.cep || form.value.cep.length !== 8) {
+    $q.notify({ message: 'Digite um CEP válido', color: 'warning', position: 'bottom' });
+    return;
+  }
+
+  searchingCep.value = true;
+  try {
+    const { data } = await axios.get(`https://viacep.com.br/ws/${form.value.cep}/json/`);
+    if (data.erro) {
+      $q.notify({ message: 'CEP não encontrado', color: 'negative', position: 'bottom' });
+    } else {
+      form.value.street = data.logradouro || form.value.street;
+      form.value.neighborhood = data.bairro || form.value.neighborhood;
+      form.value.city = data.localidade || form.value.city;
+      form.value.state = data.uf || form.value.state;
+    }
+  } catch (error) {
+    $q.notify({ message: 'Erro ao buscar CEP', color: 'negative', position: 'bottom' });
+  } finally {
+    searchingCep.value = false;
+  }
+};
+
 const submitForm = async () => {
-  if (!form.value.name.trim() || !form.value.phone.trim()) {
-    $q.notify({ message: 'Nome e telefone são obrigatórios', color: 'warning', position: 'bottom' });
+  if (!form.value.name.trim() || !form.value.phone.trim() || !form.value.street.trim() || !form.value.number.trim() || !form.value.neighborhood.trim()) {
+    $q.notify({ message: 'Preencha nome, telefone e endereço completo', color: 'warning', position: 'bottom' });
     return;
   }
 
@@ -296,19 +453,37 @@ const submitForm = async () => {
     const phoneDigits = form.value.phone.replace(/\D/g, '');
 
     if (isEditing.value && selectedCustomer.value) {
+      const address = buildAddress(form.value);
       await updateDoc(doc(db, 'customers', selectedCustomer.value.id), {
         name: form.value.name,
         phone: form.value.phone,
-        address: form.value.address
+        email: form.value.email,
+        cep: form.value.cep,
+        number: form.value.number,
+        street: form.value.street,
+        neighborhood: form.value.neighborhood,
+        city: form.value.city,
+        state: form.value.state,
+        complement: form.value.complement,
+        address
       });
       const idx = customers.value.findIndex(c => c.id === selectedCustomer.value!.id);
-      if (idx !== -1) customers.value[idx] = { ...customers.value[idx], ...form.value };
+      if (idx !== -1) customers.value[idx] = { ...customers.value[idx], ...form.value, address } as Customer;
       $q.notify({ message: 'Cliente atualizado!', color: 'positive', icon: 'check_circle', position: 'bottom' });
     } else {
+      const address = buildAddress(form.value);
       const newCustomer: any = {
         name: form.value.name,
         phone: form.value.phone,
-        address: form.value.address,
+        email: form.value.email,
+        cep: form.value.cep,
+        number: form.value.number,
+        street: form.value.street,
+        neighborhood: form.value.neighborhood,
+        city: form.value.city,
+        state: form.value.state,
+        complement: form.value.complement,
+        address,
         totalOrders: 0,
         totalSpent: 0,
         firstOrderAt: null,
