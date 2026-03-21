@@ -951,6 +951,13 @@ exports.mercadoPagoWebhook = onRequest({
                             name: orderData.customerName,
                             phone: orderData.customerPhone,
                             address: orderData.customerAddress,
+                            cep: orderData.customerCep || '',
+                            street: orderData.customerStreet || '',
+                            number: orderData.customerNumber || '',
+                            neighborhood: orderData.customerNeighborhood || '',
+                            city: orderData.customerCity || '',
+                            state: orderData.customerState || '',
+                            complement: orderData.customerComplement || '',
                             email: fallbackEmail,
                             total: finalCalculatedTotal,
                             orderId: orderRef.id
@@ -965,11 +972,21 @@ exports.mercadoPagoWebhook = onRequest({
                         if (phoneDigits) {
                             const customerRef = admin.firestore().collection('customers').doc(phoneDigits);
                             const customerDoc = await customerRef.get();
+                            const addressFields = {
+                                address: customerUpsertData.address,
+                                cep: customerUpsertData.cep,
+                                street: customerUpsertData.street,
+                                number: customerUpsertData.number,
+                                neighborhood: customerUpsertData.neighborhood,
+                                city: customerUpsertData.city,
+                                state: customerUpsertData.state,
+                                complement: customerUpsertData.complement,
+                            };
                             if (customerDoc.exists) {
                                 await customerRef.update({
                                     name: customerUpsertData.name,
-                                    address: customerUpsertData.address,
                                     email: customerUpsertData.email,
+                                    ...addressFields,
                                     totalOrders: admin.firestore.FieldValue.increment(1),
                                     totalSpent: admin.firestore.FieldValue.increment(customerUpsertData.total),
                                     lastOrderAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -979,8 +996,8 @@ exports.mercadoPagoWebhook = onRequest({
                                 await customerRef.set({
                                     name: customerUpsertData.name,
                                     phone: customerUpsertData.phone,
-                                    address: customerUpsertData.address,
                                     email: customerUpsertData.email,
+                                    ...addressFields,
                                     totalOrders: 1,
                                     totalSpent: customerUpsertData.total,
                                     firstOrderAt: admin.firestore.FieldValue.serverTimestamp(),

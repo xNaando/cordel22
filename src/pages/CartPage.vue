@@ -951,6 +951,13 @@ const submitOrder = async () => {
            customerName: customerName.value,
            customerPhone: customerPhone.value,
            customerAddress: formattedAddress,
+           customerCep: addressCep.value || '',
+           customerStreet: addressStreet.value || '',
+           customerNumber: addressNumber.value || '',
+           customerNeighborhood: addressNeighborhood.value || '',
+           customerCity: addressCity.value || '',
+           customerState: addressState.value || '',
+           customerComplement: addressComplement.value || '',
            // Store ONLY IDs - backend will validate and fetch real names/prices from database
            items: cart.value.map(item => ({
              id: item.product.id, // Only ID
