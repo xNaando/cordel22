@@ -234,7 +234,8 @@ exports.createOrder = onCall({
                     id: item.id,
                     productName: productData.name,
                     quantity: item.quantity,
-                    price: realProductPrice, // Usar preço real
+                    price: realProductPrice,
+                    observation: item.observation || '',
                     selectedAddons: validatedAddons
                 });
             } else {
@@ -242,7 +243,8 @@ exports.createOrder = onCall({
                     id: item.id,
                     productName: productData.name,
                     quantity: item.quantity,
-                    price: realProductPrice, // Usar preço real
+                    price: realProductPrice,
+                    observation: item.observation || '',
                     selectedAddons: []
                 });
             }
@@ -876,9 +878,10 @@ exports.mercadoPagoWebhook = onRequest({
 
                             validatedItems.push({
                                 id: item.id,
-                                productName: productData.name, // Nome real do banco
+                                productName: productData.name,
                                 quantity: item.quantity,
-                                price: realProductPrice, // Preço real do banco
+                                price: realProductPrice,
+                                observation: item.observation || '',
                                 selectedAddons: validatedAddons
                             });
                         }

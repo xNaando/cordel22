@@ -4,19 +4,26 @@
       <div class="container">
         <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
           <h1 class="text-h3 text-weight-bold text-gold text-shadow q-my-none">Clientes</h1>
-          <div class="row q-gutter-sm">
+          <div :class="$q.screen.xs ? 'column items-center q-gutter-y-sm full-width' : 'row items-center q-gutter-sm'">
             <q-input
               v-model="search"
               placeholder="Buscar por nome ou telefone..."
               outlined dark dense
               color="gold" label-color="gold"
-              style="min-width: 260px"
+              :style="$q.screen.xs ? 'width: 100%' : 'min-width: 260px'"
             >
               <template #prepend><q-icon name="search" color="gold" /></template>
               <template #append>
                 <q-icon v-if="search" name="close" color="gold" class="cursor-pointer" @click="search = ''" />
               </template>
             </q-input>
+            <q-btn
+              class="btn-gold"
+              icon="person_add"
+              label="Novo Cliente"
+              :class="$q.screen.xs ? 'full-width' : ''"
+              @click="openAdd"
+            />
           </div>
         </div>
       </div>
@@ -32,7 +39,7 @@
       <div v-else-if="filteredCustomers.length === 0" class="column items-center q-py-xl text-white-70">
         <q-icon name="people_outline" size="80px" color="gold" class="q-mb-md opacity-50" />
         <div class="text-h6">Nenhum cliente encontrado</div>
-        <div class="text-caption">Os clientes aparecem automaticamente após realizarem um pagamento</div>
+        <div class="text-caption">Cadastre manualmente ou aguarde um pagamento ser realizado</div>
       </div>
 
       <!-- Cards -->
@@ -48,7 +55,7 @@
                     <q-icon name="phone" size="12px" class="q-mr-xs" />{{ customer.phone }}
                   </div>
                   <div class="text-caption text-white-70 ellipsis">
-                    <q-icon name="place" size="12px" class="q-mr-xs" />{{ customer.address }}
+                    <q-icon name="place" size="12px" class="q-mr-xs" />{{ customer.address || '—' }}
                   </div>
                 </div>
               </div>
@@ -85,26 +92,44 @@
       </div>
     </div>
 
-    <!-- Dialog Editar -->
-    <q-dialog v-model="showEditDialog" persistent backdrop-filter="blur(4px)">
+    <!-- Dialog Adicionar/Editar -->
+    <q-dialog v-model="showFormDialog" persistent backdrop-filter="blur(4px)">
       <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 420px'">
         <q-card-section>
-          <div class="text-h5 text-gold text-weight-bold">Editar Cliente</div>
+          <div class="text-h5 text-gold text-weight-bold">{{ isEditing ? 'Editar Cliente' : 'Novo Cliente' }}</div>
         </q-card-section>
         <q-card-section class="q-pt-none q-gutter-md">
-          <q-input v-model="editForm.name" label="Nome Completo" outlined dark color="gold" label-color="gold" class="input-premium">
+          <q-input
+            v-model="form.name"
+            label="Nome Completo"
+            outlined dark color="gold" label-color="gold"
+            class="input-premium"
+          >
             <template #prepend><q-icon name="person" color="gold" /></template>
           </q-input>
-          <q-input v-model="editForm.phone" label="Telefone" outlined dark color="gold" label-color="gold" class="input-premium" mask="(##) #####-####">
+          <q-input
+            v-model="form.phone"
+            label="Telefone / WhatsApp"
+            outlined dark color="gold" label-color="gold"
+            class="input-premium"
+            mask="(##) #####-####"
+          >
             <template #prepend><q-icon name="phone" color="gold" /></template>
           </q-input>
-          <q-input v-model="editForm.address" label="Endereço" outlined dark color="gold" label-color="gold" class="input-premium" type="textarea" rows="2">
+          <q-input
+            v-model="form.address"
+            label="Endereço"
+            outlined dark color="gold" label-color="gold"
+            class="input-premium"
+            type="textarea"
+            rows="2"
+          >
             <template #prepend><q-icon name="place" color="gold" /></template>
           </q-input>
         </q-card-section>
         <q-card-actions align="right" class="q-pb-md q-pr-md">
           <q-btn flat label="Cancelar" color="white" v-close-popup />
-          <q-btn push label="Salvar" color="gold" text-color="dark" :loading="saving" @click="saveEdit" />
+          <q-btn push :label="isEditing ? 'Salvar' : 'Cadastrar'" color="gold" text-color="dark" :loading="saving" @click="submitForm" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -132,7 +157,9 @@
         <q-card-section class="row items-center border-bottom-secondary q-py-md">
           <div>
             <div class="text-h5 text-gold text-weight-bold">{{ selectedCustomer?.name }}</div>
-            <div class="text-caption text-white-70">{{ selectedCustomer?.phone }} · {{ selectedCustomer?.totalOrders }} pedidos · {{ formatCurrency(selectedCustomer?.totalSpent) }} total</div>
+            <div class="text-caption text-white-70">
+              {{ selectedCustomer?.phone }} · {{ selectedCustomer?.totalOrders }} pedidos · {{ formatCurrency(selectedCustomer?.totalSpent) }} total
+            </div>
           </div>
           <q-space />
           <q-btn icon="close" flat round dense color="white" v-close-popup />
@@ -190,7 +217,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useQuasar } from 'quasar';
-import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, Timestamp } from 'firebase/firestore';
 import { db } from 'src/boot/firebase';
 
 const $q = useQuasar();
@@ -214,13 +241,14 @@ const saving = ref(false);
 const deleting = ref(false);
 const search = ref('');
 
-const showEditDialog = ref(false);
+const showFormDialog = ref(false);
 const showDeleteDialog = ref(false);
 const showOrdersDialog = ref(false);
+const isEditing = ref(false);
 
 const selectedCustomer = ref<Customer | null>(null);
 const customerToDelete = ref<Customer | null>(null);
-const editForm = ref({ name: '', phone: '', address: '' });
+const form = ref({ name: '', phone: '', address: '' });
 
 const filteredCustomers = computed(() => {
   if (!search.value.trim()) return customers.value;
@@ -235,34 +263,65 @@ const loadCustomers = async () => {
   try {
     const snap = await getDocs(query(collection(db, 'customers'), orderBy('lastOrderAt', 'desc')));
     customers.value = snap.docs.map(d => ({ id: d.id, ...d.data() } as Customer));
+  } catch {
+    // Se não há clientes ainda, sem erro
+    customers.value = [];
   } finally {
     loading.value = false;
   }
 };
 
-const openEdit = (customer: Customer) => {
-  selectedCustomer.value = customer;
-  editForm.value = { name: customer.name, phone: customer.phone, address: customer.address };
-  showEditDialog.value = true;
+const openAdd = () => {
+  isEditing.value = false;
+  selectedCustomer.value = null;
+  form.value = { name: '', phone: '', address: '' };
+  showFormDialog.value = true;
 };
 
-const saveEdit = async () => {
-  if (!selectedCustomer.value) return;
+const openEdit = (customer: Customer) => {
+  isEditing.value = true;
+  selectedCustomer.value = customer;
+  form.value = { name: customer.name, phone: customer.phone, address: customer.address };
+  showFormDialog.value = true;
+};
+
+const submitForm = async () => {
+  if (!form.value.name.trim() || !form.value.phone.trim()) {
+    $q.notify({ message: 'Nome e telefone são obrigatórios', color: 'warning', position: 'bottom' });
+    return;
+  }
+
   saving.value = true;
   try {
-    await updateDoc(doc(db, 'customers', selectedCustomer.value.id), {
-      name: editForm.value.name,
-      phone: editForm.value.phone,
-      address: editForm.value.address
-    });
-    const idx = customers.value.findIndex(c => c.id === selectedCustomer.value!.id);
-    if (idx !== -1) {
-      customers.value[idx] = { ...customers.value[idx], ...editForm.value };
+    const phoneDigits = form.value.phone.replace(/\D/g, '');
+
+    if (isEditing.value && selectedCustomer.value) {
+      await updateDoc(doc(db, 'customers', selectedCustomer.value.id), {
+        name: form.value.name,
+        phone: form.value.phone,
+        address: form.value.address
+      });
+      const idx = customers.value.findIndex(c => c.id === selectedCustomer.value!.id);
+      if (idx !== -1) customers.value[idx] = { ...customers.value[idx], ...form.value };
+      $q.notify({ message: 'Cliente atualizado!', color: 'positive', icon: 'check_circle', position: 'bottom' });
+    } else {
+      const newCustomer: any = {
+        name: form.value.name,
+        phone: form.value.phone,
+        address: form.value.address,
+        totalOrders: 0,
+        totalSpent: 0,
+        firstOrderAt: null,
+        lastOrderAt: null,
+        createdAt: new Date()
+      };
+      await setDoc(doc(db, 'customers', phoneDigits), newCustomer);
+      customers.value.unshift({ id: phoneDigits, ...newCustomer });
+      $q.notify({ message: 'Cliente cadastrado!', color: 'positive', icon: 'check_circle', position: 'bottom' });
     }
-    showEditDialog.value = false;
-    $q.notify({ message: 'Cliente atualizado!', color: 'positive', icon: 'check_circle', position: 'bottom' });
+    showFormDialog.value = false;
   } catch {
-    $q.notify({ message: 'Erro ao salvar', color: 'negative', position: 'bottom' });
+    $q.notify({ message: 'Erro ao salvar cliente', color: 'negative', position: 'bottom' });
   } finally {
     saving.value = false;
   }
@@ -311,12 +370,12 @@ const formatCurrency = (value: number = 0) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 const formatDate = (ts: Timestamp | null) => {
-  if (!ts) return '-';
+  if (!ts) return '—';
   return ts.toDate().toLocaleDateString('pt-BR');
 };
 
 const formatFullDate = (ts: Timestamp | null) => {
-  if (!ts) return '-';
+  if (!ts) return '—';
   return ts.toDate().toLocaleString('pt-BR');
 };
 
@@ -340,15 +399,24 @@ onMounted(loadCustomers);
 </script>
 
 <style scoped lang="scss">
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
 .customer-card {
-  border-radius: 16px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s;
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(241, 194, 7, 0.15);
+    transform: translateY(-4px);
+    box-shadow: 0 4px 15px rgba(241, 194, 7, 0.2);
   }
 }
+
 .border-bottom-secondary {
   border-bottom: 1px solid rgba(241, 194, 7, 0.3);
+}
+
+.input-premium {
+  font-size: 1.1em;
 }
 </style>
