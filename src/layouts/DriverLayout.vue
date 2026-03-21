@@ -1,13 +1,16 @@
 <template>
   <q-layout view="hHh lpR fFf" class="driver-layout-bg">
-    <q-header elevated class="glass-header text-white">
+    <q-header elevated class="text-white" style="background: #3a1e34; border-bottom: 2px solid #f1c207;">
       <q-toolbar>
         <q-toolbar-title class="row items-center">
-          <img src="/images/logo.png" style="height: 50px;" class="q-mr-sm">
-          <span class="text-weight-bold text-gold text-shadow">Motoqueiros Cordel Açai</span>
+          <div class="bg-white rounded-borders q-mr-sm flex flex-center" style="border-radius: 50%; border: 2px solid #2c1137; width: 56px; height: 56px; overflow: hidden;">
+              <img src="/images/logo.png" style="width: 100%; height: 100%; object-fit: contain; transform: scale(1.5);">
+          </div>
+          <span v-if="isMobile" class="text-weight-bold text-secondary text-shadow">Motoqueiros</span>
+          <span v-else class="text-weight-bold text-secondary text-shadow">Motoqueiros Cordel Luzia</span>
         </q-toolbar-title>
 
-        <q-btn v-if="authStore.isAuthenticated" flat round icon="logout" color="gold" @click="handleLogout" />
+        <q-btn v-if="authStore.isAuthenticated" flat round icon="logout" color="secondary" @click="handleLogout" />
       </q-toolbar>
     </q-header>
 
@@ -22,15 +25,18 @@
 import { useAuthStore } from 'src/stores/authStore';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
+import { computed } from 'vue';
 
 const authStore = useAuthStore();
 const router = useRouter();
 const $q = useQuasar();
 
+const isMobile = computed(() => $q.screen.lt.sm);
+
 const handleLogout = async () => {
   const result = await authStore.logout();
   if (result.success) {
-    $q.notify({ message: 'Até logo!', color: 'gold', textColor: 'dark', classes: 'glass-positive' });
+    $q.notify({ message: 'Até logo!', color: 'secondary', textColor: 'white', classes: 'glass-positive' });
     router.push('/driver/login');
   }
 };
@@ -38,20 +44,20 @@ const handleLogout = async () => {
 
 <style scoped lang="scss">
 .driver-layout-bg {
-    background: #1a0b2e; /* Fallback */
-    background-image: url('/images/fundo.png');
+    background: transparent; /* Fallback */
+    /* background-image: url('/images/fundo.png'); */
+    background-color: transparent;
     background-size: cover;
     background-attachment: fixed;
 }
 
 .glass-header {
-    background: rgba(44, 17, 55, 0.95);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(241, 194, 7, 0.3);
+    background: transparent;
+    border-bottom: 2px solid #2c1137;
 }
 
 .text-gold {
-    color: #f1c207 !important;
+    color: #2c1137 !important;
 }
 
 .text-shadow {

@@ -6,13 +6,40 @@ import { getStorage } from 'firebase/storage';
 import { getFunctions } from 'firebase/functions';
 
 // Your web app's Firebase configuration
+// Usa variáveis de ambiente para maior segurança
+// Configure as variáveis no arquivo .env (veja .env.example)
+
+// Obter variáveis de ambiente
+const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
+const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+const storageBucket = import.meta.env.VITE_FIREBASE_STORAGE_BUCKET;
+const messagingSenderId = import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID;
+const appId = import.meta.env.VITE_FIREBASE_APP_ID;
+
+// Validação de configuração obrigatória
+const missingVars: string[] = [];
+if (!apiKey) missingVars.push('VITE_FIREBASE_API_KEY');
+if (!authDomain) missingVars.push('VITE_FIREBASE_AUTH_DOMAIN');
+if (!projectId) missingVars.push('VITE_FIREBASE_PROJECT_ID');
+if (!storageBucket) missingVars.push('VITE_FIREBASE_STORAGE_BUCKET');
+if (!messagingSenderId) missingVars.push('VITE_FIREBASE_MESSAGING_SENDER_ID');
+if (!appId) missingVars.push('VITE_FIREBASE_APP_ID');
+
+if (missingVars.length > 0) {
+  console.error('⚠️ Firebase configuration is missing the following environment variables:');
+  missingVars.forEach(v => console.error(`   - ${v}`));
+  console.error('Please check your .env file and ensure all required variables are set.');
+  throw new Error(`Missing Firebase configuration: ${missingVars.join(', ')}`);
+}
+
 const firebaseConfig = {
-    apiKey: "AIzaSyB8z25yWG0M2IWcvNfDPpy5oi_ENWPs9s8",
-    authDomain: "cordel-luzia-acai.firebaseapp.com",
-    projectId: "cordel-luzia-acai",
-    storageBucket: "cordel-luzia-acai.firebasestorage.app",
-    messagingSenderId: "570465321750",
-    appId: "1:570465321750:web:54c86237a1b872a6e50637"
+  apiKey,
+  authDomain,
+  projectId,
+  storageBucket,
+  messagingSenderId,
+  appId
 };
 
 // Initialize Firebase

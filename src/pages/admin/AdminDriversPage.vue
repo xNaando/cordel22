@@ -40,8 +40,22 @@
             </q-card-section>
             <q-separator color="gold" style="opacity: 0.3" />
             <q-card-actions align="right">
-              <q-btn flat class="text-gold" label="Editar" @click="editDriver(driver)" />
-              <q-btn flat color="negative" label="Excluir" @click="confirmDelete(driver)" />
+              <q-btn
+                label="Editar"
+                @click="editDriver(driver)"
+                color="gold"
+                text-color="white"
+                class="btn-gold text-weight-bold q-mr-sm"
+                push
+              />
+              <q-btn
+                label="Excluir"
+                @click="confirmDelete(driver)"
+                color="negative"
+                text-color="white"
+                class="text-weight-bold"
+                push
+              />
             </q-card-actions>
           </q-card>
         </div>
@@ -59,18 +73,20 @@
           <q-input
             v-model="form.name"
             label="Nome Completo"
-            filled
+            outlined
             dark
-            color="gold" label-color="gold"
+            color="gold"
+            label-color="gold"
             class="q-mb-md input-premium"
             autofocus
           />
           <q-input
             v-model="form.email"
             label="Email"
-            filled
+            outlined
             dark
-            color="gold" label-color="gold"
+            color="gold"
+            label-color="gold"
             class="q-mb-md input-premium"
             :disable="isEditing"
           />
@@ -79,25 +95,34 @@
             v-model="form.password"
             label="Senha Inicial"
             type="password"
-            filled
+            outlined
             dark
-            color="gold" label-color="gold"
+            color="gold"
+            label-color="gold"
             class="q-mb-md input-premium"
           />
           <q-input
             v-model="form.phone"
             label="Telefone"
-            filled
+            outlined
             dark
-            color="gold" label-color="gold"
+            color="gold"
+            label-color="gold"
             mask="(##) #####-####"
             class="input-premium"
           />
         </q-card-section>
 
-        <q-card-actions align="right" class="text-primary q-pa-md">
+        <q-card-actions align="right" class="q-pa-md">
           <q-btn push label="Voltar" class="shadow-3" color="white" text-color="dark" v-close-popup @click="resetForm" />
-          <q-btn push :label="isEditing ? 'Salvar' : 'Criar'" @click="handleSave" color="positive" text-color="white" class="shadow-3" />
+          <q-btn
+            push
+            :label="isEditing ? 'Salvar' : 'Criar'"
+            @click="handleSave"
+            color="gold"
+            text-color="white"
+            class="shadow-3 btn-gold text-weight-bold"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -292,31 +317,14 @@ onUnmounted(() => {
     font-size: 1.1em;
 }
 
-/* Override Quasar inputs for consistent premium dark look - FORCE NO HOVER/FOCUS CHANGE */
-:deep(.q-field--filled .q-field__control) {
-    background: #1F0C27 !important;
-}
-
-/* Remove Quasar's default hover overlay */
-:deep(.q-field--filled .q-field__control:before) {
-    background: transparent !important;
-    opacity: 0 !important;
-}
-
-/* Ensure background stays solid on hover/focus */
-:deep(.q-field--filled .q-field__control:hover),
-:deep(.q-field--filled.q-field--focused .q-field__control) {
-    background: #1F0C27 !important;
-}
-
 /* Fix Chrome Autofill White Background - Robust Hack */
 :deep(input:-webkit-autofill),
 :deep(input:-webkit-autofill:hover),
 :deep(input:-webkit-autofill:focus),
 :deep(input:-webkit-autofill:active) {
     /* Match the solid background color above exactly */
-    -webkit-box-shadow: 0 0 0 1000px #1F0C27 inset !important;
-    -webkit-text-fill-color: #f1c207 !important;
+    -webkit-box-shadow: 0 0 0 1000px #000000 inset !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     caret-color: #f1c207 !important;
     transition: background-color 5000s ease-in-out 0s;
 }

@@ -29,5 +29,17 @@ yarn-error.log*
 *.njsproj
 *.sln
 
-# local .env files
-.env.local*
+# Firebase cache
+.firebase/
+
+# Service Account Keys (NUNCA commitar!)
+serviceAccountKey.json
+**/serviceAccountKey.json
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!firebase.json
+!firestore.indexes.json
+!firestore.rules
+!storage.rules

@@ -17,10 +17,20 @@
 
       <!-- Categories Grid -->
       <div v-else class="row q-col-gutter-md">
-        <div v-for="category in categories" :key="category.id" class="col-6 col-sm-6 col-md-4 col-lg-3">
-          <q-card class="category-card glass-purple border-gold">
+        <div
+          v-for="(category, index) in sortedCategories"
+          :key="category.id"
+          class="col-6 col-sm-6 col-md-4 col-lg-3"
+          draggable="true"
+          @dragstart="onDragStart($event, index)"
+          @dragover.prevent="onDragOver($event, index)"
+          @drop="onDrop($event, index)"
+          @dragend="onDragEnd"
+          :class="{ 'dragging': draggedIndex === index }"
+        >
+          <q-card class="category-card glass-purple border-gold" style="cursor: move;">
             <q-img :src="category.image" :ratio="1">
-              <div class="absolute-bottom row items-center justify-between q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
+              <div class="absolute-bottom row items-center justify-between q-pa-sm" style="background: #000000">
                 <div class="text-subtitle2 text-gold text-weight-bold col-grow">{{ category.name }}</div>
                 <div class="row q-gutter-x-xs navbar-actions items-center">
                     <q-toggle
@@ -72,37 +82,47 @@
 
               <!-- Image Upload -->
               <div class="col-12">
-                <p class="text-subtitle2 q-mb-sm text-white">Imagem da Categoria</p>
-                <div v-if="form.image" class="q-mb-sm text-center">
-                  <q-avatar size="100px" rounded class="border-gold">
-                    <img :src="form.image" style="object-fit: cover;">
-                  </q-avatar>
-                  <div class="q-mt-xs">
-                    <q-btn flat size="sm" color="negative" label="Remover" @click="form.image = ''" />
-                  </div>
+                <div class="text-subtitle2 text-gold q-mb-sm">Imagem da Categoria</div>
+                <div class="row items-start q-col-gutter-md">
+                    <div class="col-12 col-sm-4" v-if="form.image">
+                         <q-img :src="form.image" class="rounded-borders border-gold shadow-3" style="height: 140px; width: 100%; object-fit: cover;">
+                            <div class="absolute-top-right">
+                                <q-btn round dense color="negative" icon="delete" size="sm" @click="form.image = ''">
+                                    <q-tooltip>Remover</q-tooltip>
+                                </q-btn>
+                            </div>
+                         </q-img>
+                    </div>
+                    <div class="col-12" :class="form.image ? 'col-sm-8' : ''">
+                         <q-file
+                            v-model="imageFile"
+                            label="Clique para carregar nova imagem"
+                            outlined
+                            dark
+                            dense
+                            color="gold"
+                            label-color="gold"
+                            accept="image/*"
+                            @update:model-value="handleImageUpload"
+                            :loading="uploadingImage"
+                            class="full-width"
+                        >
+                        <template v-slot:prepend>
+                            <q-icon name="cloud_upload" color="gold" />
+                        </template>
+                        </q-file>
+                        <div class="text-caption text-white-70 q-mt-sm">
+                            Formatos: JPG, PNG, WEBP. Tamanho máx: 5MB.
+                        </div>
+                    </div>
                 </div>
-
-                <q-file
-                  v-model="imageFile"
-                  label="Carregar Imagem"
-                  outlined
-                  dark
-                  label-color="gold"
-                  accept="image/*"
-                  @update:model-value="handleImageUpload"
-                  :loading="uploadingImage"
-                >
-                  <template v-slot:prepend>
-                    <q-icon name="cloud_upload" color="gold" />
-                  </template>
-                </q-file>
               </div>
             </div>
           </q-card-section>
 
           <q-card-actions align="right" class="q-pa-md">
             <q-btn push label="Voltar" v-close-popup :disable="submitting" class="shadow-3" color="white" text-color="dark" />
-            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" push color="positive" text-color="white" class="shadow-3" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" push color="gold" text-color="white" class="shadow-3 btn-gold text-weight-bold" />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -160,6 +180,77 @@ const categoriesStore = useCategoriesStore();
 
 const loading = computed(() => categoriesStore.isLoading);
 const categories = computed(() => categoriesStore.categories);
+
+const sortedCategories = computed(() => {
+  return [...categories.value].sort((a, b) => {
+    const orderA = a.displayOrder ?? 999999;
+    const orderB = b.displayOrder ?? 999999;
+    return orderA - orderB;
+  });
+});
+
+// Drag and Drop State
+const draggedIndex = ref<number | null>(null);
+
+const onDragStart = (event: DragEvent, index: number) => {
+  draggedIndex.value = index;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+  }
+};
+
+const onDragOver = (event: DragEvent, index: number) => {
+  event.preventDefault();
+};
+
+const onDrop = async (event: DragEvent, dropIndex: number) => {
+  event.preventDefault();
+
+  if (draggedIndex.value === null || draggedIndex.value === dropIndex) {
+    draggedIndex.value = null;
+    return;
+  }
+
+  // Get the categories being reordered
+  const items = [...sortedCategories.value];
+  const draggedItem = items[draggedIndex.value];
+
+  if (!draggedItem) return;
+
+  // Remove from old position and insert at new position
+  items.splice(draggedIndex.value, 1);
+  items.splice(dropIndex, 0, draggedItem);
+
+  // Calculate new display orders
+  const categoryOrders = items.map((category, index) => ({
+    id: category.id,
+    displayOrder: index
+  }));
+
+  // Update in Firestore
+  const result = await categoriesStore.updateCategoriesOrder(categoryOrders);
+
+  if (result.success) {
+    $q.notify({
+      message: 'Ordem atualizada',
+      color: 'positive',
+      icon: 'check',
+      timeout: 1000
+    });
+  } else {
+    $q.notify({
+      message: 'Erro ao atualizar ordem',
+      color: 'negative',
+      icon: 'error'
+    });
+  }
+
+  draggedIndex.value = null;
+};
+
+const onDragEnd = () => {
+  draggedIndex.value = null;
+};
 
 const dialogVisible = ref(false);
 const confirmDeleteVisible = ref(false);
@@ -315,5 +406,15 @@ const toggleCategoryAvailability = async (category: Category, newValue: boolean)
     height: 100%;
     display: flex;
     flex-direction: column;
+}
+
+.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+  transition: all 0.2s ease;
+}
+
+.hover-gold:hover {
+  color: #f1c207 !important;
 }
 </style>

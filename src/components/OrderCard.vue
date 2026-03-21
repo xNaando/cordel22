@@ -17,15 +17,6 @@
             >
                 <q-icon name="verified" class="q-mr-xs" /> PAGO
             </q-badge>
-             <q-badge
-                v-else-if="order.paymentMethod === 'delivery'"
-                color="orange"
-                text-color="white"
-                class="q-py-xs q-px-sm text-weight-bold shadow-2"
-                style="font-size: 0.8rem; border: 1px solid #fff;"
-            >
-                <q-icon name="local_atm" class="q-mr-xs" /> PAGAR NA ENTREGA
-            </q-badge>
              <q-chip
               :color="getStatusColor(order.status)"
               text-color="white"
@@ -49,7 +40,7 @@
     <q-card-section>
       <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Itens do Pedido</div>
       <q-list dense>
-        <q-item v-for="item in order.items" :key="item.productId" class="column items-start">
+        <q-item v-for="item in order.items" :key="item.id" class="column items-start">
           <div class="row full-width justify-between items-center">
              <q-item-section>
                 <q-item-label>{{ item.quantity }}x {{ item.productName }}</q-item-label>
@@ -67,6 +58,11 @@
                 <q-icon name="add_circle" size="10px" color="gold" class="q-mr-xs" />
                 {{ addon.quantity }}x {{ addon.name }} (+ R$ {{ addon.price.toFixed(2) }})
              </div>
+          </div>
+
+          <div v-if="item.observation" class="q-pl-md q-mt-xs text-caption text-italic text-white-70 full-width">
+            <q-icon name="comment" size="12px" color="secondary" class="q-mr-xs" />
+            {{ item.observation }}
           </div>
         </q-item>
       </q-list>
@@ -96,6 +92,7 @@
         icon="update"
         class="full-width btn-gold"
         content-class="glass-purple"
+        cover
       >
         <q-list>
           <q-item
@@ -118,9 +115,9 @@
       <q-btn
         v-if="order.driverId && order.status !== 'entregue' && order.status !== 'cancelado'"
         color="negative"
-        outline
         label="Desvincular Motoqueiro"
         icon="person_remove"
+        text-color="white"
         class="full-width"
         @click="$emit('unassign-driver', order.id)"
       />
@@ -162,7 +159,15 @@ const getStatusColor = (status: OrderStatus): string => {
     preparando: 'blue',
     saiu_para_entrega: 'purple',
     entregue: 'green',
-    cancelado: 'red'
+    cancelado: 'red',
+    // English Mapping
+    pending: 'orange',
+    preparing: 'blue',
+    ready: 'purple', // approximate
+    delivery: 'purple',
+    completed: 'green',
+    cancelled: 'red',
+    online_pending: 'orange'
   };
   return colors[status];
 };
@@ -173,7 +178,15 @@ const getStatusIcon = (status: OrderStatus): string => {
     preparando: 'restaurant',
     saiu_para_entrega: 'two_wheeler',
     entregue: 'check_circle',
-    cancelado: 'cancel'
+    cancelado: 'cancel',
+    // English Mapping
+    pending: 'schedule',
+    preparing: 'restaurant',
+    ready: 'two_wheeler',
+    delivery: 'two_wheeler',
+    completed: 'check_circle',
+    cancelled: 'cancel',
+    online_pending: 'schedule'
   };
   return icons[status];
 };
@@ -184,7 +197,15 @@ const getStatusLabel = (status: OrderStatus): string => {
     preparando: 'Preparando',
     saiu_para_entrega: 'Saiu para Entrega',
     entregue: 'Entregue',
-    cancelado: 'Cancelado'
+    cancelado: 'Cancelado',
+    // English Mapping
+    pending: 'Pendente',
+    preparing: 'Preparando',
+    ready: 'Saiu para Entrega',
+    delivery: 'Saiu para Entrega',
+    completed: 'Entregue',
+    cancelled: 'Cancelado',
+    online_pending: 'Pendente'
   };
   return labels[status];
 };

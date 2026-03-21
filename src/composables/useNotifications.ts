@@ -20,7 +20,9 @@ export function useNotifications() {
         return false;
     };
 
-    const sendNotification = (title: string, options?: NotificationOptions) => {
+    const sendNotification = (title: string, options?: NotificationOptions & { color?: string }) => {
+        const notificationColor = options?.color || 'primary';
+        
         // 1. Browser Native Notification
         if ('Notification' in window && Notification.permission === 'granted') {
             try {
@@ -41,7 +43,7 @@ export function useNotifications() {
         // 2. In-App Notification (Quasar) - Redundancy/Fallback
         Notify.create({
             message: `${title}: ${options?.body || ''}`,
-            color: 'primary',
+            color: notificationColor,
             position: 'bottom',
             icon: 'notifications_active',
             timeout: 5000,

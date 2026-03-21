@@ -27,7 +27,7 @@
 
         <!-- Price & Action Row -->
         <div class="row items-center justify-between q-mt-sm">
-          <div class="text-subtitle1 text-gold text-weight-bolder text-shadow">
+          <div class="text-subtitle1 text-secondary text-weight-bolder text-shadow">
             R$ {{ product.price.toFixed(2) }}
           </div>
 
@@ -80,12 +80,12 @@ const addToCart = () => {
 
   &:hover {
     transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(241, 194, 7, 0.3);
-    border-color: rgba(241, 194, 7, 0.6) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 193, 7, 0.3); // Gold Glow
+    border-color: rgba(255, 193, 7, 0.6) !important; // Gold Border
 
     .add-btn {
       transform: rotate(360deg) scale(1.1);
-      box-shadow: 0 0 15px rgba(241, 194, 7, 0.5);
+      box-shadow: 0 0 15px rgba(255, 193, 7, 0.5); // Gold Glow
     }
 
     .product-image {
@@ -128,7 +128,7 @@ const addToCart = () => {
 
 @media (min-width: 1024px) {
   .product-title {
-    font-size: 1.2rem !important; /* Larger title on desktop */
+    font-size: 0.95rem !important; /* Smaller, more compact title on desktop */
   }
 }
 </style>

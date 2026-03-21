@@ -1,32 +1,72 @@
 import { defineStore } from 'pinia';
-import { db } from 'src/boot/firebase';
+import { db, auth } from 'src/boot/firebase';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 
 interface SettingsState {
     storeOpen: boolean;
-    mercadoPagoAccessToken: string;
-    mercadoPagoPublicKey: string;
+    // Delivery Settings
+    deliveryMinFee: number;
+    deliveryPricePerKm: number;
+    storeAddress: string;
+    // Structured Address
+    addressCep: string;
+    addressStreet: string;
+    addressNumber: string;
+    addressNeighborhood: string;
+    addressCity: string;
+    addressState: string;
+    addressComplement: string;
+
+    storeLat: number | null;
+    storeLng: number | null;
+
     loading: boolean;
     unsubscribe: (() => void) | null;
-    unsubscribePayment: (() => void) | null;
+    unsubscribeDelivery: (() => void) | null;
 }
 
 export const useSettingsStore = defineStore('settings', {
     state: (): SettingsState => ({
         storeOpen: true,
-        mercadoPagoAccessToken: '',
-        mercadoPagoPublicKey: '',
+
+        deliveryMinFee: 0,
+        deliveryPricePerKm: 0,
+        storeAddress: '',
+
+        addressCep: '',
+        addressStreet: '',
+        addressNumber: '',
+        addressNeighborhood: '',
+        addressCity: '',
+        addressState: '',
+        addressComplement: '',
+
+        storeLat: null,
+        storeLng: null,
+
         loading: false,
         unsubscribe: null,
-        unsubscribePayment: null
+        unsubscribeDelivery: null
     }),
 
     actions: {
-        startSettingsListener() {
+        async startSettingsListener() {
             if (this.unsubscribe) return;
 
             this.loading = true;
-            // Global settings (Store status)
+
+            // Verificar se o usuário é admin
+            let isAdmin = false;
+            try {
+                if (auth.currentUser) {
+                    const tokenResult = await auth.currentUser.getIdTokenResult();
+                    isAdmin = tokenResult.claims.admin === true;
+                }
+            } catch (error) {
+                console.warn('Error checking admin status:', error);
+            }
+
+            // Global settings (Store status) - todos os usuários autenticados podem ler
             this.unsubscribe = onSnapshot(doc(db, 'settings', 'global'), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
@@ -34,19 +74,46 @@ export const useSettingsStore = defineStore('settings', {
                 }
                 this.loading = false;
             }, (error) => {
-                console.error('Error fetching settings:', error);
+                // Silenciar erro se não for admin (esperado)
+                if (error.code !== 'permission-denied') {
+                    console.error('Error fetching global settings:', error);
+                }
                 this.loading = false;
             });
 
-            // Payment settings (Mercado Pago Token & Key)
-            this.unsubscribePayment = onSnapshot(doc(db, 'settings', 'payment'), (docSnap) => {
+            // Delivery settings - todos os usuários autenticados podem ler
+            this.unsubscribeDelivery = onSnapshot(doc(db, 'settings', 'delivery'), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    this.mercadoPagoAccessToken = data.accessToken || '';
-                    this.mercadoPagoPublicKey = data.publicKey || '';
+                    this.deliveryMinFee = data.minFee || 0;
+                    this.deliveryPricePerKm = data.pricePerKm || 0;
+                    this.storeAddress = data.storeAddress || '';
+
+                    this.addressCep = data.addressCep || '';
+                    this.addressStreet = data.addressStreet || '';
+                    this.addressNumber = data.addressNumber || '';
+                    this.addressNeighborhood = data.addressNeighborhood || '';
+                    this.addressCity = data.addressCity || '';
+                    this.addressState = data.addressState || '';
+                    this.addressComplement = data.addressComplement || '';
+
+                    this.storeLat = data.storeLat || null;
+                    this.storeLng = data.storeLng || null;
                 }
             }, (error) => {
-                console.error('Error fetching payment settings:', error);
+                // Logar erro mas não bloquear - pode ser problema temporário de autenticação
+                if (error.code === 'permission-denied') {
+                    // Tentar novamente após um delay se ainda não estiver autenticado
+                    if (!auth.currentUser) {
+                        setTimeout(() => {
+                            if (auth.currentUser && !this.unsubscribeDelivery) {
+                                this.startSettingsListener();
+                            }
+                        }, 1000);
+                    }
+                } else {
+                    console.error('Error fetching delivery settings:', error);
+                }
             });
         },
 
@@ -55,9 +122,9 @@ export const useSettingsStore = defineStore('settings', {
                 this.unsubscribe();
                 this.unsubscribe = null;
             }
-            if (this.unsubscribePayment) {
-                this.unsubscribePayment();
-                this.unsubscribePayment = null;
+            if (this.unsubscribeDelivery) {
+                this.unsubscribeDelivery();
+                this.unsubscribeDelivery = null;
             }
         },
 
@@ -71,13 +138,58 @@ export const useSettingsStore = defineStore('settings', {
             }
         },
 
-        async updatePaymentSettings(token: string, key: string) {
+        async updateDeliverySettings(
+            minFee: number,
+            pricePerKm: number,
+            address: string,
+            lat: number | null,
+            lng: number | null,
+            addressComponents: {
+                cep: string,
+                street: string,
+                number: string,
+                neighborhood: string,
+                city: string,
+                state: string,
+                complement: string
+            }
+        ) {
             try {
-                await setDoc(doc(db, 'settings', 'payment'), { accessToken: token, publicKey: key }, { merge: true });
+                // Forçar atualização do token para garantir que os custom claims estejam atualizados
+                if (auth.currentUser) {
+                    await auth.currentUser.getIdToken(true);
+                }
+
+                const data = {
+                    minFee,
+                    pricePerKm,
+                    storeAddress: address,
+                    storeLat: lat,
+                    storeLng: lng,
+                    addressCep: addressComponents.cep,
+                    addressStreet: addressComponents.street,
+                    addressNumber: addressComponents.number,
+                    addressNeighborhood: addressComponents.neighborhood,
+                    addressCity: addressComponents.city,
+                    addressState: addressComponents.state,
+                    addressComplement: addressComponents.complement
+                };
+                await setDoc(doc(db, 'settings', 'delivery'), data, { merge: true });
                 return { success: true };
             } catch (error: any) {
-                console.error('Error updating payment settings:', error);
-                return { success: false, error: error.message };
+                console.error('Error updating delivery settings:', error);
+                console.error('Error code:', error.code);
+                console.error('Error message:', error.message);
+
+                // Mensagem de erro mais específica
+                let errorMessage = 'Erro desconhecido ao salvar configurações de entrega';
+                if (error.code === 'permission-denied') {
+                    errorMessage = 'Permissão negada. Verifique se você está logado como administrador.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+
+                return { success: false, error: errorMessage };
             }
         }
     }

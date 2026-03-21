@@ -39,16 +39,24 @@ export default defineRouter(function ({ store }) {
 
   // Navigation guards
   Router.beforeEach(async (to, from, next) => {
-    // Wait for Firebase Auth to initialize
+    // Wait for Firebase Auth to initialize (com timeout de segurança)
     if (!authStore.initialized) {
-      await new Promise<void>(resolve => {
-        const unwatch = watch(() => authStore.initialized, (val) => {
-          if (val) {
-            unwatch();
+      await Promise.race([
+        new Promise<void>(resolve => {
+          const unwatch = watch(() => authStore.initialized, (val) => {
+            if (val) {
+              unwatch();
+              resolve();
+            }
+          });
+        }),
+        new Promise<void>(resolve => {
+          // Timeout de segurança: após 3 segundos, permite navegação mesmo sem inicialização
+          setTimeout(() => {
             resolve();
-          }
-        });
-      });
+          }, 3000);
+        })
+      ]);
     }
 
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth);

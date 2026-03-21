@@ -1,35 +1,123 @@
 <template>
   <q-page class="admin-products-page">
     <div class="page-header q-mb-lg">
-      <div class="container">
+      <div class="container container-mobile">
         <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
-          <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Produtos</h1>
-          <q-btn icon="add" label="Novo Produto" @click="openDialog()" class="btn-gold text-weight-bold" />
+           <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Produtos</h1>
+           <div class="row q-gutter-md items-center">
+              <q-select
+                v-model="selectedCategory"
+                :options="categoryOptions"
+                label="Categoria"
+                dense
+                outlined
+                color="gold"
+                class="input-premium category-select"
+                style="min-width: 200px"
+                popup-content-class="glass-purple category-select-popup"
+                options-selected-class="text-gold text-weight-bold"
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="category" color="gold" />
+                </template>
+              </q-select>
+              <q-input
+                v-model="searchTerm"
+                placeholder="Buscar produto..."
+                dense
+                outlined
+                color="gold"
+                class="input-premium"
+                style="min-width: 250px"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="search" color="gold" />
+                </template>
+              </q-input>
+              <q-btn icon="add" label="Novo Produto" @click="openDialog()" class="btn-gold text-weight-bold" />
+           </div>
         </div>
       </div>
     </div>
 
-    <div class="container q-px-md">
+    <div class="container container-mobile q-px-md">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
       </div>
 
-      <!-- Products Grid -->
-      <div v-else class="row q-col-gutter-md">
-        <div v-for="product in products" :key="product.id" class="col-6 col-sm-6 col-md-4 col-lg-3">
-          <q-card class="product-card glass-purple border-gold">
-            <q-img :src="product.image" :ratio="1">
+      <!-- Products by Category -->
+      <div v-else>
+        <div v-for="category in displayedCategories" :key="category.id" class="q-mb-xl">
+          <!-- Category Header -->
+          <div class="category-header q-mb-md">
+            <q-icon name="restaurant_menu" color="gold" size="sm" class="q-mr-sm" />
+            <span class="text-h5 text-gold text-weight-bold">{{ category.name }}</span>
+            <q-separator color="gold" class="q-ml-md" style="flex: 1; opacity: 0.3;" />
+          </div>
 
+          <!-- Products Grid for this Category -->
+          <div class="row q-col-gutter-md">
+            <div
+              v-for="(product, index) in getProductsByCategory(category.id)"
+              :key="product.id"
+              class="col-6 col-sm-6 col-md-4 col-lg-3"
+              draggable="true"
+              @dragstart="onDragStart($event, index, category.id)"
+              @dragover.prevent="onDragOver($event, index)"
+              @drop="onDrop($event, index, category.id)"
+              @dragend="onDragEnd"
+              :class="{ 'dragging': draggedIndex === index && draggedCategory === category.id }"
+            >
+              <!-- Desktop Layout: Imagem com descrição sobreposta -->
+              <q-card class="product-card glass-purple border-gold product-card-desktop" style="cursor: move;">
+                <q-img :src="product.image" :ratio="1">
+                  <div class="absolute-bottom q-pa-sm" style="background: #000000">
+                    <div class="row items-center justify-between">
+                       <div class="text-subtitle2 text-gold text-weight-bold ellipsis col-grow">{{ product.name }}</div>
+                       <div class="text-caption text-white text-weight-bold">{{ formatCurrency(product.price) }}</div>
+                    </div>
+                    <div class="row items-center justify-between q-mt-xs">
+                       <div class="text-caption text-white-70 ellipsis" style="max-width: 120px">{{ category.name }}</div>
+                       <div class="row q-gutter-x-xs items-center">
+                          <q-toggle
+                            :model-value="product.available"
+                            checked-icon="check"
+                            unchecked-icon="clear"
+                            color="gold"
+                            size="sm"
+                            @update:model-value="(val) => toggleProductAvailability(product, val)"
+                          >
+                              <q-tooltip>
+                                  {{ product.available ? 'Ativo' : 'Inativo' }}
+                              </q-tooltip>
+                          </q-toggle>
+                          <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(product)">
+                            <q-tooltip>Editar</q-tooltip>
+                          </q-btn>
+                          <q-btn flat round dense size="sm" color="negative" icon="delete" @click="confirmDelete(product)">
+                            <q-tooltip>Excluir</q-tooltip>
+                          </q-btn>
+                       </div>
+                    </div>
+                  </div>
+                </q-img>
+              </q-card>
 
-              <div class="absolute-bottom q-pa-sm" style="background: rgba(44, 17, 55, 0.9)">
-                <div class="row items-center justify-between">
-                   <div class="text-subtitle2 text-gold text-weight-bold ellipsis col-grow">{{ product.name }}</div>
-                   <div class="text-caption text-white text-weight-bold">{{ formatCurrency(product.price) }}</div>
-                </div>
-                <div class="row items-center justify-between q-mt-xs">
-                   <div class="text-caption text-white-70 ellipsis" style="max-width: 120px">{{ getCategoryName(product.category) }}</div>
-                   <div class="row q-gutter-x-xs items-center">
+              <!-- Mobile Layout: Imagem em cima, descrição embaixo -->
+              <q-card class="product-card glass-purple border-gold product-card-mobile" style="cursor: move;">
+                <q-img :src="product.image" :ratio="16/9" class="product-image-mobile">
+                </q-img>
+                <q-card-section class="q-pa-sm product-info-mobile">
+                  <div class="row items-center justify-between q-mb-xs">
+                    <div class="text-subtitle2 text-gold text-weight-bold ellipsis col-grow">{{ product.name }}</div>
+                    <div class="text-caption text-white text-weight-bold">{{ formatCurrency(product.price) }}</div>
+                  </div>
+                  <div class="row items-center justify-between">
+                    <div class="text-caption text-white-70 ellipsis">{{ category.name }}</div>
+                    <div class="row q-gutter-x-xs items-center">
                       <q-toggle
                         :model-value="product.available"
                         checked-icon="check"
@@ -38,9 +126,9 @@
                         size="sm"
                         @update:model-value="(val) => toggleProductAvailability(product, val)"
                       >
-                          <q-tooltip>
-                              {{ product.available ? 'Ativo' : 'Inativo' }}
-                          </q-tooltip>
+                        <q-tooltip>
+                          {{ product.available ? 'Ativo' : 'Inativo' }}
+                        </q-tooltip>
                       </q-toggle>
                       <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(product)">
                         <q-tooltip>Editar</q-tooltip>
@@ -48,13 +136,14 @@
                       <q-btn flat round dense size="sm" color="negative" icon="delete" @click="confirmDelete(product)">
                         <q-tooltip>Excluir</q-tooltip>
                       </q-btn>
-                   </div>
-                </div>
-              </div>
-            </q-img>
-          </q-card>
+                    </div>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </div>
         </div>
-      </div>
+      </div>>>
     </div>
 
     <!-- Product Dialog -->
@@ -84,7 +173,7 @@
                <div class="col-12 col-md-4">
                  <q-select
                   v-model="form.category"
-                  :options="categoryOptions"
+                  :options="formCategoryOptions"
                   label="Categoria"
                   outlined
                   dark
@@ -93,6 +182,9 @@
                   label-color="gold"
                   popup-content-class="glass-purple text-white"
                   options-selected-class="text-gold text-weight-bold"
+                  behavior="menu"
+                  transition-show="scale"
+                  transition-hide="scale"
                   emit-value
                   map-options
                   :rules="[val => !!val || 'Obrigatório']"
@@ -139,33 +231,37 @@
               </div>
 
               <div class="col-12">
-                <div class="text-subtitle2 text-gold q-mb-sm">Acréscimos Permitidos</div>
                 <q-select
-                  v-model="form.addonIds"
-                  :options="addonOptions"
-                  label="Selecione os acréscimos"
-                  outlined
-                  dark
-                  multiple
-                  use-chips
-                  color="gold"
-                  label-color="gold"
-                  popup-content-class="glass-purple text-white"
-                  emit-value
-                  map-options
+                    v-model="form.addonIds"
+                    :options="addonOptions"
+                    label="Acréscimos (Opcional)"
+                    multiple
+                    outlined
+                    dark
+                    dense
+                    color="gold"
+                    label-color="gold"
+                    class="input-premium"
+                    popup-content-class="glass-purple text-white"
+                    options-selected-class="text-gold text-weight-bold"
+                    behavior="menu"
+                    emit-value
+                    map-options
+                    use-chips
                 >
-                    <template v-slot:selected-item="scope">
-                        <q-chip
-                            removable
-                            @remove="scope.removeAtIndex(scope.index)"
-                            :tabindex="scope.tabindex"
-                            color="gold"
-                            text-color="black"
-                            class="q-ma-none q-mr-xs"
-                        >
-                            {{ scope.opt.label }}
-                        </q-chip>
-                    </template>
+                  <template v-slot:selected-item="scope">
+                    <q-chip
+                      removable
+                      dense
+                      @remove="scope.removeAtIndex(scope.index)"
+                      :tabindex="scope.tabindex"
+                      color="gold"
+                      text-color="dark"
+                      class="text-weight-bold"
+                    >
+                      {{ scope.opt.label }}
+                    </q-chip>
+                  </template>
                 </q-select>
               </div>
 
@@ -211,7 +307,7 @@
 
           <q-card-actions align="right" class="q-pa-md">
             <q-btn push label="Voltar" v-close-popup :disable="submitting" class="shadow-3" color="white" text-color="dark" />
-            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" push color="positive" text-color="white" class="shadow-3" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting || uploadingImage" push color="gold" text-color="white" class="shadow-3 btn-gold text-weight-bold" />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -258,7 +354,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
@@ -275,19 +371,143 @@ const products = computed(() => productsStore.products);
 const categories = computed(() => categoriesStore.categories);
 const addons = computed(() => addonsStore.addons);
 
+// Category Filter & Search Logic
+const searchTerm = ref('');
+const selectedCategory = ref<{ label: string; value: string } | null>(null);
+
+const categoryOptions = computed(() => {
+  return [
+    { label: 'Todas as Categorias', value: 'all' },
+    ...categories.value.map(cat => ({ label: cat.name, value: cat.id }))
+  ];
+});
+
+// Opções de categoria para o formulário (sem "Todas as Categorias")
+const formCategoryOptions = computed(() => {
+  return categories.value.map(cat => ({ label: cat.name, value: cat.id }));
+});
+
+// Set default category on mount
+watch(categoryOptions, (newOptions) => {
+  if (!selectedCategory.value && newOptions.length > 0) {
+    selectedCategory.value = newOptions[0];
+  }
+}, { immediate: true });
+
+const filteredProducts = computed(() => {
+  const term = searchTerm.value.toLowerCase().trim();
+  let filtered = term ? products.value.filter(p => p.name.toLowerCase().includes(term)) : products.value;
+
+  // Sort by displayOrder (products without displayOrder go to the end)
+  return filtered.sort((a, b) => {
+    const orderA = a.displayOrder ?? 999999;
+    const orderB = b.displayOrder ?? 999999;
+    return orderA - orderB;
+  });
+});
+
+const displayedCategories = computed(() => {
+  if (!selectedCategory.value || selectedCategory.value.value === 'all') {
+    return categories.value;
+  }
+  return categories.value.filter(cat => cat.id === selectedCategory.value?.value);
+});
+
+const getProductsByCategory = (categoryId: string) => {
+  return filteredProducts.value.filter(p => p.category === categoryId);
+};
+
+// Drag and Drop State
+const draggedIndex = ref<number | null>(null);
+const dragOverIndex = ref<number | null>(null);
+const draggedCategory = ref<string | null>(null);
+
+const startDrag = () => {
+  // Optional: could add visual feedback when drag mode is active
+};
+
+const onDragStart = (event: DragEvent, index: number, categoryId: string) => {
+  draggedIndex.value = index;
+  draggedCategory.value = categoryId;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+  }
+};
+
+const onDragOver = (event: DragEvent, index: number) => {
+  event.preventDefault();
+  dragOverIndex.value = index;
+};
+
+const onDrop = async (event: DragEvent, dropIndex: number, categoryId: string) => {
+  event.preventDefault();
+
+  // Only allow drop within same category
+  if (draggedCategory.value !== categoryId) {
+    draggedIndex.value = null;
+    dragOverIndex.value = null;
+    draggedCategory.value = null;
+    return;
+  }
+
+  if (draggedIndex.value === null || draggedIndex.value === dropIndex) {
+    draggedIndex.value = null;
+    dragOverIndex.value = null;
+    draggedCategory.value = null;
+    return;
+  }
+
+  // Get products in this category
+  const items = [...getProductsByCategory(categoryId)];
+  const draggedItem = items[draggedIndex.value];
+
+  if (!draggedItem) return;
+
+  // Remove from old position and insert at new position
+  items.splice(draggedIndex.value, 1);
+  items.splice(dropIndex, 0, draggedItem);
+
+  // Calculate new display orders for this category only
+  const productOrders = items.map((product, index) => ({
+    id: product.id,
+    displayOrder: index
+  }));
+
+  // Update in Firestore
+  const result = await productsStore.updateProductsOrder(productOrders);
+
+  if (result.success) {
+    $q.notify({
+      message: 'Ordem atualizada',
+      color: 'positive',
+      icon: 'check',
+      timeout: 1000
+    });
+  } else {
+    $q.notify({
+      message: 'Erro ao atualizar ordem',
+      color: 'negative',
+      icon: 'error'
+    });
+  }
+
+  draggedIndex.value = null;
+  dragOverIndex.value = null;
+  draggedCategory.value = null;
+};
+
+const onDragEnd = () => {
+  draggedIndex.value = null;
+  dragOverIndex.value = null;
+  draggedCategory.value = null;
+};
+
 const dialogVisible = ref(false);
 const confirmDeleteVisible = ref(false);
 const submitting = ref(false);
 const uploadingImage = ref(false);
 const productToDelete = ref<Product | null>(null);
 const imageFile = ref<File | null>(null);
-
-const categoryOptions = computed(() => {
-  return categories.value.map(cat => ({
-    label: cat.name,
-    value: cat.id
-  }));
-});
 
 const addonOptions = computed(() => {
   return addons.value.map(addon => ({
@@ -432,6 +652,7 @@ const handleDelete = async () => {
         color: 'positive',
         icon: 'delete'
       });
+      confirmDeleteVisible.value = false; // Close the dialog
     } else {
       throw new Error('Falha ao excluir');
     }
@@ -469,17 +690,110 @@ const toggleProductAvailability = async (product: Product, newValue: boolean) =>
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .container {
   max-width: 1200px;
   margin: 0 auto;
+
+  @media (max-width: 599px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
+
+.container-mobile {
+  @media (max-width: 599px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 .product-card {
   height: 100%;
   border-radius: 24px;
   overflow: hidden;
 }
+
+// Desktop: Layout original (imagem com descrição sobreposta)
+.product-card-desktop {
+  @media (max-width: 599px) {
+    display: none;
+  }
+}
+
+// Mobile: Layout novo (imagem em cima, descrição embaixo)
+.product-card-mobile {
+  display: none;
+
+  @media (max-width: 599px) {
+    display: block;
+    height: auto;
+  }
+}
+
+.product-image-mobile {
+  width: 100%;
+  border-radius: 16px 16px 0 0;
+}
+
+.product-info-mobile {
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 0 0 16px 16px;
+}
+
 .hover-gold:hover {
   color: #f1c207 !important;
+}
+
+.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+  transition: all 0.2s ease;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+
+  @media (max-width: 599px) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Estilo para opções não selecionadas do select de categorias */
+:deep(.category-select-popup.glass-purple) {
+  color: #000000 !important;
+}
+
+:deep(.category-select-popup .q-item) {
+  color: #000000 !important;
+}
+
+:deep(.category-select-popup .q-item__label) {
+  color: #000000 !important;
+}
+
+:deep(.category-select-popup .q-item:not(.text-gold) .q-item__label) {
+  color: #000000 !important;
+}
+
+/* Garantir que todas as opções não selecionadas tenham texto preto */
+:deep(.category-select-popup .q-item:not(.text-gold)) {
+  color: #000000 !important;
+}
+
+:deep(.category-select-popup .q-item:not(.text-gold) *) {
+  color: #000000 !important;
+}
+
+/* Estilo para campos em foco ficarem dourados ao invés de vermelhos */
+:deep(.input-premium.q-field--outlined.q-field--focused .q-field__control:after) {
+  border-color: #f1c207 !important; /* Dourado ao invés de vermelho */
+}
+
+:deep(.input-premium.q-field--outlined.q-field--focused .q-field__control:before) {
+  border-color: #f1c207 !important; /* Dourado ao invés de vermelho */
 }
 </style>

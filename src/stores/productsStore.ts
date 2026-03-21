@@ -13,6 +13,7 @@ export interface Product {
     image: string;
     available: boolean;
     addonIds?: string[];
+    displayOrder?: number;
 }
 
 export interface CartAddon extends Addon {
@@ -23,6 +24,7 @@ export interface CartItem {
     product: Product;
     quantity: number;
     selectedAddons: CartAddon[];
+    observation?: string;
 }
 
 interface ProductsState {
@@ -42,7 +44,8 @@ const loadCartFromStorage = (): CartItem[] => {
         // Sanitize cart items to ensure selectedAddons exists
         return parsedCart.map((item: any) => ({
             ...item,
-            selectedAddons: Array.isArray(item.selectedAddons) ? item.selectedAddons : []
+            selectedAddons: Array.isArray(item.selectedAddons) ? item.selectedAddons : [],
+            observation: typeof item.observation === 'string' ? item.observation : ''
         }));
     } catch (error) {
         console.error('Erro ao carregar carrinho:', error);
@@ -82,7 +85,13 @@ export const useProductsStore = defineStore('products', {
 
         productsByCategory: (state) => {
             return (category: string) => {
-                return state.products.filter(p => p.category === category && p.available);
+                return state.products
+                    .filter(p => p.category === category && p.available)
+                    .sort((a, b) => {
+                        const orderA = a.displayOrder ?? 999999;
+                        const orderB = b.displayOrder ?? 999999;
+                        return orderA - orderB;
+                    });
             };
         }
     },
@@ -156,13 +165,33 @@ export const useProductsStore = defineStore('products', {
             }
         },
 
-        addToCart(product: Product, quantity: number = 1, selectedAddons: CartAddon[] = []) {
+        async updateProductsOrder(productOrders: { id: string; displayOrder: number }[]) {
+            try {
+                const updatePromises = productOrders.map(({ id, displayOrder }) => {
+                    const productRef = doc(db, 'products', id);
+                    return updateDoc(productRef, { displayOrder });
+                });
+
+                await Promise.all(updatePromises);
+                return { success: true };
+            } catch (error) {
+                console.error('Erro ao atualizar ordem dos produtos:', error);
+                return { success: false, error };
+            }
+        },
+
+        addToCart(product: Product, quantity: number = 1, selectedAddons: CartAddon[] = [], observation: string = '') {
             // Check for existing item with SAME product ID AND SAME addons (ids and quantities)
             const existingItem = this.cart.find(item => {
                 if (item.product.id !== product.id) return false;
 
                 // Compare addons: same length
                 if (item.selectedAddons.length !== selectedAddons.length) return false;
+
+                // Observation must match to merge
+                const currentObservation = item.observation || '';
+                const newObservation = observation || '';
+                if (currentObservation !== newObservation) return false;
 
                 // Sort and compare each addon
                 const itemAddons = [...item.selectedAddons].sort((a, b) => a.id.localeCompare(b.id));
@@ -177,7 +206,7 @@ export const useProductsStore = defineStore('products', {
             if (existingItem) {
                 existingItem.quantity += quantity;
             } else {
-                this.cart.push({ product, quantity, selectedAddons });
+                this.cart.push({ product, quantity, selectedAddons, observation });
             }
 
             saveCartToStorage(this.cart);
@@ -200,6 +229,17 @@ export const useProductsStore = defineStore('products', {
                     if (item) {
                         item.quantity = quantity;
                     }
+                }
+            }
+
+            saveCartToStorage(this.cart);
+        },
+
+        updateObservation(index: number, observation: string) {
+            if (index > -1 && index < this.cart.length) {
+                const item = this.cart[index];
+                if (item) {
+                    item.observation = observation;
                 }
             }
 

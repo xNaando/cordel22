@@ -19,7 +19,7 @@
             v-if="showArrows"
             flat
             round
-            color="gold"
+            color="secondary"
             icon="chevron_left"
             class="absolute-left q-ml-none custom-nav-btn"
             style="top: 50%; transform: translateY(-50%); z-index: 10;"
@@ -39,11 +39,11 @@
               @click="selectCategory('all')"
             >
               <q-avatar
-                size="100px"
+                size="70px"
                 class="category-avatar shadow-5"
                 style="background-image: url('/images/logo.png'); background-size: cover; background-position: center;"
               />
-              <span class="q-mt-md text-weight-bolder text-white text-shadow category-text">Todos</span>
+              <span class="q-mt-sm text-weight-bolder text-white text-shadow category-text">Todos</span>
             </div>
 
             <!-- Dynamic Categories -->
@@ -55,11 +55,11 @@
               @click="selectCategory(category.id)"
             >
               <q-avatar
-                size="100px"
+                size="70px"
                 class="category-avatar shadow-5"
                 :style="{ backgroundImage: `url(${category.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
               />
-              <span class="q-mt-md text-weight-bolder text-white text-shadow category-text">{{ category.name }}</span>
+              <span class="q-mt-sm text-weight-bolder text-white text-shadow category-text">{{ category.name }}</span>
             </div>
 
           </div>
@@ -68,7 +68,7 @@
             v-if="showArrows"
             flat
             round
-            color="gold"
+            color="secondary"
             icon="chevron_right"
             class="absolute-right q-mr-none custom-nav-btn"
             style="top: 50%; transform: translateY(-50%); z-index: 10;"
@@ -77,6 +77,25 @@
         </div>
       </div>
 
+      <!-- Product Search Filter -->
+      <div class="row justify-center q-mb-lg">
+        <div class="col-12 col-md-8 col-lg-6">
+          <q-input
+            v-model="searchTerm"
+            placeholder="Buscar produto..."
+            outlined
+            dark
+            color="white"
+            label-color="white"
+            class="product-search-input"
+            clearable
+          >
+            <template v-slot:prepend>
+              <q-icon name="search" color="white" />
+            </template>
+          </q-input>
+        </div>
+      </div>
 
       <!-- Products Display -->
 
@@ -85,22 +104,53 @@
            Let's show a single grid for simplicity and cleaner UI given dynamic nature.
       -->
 
-      <div v-if="filteredProducts.length === 0" class="text-center q-pa-xl">
-        <h3 class="text-h5 text-grey-7">Nenhum produto encontrado nesta categoria.</h3>
+      <div v-if="selectedCategory === 'all'">
+        <div v-for="category in categories" :key="category.id" class="q-mb-xl">
+           <div v-if="getProductsByCategory(category.id).length > 0">
+              <div class="row items-center q-mb-md">
+                 <q-icon name="restaurant_menu" color="secondary" size="24px" class="q-mr-sm" />
+                 <h2 class="text-h5 text-weight-bold text-white q-my-none text-shadow">{{ category.name }}</h2>
+                 <q-separator color="secondary" class="q-ml-md col" style="opacity: 0.5" />
+              </div>
+
+              <div class="row q-col-gutter-md">
+                <div
+                  v-for="product in getProductsByCategory(category.id)"
+                  :key="product.id"
+                  class="col-6 col-sm-4 col-md-2"
+                >
+                  <product-card
+                    :product="product"
+                    @add-to-cart="openProductDialog"
+                    @click="openProductDialog(product)"
+                  />
+                </div>
+              </div>
+           </div>
+        </div>
+        <div v-if="products.length === 0" class="text-center q-pa-xl">
+             <h3 class="text-h5 text-grey-7">Nenhum produto disponível no momento.</h3>
+        </div>
       </div>
 
-      <div v-else class="row q-col-gutter-md">
-        <div
-          v-for="product in filteredProducts"
-          :key="product.id"
-          class="col-6 col-sm-6 col-md-4"
-        >
-          <product-card
-            :product="product"
-            @add-to-cart="openProductDialog"
-            @click="openProductDialog(product)"
-          />
-        </div>
+      <div v-else>
+          <div v-if="filteredProducts.length === 0" class="text-center q-pa-xl">
+            <h3 class="text-h5 text-grey-7">Nenhum produto encontrado nesta categoria.</h3>
+          </div>
+
+          <div v-else class="row q-col-gutter-md">
+            <div
+              v-for="product in filteredProducts"
+              :key="product.id"
+              class="col-6 col-sm-4 col-md-2"
+            >
+              <product-card
+                :product="product"
+                @add-to-cart="openProductDialog"
+                @click="openProductDialog(product)"
+              />
+            </div>
+          </div>
       </div>
 
     </div>
@@ -161,7 +211,7 @@
                             </span>
                             <q-btn
                                 round dense flat icon="add_circle_outline"
-                                class="text-gold"
+                                class="text-secondary"
                                 @click="updateAddonQuantity(addon.id, 1)"
                             />
                         </div>
@@ -169,6 +219,25 @@
                     </q-item>
                 </q-list>
             </div>
+            </q-card-section>
+
+            <q-separator color="white" dark class="opacity-20" />
+
+            <q-card-section>
+              <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Observação do item (opcional)</div>
+              <q-input
+                v-model="observation"
+                type="textarea"
+                autogrow
+                standout="bg-transparent text-white"
+                color="secondary"
+                label="Ex.: sem banana, ponto da carne, molho à parte"
+                label-color="secondary"
+                input-style="color: white"
+                maxlength="140"
+                :counter="false"
+                class="text-white gold-border"
+              />
             </q-card-section>
         </div>
 
@@ -244,6 +313,7 @@ const addonsStore = useAddonsStore();
 const settingsStore = useSettingsStore();
 
 const selectedCategory = ref('all');
+const searchTerm = ref('');
 
 // Dialog State
 const dialogVisible = ref(false);
@@ -252,18 +322,58 @@ const selectedProduct = ref<Product | null>(null);
 // Map addonId -> quantity
 const selectedAddonsQuantities = ref<Record<string, number>>({});
 const quantity = ref(1);
+const observation = ref('');
 
 // Bindable data
-const categories = computed(() => categoriesStore.categories.filter(c => c.available !== false));
+const categories = computed(() => {
+  return categoriesStore.categories
+    .filter(c => c.available !== false)
+    .sort((a, b) => {
+      const orderA = a.displayOrder ?? 999999;
+      const orderB = b.displayOrder ?? 999999;
+      return orderA - orderB;
+    });
+});
 const products = computed(() => productsStore.products.filter(p => p.available));
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
 
 const filteredProducts = computed(() => {
+  let filtered = [];
+
   if (selectedCategory.value === 'all') {
-    return products.value;
+    filtered = products.value.sort((a, b) => {
+      const orderA = a.displayOrder ?? 999999;
+      const orderB = b.displayOrder ?? 999999;
+      return orderA - orderB;
+    });
+  } else {
+    filtered = productsStore.productsByCategory(selectedCategory.value);
   }
-  return products.value.filter(p => p.category === selectedCategory.value);
+
+  // Filtrar por nome se houver termo de busca
+  if (searchTerm.value && searchTerm.value.trim()) {
+    const term = searchTerm.value.toLowerCase().trim();
+    filtered = filtered.filter(product =>
+      product.name.toLowerCase().includes(term)
+    );
+  }
+
+  return filtered;
 });
+
+const getProductsByCategory = (categoryId: string) => {
+    let categoryProducts = productsStore.productsByCategory(categoryId);
+
+    // Filtrar por nome se houver termo de busca
+    if (searchTerm.value && searchTerm.value.trim()) {
+      const term = searchTerm.value.toLowerCase().trim();
+      categoryProducts = categoryProducts.filter(product =>
+        product.name.toLowerCase().includes(term)
+      );
+    }
+
+    return categoryProducts;
+};
 
 const productAddons = computed(() => {
   if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
@@ -318,6 +428,7 @@ const openProductDialog = (product: Product) => {
   selectedProduct.value = product;
   selectedAddonsQuantities.value = {};
   quantity.value = 1;
+  observation.value = '';
   dialogVisible.value = true;
 };
 
@@ -342,7 +453,7 @@ const confirmAddToCart = () => {
         quantity: selectedAddonsQuantities.value[addon.id] ?? 0
     }));
 
-  productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd);
+  productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd, observation.value.trim());
 
   // Close product details dialog
   dialogVisible.value = false;
@@ -354,6 +465,7 @@ const confirmAddToCart = () => {
 const closeAllDialogs = () => {
     dialogVisible.value = false;
     successDialogVisible.value = false;
+    observation.value = '';
 };
 
 const goToCart = () => {
@@ -407,6 +519,10 @@ const scrollCategories = (direction: 'left' | 'right') => {
 </script>
 
 <style scoped lang="scss">
+.gold-border {
+  border: 1px solid #d4af37 !important;
+  border-radius: 12px;
+}
 .menu-page {
   min-height: 100vh;
 }
@@ -434,13 +550,11 @@ const scrollCategories = (direction: 'left' | 'right') => {
 }
 
 .categories-inner {
-  padding: 40px 16px 20px;
+  padding: 30px 16px 16px;
 
   @media (max-width: 600px) {
-    padding: 25px 16px 30px;
-    /* margin-bottom: -25px; Removed to show text */
+    padding: 25px 16px 20px;
   }
-
 }
 
 
@@ -448,7 +562,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
 .category-item {
   opacity: 0.8;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  min-width: 120px;
+  min-width: 90px;
 
   &:hover {
     opacity: 1;
@@ -459,12 +573,12 @@ const scrollCategories = (direction: 'left' | 'right') => {
     opacity: 1;
 
     .category-avatar {
-      box-shadow: 0 0 0 4px #f1c207, 0 0 25px rgba(241, 194, 7, 0.6);
-      transform: scale(1.15);
+      box-shadow: 0 0 0 3px #f1c207, 0 0 20px rgba(255, 193, 7, 0.5); // Gold Ring
+      transform: scale(1.1);
     }
 
     span {
-      color: #f1c207 !important;
+      color: #f1c207 !important; // Gold Text
     }
   }
 }
@@ -533,6 +647,48 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
   @media (max-width: 600px) {
     height: 220px;
+  }
+}
+
+.product-search-input {
+  :deep(.q-field__control) {
+    background: rgba(44, 17, 55, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+  }
+
+  :deep(.q-field__native) {
+    color: #ffffff;
+    font-size: 1rem;
+
+    @media (max-width: 600px) {
+      font-size: 0.9rem;
+    }
+  }
+
+  :deep(.q-field__label) {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  :deep(.q-field--focused .q-field__label) {
+    color: #ffffff;
+  }
+
+  :deep(.q-field--outlined .q-field__control:before) {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  :deep(.q-field--outlined.q-field--focused .q-field__control:before) {
+    border-color: #ffffff;
+    border-width: 2px;
+  }
+
+  :deep(.q-field__append) {
+    color: #ffffff;
+  }
+
+  :deep(input::placeholder) {
+    color: rgba(255, 255, 255, 0.5);
   }
 }
 </style>

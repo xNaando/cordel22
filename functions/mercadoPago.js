@@ -1,50 +1,412 @@
-const functions = require("firebase-functions");
+const { onCall, onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
+const crypto = require("crypto");
 
 admin.initializeApp();
 
-// Helper to get Access Token from Firestore
-async function getAccessToken() {
-    const settingsDoc = await admin.firestore().collection('settings').doc('payment').get();
-    if (settingsDoc.exists && settingsDoc.data().accessToken) {
-        return settingsDoc.data().accessToken;
+// Configuração padrão para funções v2
+const defaultRegion = { region: "us-central1" };
+
+/**
+ * Rate Limiting Helper
+ * Limita requisições por usuário em uma janela de tempo
+ */
+async function checkRateLimit(uid, functionName, maxRequests = 10, windowMs = 60000) {
+    const now = Date.now();
+    const windowStart = now - windowMs;
+
+    const rateLimitRef = admin.firestore()
+        .collection('rate_limits')
+        .doc(`${functionName}_${uid}`);
+
+    const doc = await rateLimitRef.get();
+
+    if (!doc.exists) {
+        await rateLimitRef.set({
+            requests: [now],
+            windowStart: now,
+            count: 1
+        });
+        return true;
     }
-    throw new Error("Mercado Pago Access Token not configured in Admin Settings.");
+
+    const data = doc.data();
+    const requests = (data.requests || []).filter(timestamp => timestamp > windowStart);
+
+    if (requests.length >= maxRequests) {
+        return false;
+    }
+
+    requests.push(now);
+    await rateLimitRef.set({
+        requests,
+        windowStart: data.windowStart || now,
+        count: requests.length
+    }, { merge: true });
+
+    return true;
 }
+
+
+// Helper to get Access Token (somente secrets/env)
+async function getAccessToken() {
+    const envToken = process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MP_ACCESS_TOKEN;
+    if (envToken) return envToken;
+    throw new Error("Mercado Pago Access Token não configurado. Defina MERCADOPAGO_ACCESS_TOKEN nas env/Secrets das Functions.");
+}
+
+// Helper to get Public Key (não sensível, mas vem de env/secret)
+async function getPublicKey() {
+    const envPublicKey = process.env.MERCADOPAGO_PUBLIC_KEY || process.env.MP_PUBLIC_KEY;
+    if (envPublicKey) return envPublicKey;
+    throw new Error("Mercado Pago Public Key não configurada. Defina MERCADOPAGO_PUBLIC_KEY nas env/Secrets das Functions.");
+}
+
+// Helper to generate a unique secret code (UUID-like) for webhook validation
+function generateSecretCode() {
+    // Gera um código único tipo UUID v4
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
+/**
+ * Create Order - Cloud Function para criar pedidos com segurança
+ * SEMPRE cria pedidos com paid: false
+ * Apenas o webhook do Mercado Pago pode marcar como paid: true
+ */
+exports.createOrder = onCall({
+    ...defaultRegion,
+    secrets: ['MERCADOPAGO_ACCESS_TOKEN', 'MERCADOPAGO_PUBLIC_KEY']
+}, async (request) => {
+    // Security check
+    if (!request.auth) {
+        throw new Error('User must be logged in.');
+    }
+
+    // Rate limiting: máximo 10 requisições por minuto por usuário
+    const uid = request.auth.uid;
+    let rateLimitOk = true;
+    try {
+        rateLimitOk = await checkRateLimit(uid, 'createOrder', 10, 60000);
+    } catch (rateLimitError) {
+        // Se houver erro no rate limiting (ex: coleção não existe), logar mas continuar
+        console.warn('[createOrder] Rate limiting check failed, continuing anyway:', rateLimitError.message);
+        rateLimitOk = true; // Permitir continuar em caso de erro no rate limiting
+    }
+
+    if (!rateLimitOk) {
+        throw new Error('Too many requests. Please try again later.');
+    }
+
+    try {
+        const {
+            userId,
+            customerName,
+            customerPhone,
+            customerAddress,
+            items,
+            total,
+            deliveryFee = 0,
+            distance = 0,
+            paymentMethod = 'delivery_money'
+        } = request.data;
+
+        // Validação de entrada
+        if (!userId || !customerName || !customerPhone || !customerAddress) {
+            throw new Error('Missing required fields: userId, customerName, customerPhone, customerAddress');
+        }
+
+        // Validar que o userId corresponde ao usuário autenticado
+        if (userId !== uid) {
+            throw new Error('User ID mismatch. Cannot create order for another user.');
+        }
+
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            throw new Error('Items array is required and must not be empty');
+        }
+
+        // Validar valores numéricos
+        if (typeof total !== 'number' || total <= 0) {
+            throw new Error('Total must be a positive number');
+        }
+
+        if (typeof deliveryFee !== 'number' || deliveryFee < 0) {
+            throw new Error('Delivery fee must be a non-negative number');
+        }
+
+        if (typeof distance !== 'number' || distance < 0) {
+            throw new Error('Distance must be a non-negative number');
+        }
+
+        // Validar limite máximo de valor
+        if (total > 100000) { // Limite máximo de R$ 100.000
+            throw new Error('Order total exceeds maximum limit');
+        }
+
+        // SEGURANÇA CRÍTICA: Recalcular valores usando dados reais do Firestore
+        // Não confiar nos valores enviados pelo frontend (podem ser manipulados)
+
+        let calculatedTotal = 0;
+        const validatedItems = [];
+
+        // Buscar produtos e adicionais do Firestore para validar preços
+        for (const item of items) {
+            if (!item.id || typeof item.quantity !== 'number' || item.quantity <= 0) {
+                throw new Error('Invalid item: missing id or invalid quantity');
+            }
+            if (item.quantity > 100) {
+                throw new Error('Item quantity exceeds maximum limit');
+            }
+
+            // Buscar produto real no Firestore
+            const productDoc = await admin.firestore().collection('products').doc(item.id).get();
+            if (!productDoc.exists) {
+                throw new Error(`Product not found: ${item.id}`);
+            }
+
+            const productData = productDoc.data();
+            if (!productData.available) {
+                throw new Error(`Product is not available: ${productData.name}`);
+            }
+
+            // Usar preço REAL do Firestore, não o enviado pelo frontend
+            const realProductPrice = productData.price;
+            if (typeof realProductPrice !== 'number' || realProductPrice <= 0) {
+                throw new Error(`Invalid product price: ${productData.name}`);
+            }
+
+            // Validar que o preço enviado não difere muito do real (tolerância de 5% para detectar manipulação)
+            const priceDifference = Math.abs(item.price - realProductPrice);
+            const priceTolerance = realProductPrice * 0.05; // 5% de tolerância
+            if (priceDifference > priceTolerance) {
+                throw new Error(`Price mismatch detected for product ${productData.name}. Possible manipulation.`);
+            }
+
+            let itemTotal = realProductPrice * item.quantity;
+
+            // Validar e recalcular adicionais usando preços reais
+            if (item.selectedAddons && Array.isArray(item.selectedAddons)) {
+                const validatedAddons = [];
+                for (const addon of item.selectedAddons) {
+                    if (!addon.id || typeof addon.quantity !== 'number' || addon.quantity <= 0) {
+                        throw new Error('Invalid addon: missing id or invalid quantity');
+                    }
+
+                    // Buscar adicional real no Firestore
+                    const addonDoc = await admin.firestore().collection('addons').doc(addon.id).get();
+                    if (!addonDoc.exists) {
+                        throw new Error(`Addon not found: ${addon.id}`);
+                    }
+
+                    const addonData = addonDoc.data();
+                    if (!addonData.available) {
+                        throw new Error(`Addon is not available: ${addonData.name}`);
+                    }
+
+                    // Usar preço REAL do Firestore
+                    const realAddonPrice = addonData.price;
+                    if (typeof realAddonPrice !== 'number' || realAddonPrice < 0) {
+                        throw new Error(`Invalid addon price: ${addonData.name}`);
+                    }
+
+                    // Validar que o preço enviado não difere muito do real
+                    const addonPriceDifference = Math.abs(addon.price - realAddonPrice);
+                    const addonPriceTolerance = realAddonPrice * 0.05; // 5% de tolerância
+                    if (addonPriceDifference > addonPriceTolerance) {
+                        throw new Error(`Addon price mismatch detected for ${addonData.name}. Possible manipulation.`);
+                    }
+
+                    itemTotal += realAddonPrice * addon.quantity;
+
+                    validatedAddons.push({
+                        id: addon.id,
+                        name: addonData.name,
+                        price: realAddonPrice, // Usar preço real
+                        quantity: addon.quantity
+                    });
+                }
+
+                validatedItems.push({
+                    id: item.id,
+                    productName: productData.name,
+                    quantity: item.quantity,
+                    price: realProductPrice, // Usar preço real
+                    selectedAddons: validatedAddons
+                });
+            } else {
+                validatedItems.push({
+                    id: item.id,
+                    productName: productData.name,
+                    quantity: item.quantity,
+                    price: realProductPrice, // Usar preço real
+                    selectedAddons: []
+                });
+            }
+
+            calculatedTotal += itemTotal;
+        }
+
+        // Recalcular taxa de entrega usando configurações reais do Firestore
+        let recalculatedDeliveryFee = 0;
+        if (deliveryFee > 0) {
+            // Buscar configurações de entrega do Firestore
+            const deliverySettingsDoc = await admin.firestore().collection('settings').doc('delivery').get();
+            if (deliverySettingsDoc.exists) {
+                const deliverySettings = deliverySettingsDoc.data();
+                const minFee = deliverySettings.minFee || 0;
+                const pricePerKm = deliverySettings.pricePerKm || 0;
+
+                if (typeof distance === 'number' && distance > 0 && pricePerKm > 0) {
+                    // Recalcular taxa usando valores reais
+                    const adjustedPricePerKm = pricePerKm * 1.25; // Multiplicador para distância real vs reta
+                    const calculatedFee = distance * adjustedPricePerKm;
+                    recalculatedDeliveryFee = Math.max(minFee, calculatedFee);
+
+                    // Validar que a taxa enviada não difere muito da calculada (tolerância de 10% para arredondamentos)
+                    const feeDifference = Math.abs(deliveryFee - recalculatedDeliveryFee);
+                    const feeTolerance = recalculatedDeliveryFee * 0.10; // 10% de tolerância
+                    if (feeDifference > feeTolerance) {
+                        throw new Error(`Delivery fee mismatch detected. Possible manipulation. Expected: ${recalculatedDeliveryFee.toFixed(2)}, Received: ${deliveryFee.toFixed(2)}`);
+                    }
+                } else {
+                    // Se não há distância ou preço por km, usar a taxa enviada mas validar que não é absurda
+                    if (deliveryFee > 1000) { // Limite máximo de R$ 1000
+                        throw new Error('Delivery fee exceeds maximum limit');
+                    }
+                    recalculatedDeliveryFee = deliveryFee;
+                }
+            } else {
+                // Se não há configurações, usar a taxa enviada mas validar
+                if (deliveryFee > 1000) {
+                    throw new Error('Delivery fee exceeds maximum limit');
+                }
+                recalculatedDeliveryFee = deliveryFee;
+            }
+        }
+
+        // Calcular total final usando valores reais
+        const finalCalculatedTotal = calculatedTotal + recalculatedDeliveryFee;
+
+        // Validar que o total enviado corresponde ao calculado (com tolerância de 0.50 para arredondamentos)
+        if (Math.abs(total - finalCalculatedTotal) > 0.50) {
+            throw new Error(`Total mismatch detected. Possible manipulation. Calculated: ${finalCalculatedTotal.toFixed(2)}, Received: ${total.toFixed(2)}`);
+        }
+
+        // Validar e normalizar método de pagamento
+        // Aceitar 'delivery' e converter para 'delivery_money' para compatibilidade
+        let normalizedPaymentMethod = paymentMethod;
+        if (paymentMethod === 'delivery') {
+            normalizedPaymentMethod = 'delivery_money';
+        }
+
+        const validPaymentMethods = ['delivery_money', 'delivery_card', 'online_payment', 'online_pix', 'delivery'];
+        if (!validPaymentMethods.includes(paymentMethod)) {
+            throw new Error(`Invalid payment method: ${paymentMethod}`);
+        }
+
+        // Determinar paymentStatus baseado no método
+        let paymentStatus = 'pending';
+        if (normalizedPaymentMethod === 'delivery_money' || normalizedPaymentMethod === 'delivery_card') {
+            paymentStatus = 'pending'; // Será atualizado quando o pedido for entregue
+        } else if (normalizedPaymentMethod.startsWith('online')) {
+            paymentStatus = 'pending'; // Será atualizado pelo webhook
+        }
+
+        // SEGURANÇA CRÍTICA: Sempre criar com paid: false
+        // Apenas o webhook do Mercado Pago pode marcar como paid: true
+        // Usar valores RECALCULADOS do servidor, não os enviados pelo frontend
+        const orderData = {
+            userId: uid, // Usar uid do token, não do request
+            customerName: customerName.trim(),
+            customerPhone: customerPhone.trim(),
+            customerAddress: customerAddress.trim(),
+            items: validatedItems, // Usar itens validados com preços reais
+            total: finalCalculatedTotal, // Usar total recalculado
+            deliveryFee: recalculatedDeliveryFee, // Usar taxa recalculada
+            distance: distance,
+            status: 'pendente',
+            paymentMethod: normalizedPaymentMethod, // Usar método normalizado
+            paymentStatus: paymentStatus,
+            paid: false, // SEMPRE false - apenas webhook pode mudar para true
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        };
+
+        const orderRef = await admin.firestore().collection('orders').add(orderData);
+
+        return {
+            success: true,
+            orderId: orderRef.id
+        };
+
+    } catch (error) {
+        console.error('[createOrder] Error creating order:', error);
+        console.error('[createOrder] Error message:', error.message);
+        console.error('[createOrder] Error stack:', error.stack);
+        console.error('[createOrder] Request data received:', JSON.stringify(request.data, null, 2));
+
+        // Retornar mensagem de erro mais detalhada para debug
+        const errorMessage = error.message || 'Unknown error occurred';
+        throw new Error(`Failed to create order: ${errorMessage}`);
+    }
+});
 
 /**
  * Process Payment from Payment Brick
  */
-exports.processPayment = functions.https.onCall(async (data, context) => {
+exports.processPayment = onCall({
+    ...defaultRegion,
+    secrets: ['MERCADOPAGO_ACCESS_TOKEN', 'MERCADOPAGO_PUBLIC_KEY']
+}, async (request) => {
     // Security check
-    if (!context.auth) {
-        throw new functions.https.HttpsError('unauthenticated', 'User must be logged in.');
+    if (!request.auth) {
+        throw new Error('User must be logged in.');
+    }
+
+    // Rate limiting: máximo 10 requisições por minuto por usuário
+    const uid = request.auth.uid;
+    const rateLimitOk = await checkRateLimit(uid, 'processPayment', 10, 60000);
+    if (!rateLimitOk) {
+        throw new Error('Too many requests. Please try again later.');
     }
 
     try {
-        const { formData, orderId } = data;
+        const { formData, orderId } = request.data;
 
-        console.log('=== processPayment START ===');
-        console.log('OrderId:', orderId);
-        console.log('Payment Method:', formData.payment_method_id);
+        // Validação de entrada
+        if (!formData || !orderId) {
+            throw new Error('Missing required fields: formData and orderId');
+        }
+
+        if (!formData.payment_method_id) {
+            throw new Error('Payment method is required');
+        }
+
+        const transactionAmount = formData.transaction_amount || formData.amount;
+        if (!transactionAmount || transactionAmount <= 0) {
+            throw new Error('Invalid transaction amount');
+        }
+
+        if (transactionAmount > 100000) { // Limite máximo de R$ 100.000
+            throw new Error('Transaction amount exceeds maximum limit');
+        }
 
         // Get Token with detailed error handling
         let accessToken;
         try {
-            console.log('[STEP 1] Fetching Access Token from Firestore...');
             accessToken = await getAccessToken();
-            console.log('[STEP 1] ✓ Access Token retrieved successfully');
         } catch (tokenError) {
             console.error('[STEP 1] ✗ Failed to get Access Token:', tokenError);
-            throw new functions.https.HttpsError('internal', 'Failed to retrieve payment credentials: ' + tokenError.message);
+            throw new Error('Failed to retrieve payment credentials: ' + tokenError.message);
         }
 
         // Initialize Client (v2)
-        console.log('[STEP 2] Initializing Mercado Pago client...');
         const client = new MercadoPagoConfig({ accessToken: accessToken });
         const payment = new Payment(client);
-        console.log('[STEP 2] ✓ Client initialized');
 
         // Prepare Payment Body (v2 structure)
         // Build base payment data
@@ -91,12 +453,9 @@ exports.processPayment = functions.https.onCall(async (data, context) => {
             }
         }
 
-        console.log('[STEP 3] Sending payment request to Mercado Pago...');
-        console.log('[STEP 3] Payment data:', JSON.stringify(paymentData, null, 2));
         let result;
         try {
             result = await payment.create(paymentData);
-            console.log('[STEP 3] ✓ Payment created successfully. ID:', result.id, 'Status:', result.status);
         } catch (mpError) {
             console.error('[STEP 3] ✗ Mercado Pago API error:', mpError);
             console.error('MP Error message:', mpError.message);
@@ -105,7 +464,7 @@ exports.processPayment = functions.https.onCall(async (data, context) => {
 
             // Extract more specific error message if available
             const errorMsg = mpError.cause?.message || mpError.message || 'Unknown error';
-            throw new functions.https.HttpsError('internal', 'Mercado Pago error: ' + errorMsg);
+            throw new Error('Mercado Pago error: ' + errorMsg);
         }
 
         return {
@@ -118,7 +477,7 @@ exports.processPayment = functions.https.onCall(async (data, context) => {
     } catch (error) {
         console.error('[FINAL ERROR] processPayment failed:', error);
         console.error('Error stack:', error.stack);
-        throw new functions.https.HttpsError('internal', 'Payment processing failed: ' + error.message);
+        throw new Error('Payment processing failed: ' + error.message);
     }
 });
 
@@ -126,18 +485,154 @@ exports.processPayment = functions.https.onCall(async (data, context) => {
  * Create a Preference for Checkout Pro
  * Call this from the Frontend when the user clicks 'Pay Online'
  */
-exports.createPreference = functions.https.onCall(async (data, context) => {
+exports.createPreference = onCall({
+    ...defaultRegion,
+    secrets: ['MERCADOPAGO_ACCESS_TOKEN', 'MERCADOPAGO_PUBLIC_KEY']
+}, async (request) => {
     // Basic security check
-    if (!context.auth) {
-        throw new functions.https.HttpsError('unauthenticated', 'User must be logged in.');
+    if (!request.auth) {
+        throw new Error('User must be logged in.');
+    }
+
+    // Rate limiting: máximo 10 requisições por minuto por usuário
+    const uid = request.auth.uid;
+    const rateLimitOk = await checkRateLimit(uid, 'createPreference', 10, 60000);
+    if (!rateLimitOk) {
+        throw new Error('Too many requests. Please try again later.');
     }
 
     try {
-        const { items, pendingOrderId, payer } = data;
+        const { items, pendingOrderId, payer, deliveryFee = 0 } = request.data;
 
-        console.log('=== createPreference START ===');
-        console.log('PendingOrderId:', pendingOrderId);
-        console.log('Items:', items);
+        // Validação de entrada
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            throw new Error('Items array is required and must not be empty');
+        }
+
+        if (!pendingOrderId) {
+            throw new Error('Pending order ID is required');
+        }
+
+        if (!payer || !payer.email) {
+            throw new Error('Payer information with email is required');
+        }
+
+        // SEGURANÇA CRÍTICA: Validar e buscar produtos reais do Firestore
+        // Não confiar nos dados enviados pelo frontend
+        const validatedItemsForMP = [];
+        let calculatedTotal = 0;
+
+        for (const item of items) {
+            if (!item.productId || typeof item.quantity !== 'number' || item.quantity <= 0) {
+                throw new Error('Invalid item: missing productId or invalid quantity');
+            }
+            if (item.quantity > 100) {
+                throw new Error('Item quantity exceeds maximum limit');
+            }
+
+            // Buscar produto real no Firestore
+            const productDoc = await admin.firestore().collection('products').doc(item.productId).get();
+            if (!productDoc.exists) {
+                throw new Error(`Product not found: ${item.productId}`);
+            }
+
+            const productData = productDoc.data();
+            if (!productData.available) {
+                throw new Error(`Product is not available: ${productData.name}`);
+            }
+
+            const realProductPrice = productData.price;
+            if (typeof realProductPrice !== 'number' || realProductPrice <= 0) {
+                throw new Error(`Invalid product price: ${productData.name}`);
+            }
+
+            let itemTotal = realProductPrice * item.quantity;
+
+            // Validar e buscar adicionais reais do Firestore
+            if (item.addonIds && Array.isArray(item.addonIds)) {
+                for (const addonItem of item.addonIds) {
+                    if (!addonItem.id || typeof addonItem.quantity !== 'number' || addonItem.quantity <= 0) {
+                        throw new Error('Invalid addon: missing id or invalid quantity');
+                    }
+
+                    const addonDoc = await admin.firestore().collection('addons').doc(addonItem.id).get();
+                    if (!addonDoc.exists) {
+                        throw new Error(`Addon not found: ${addonItem.id}`);
+                    }
+
+                    const addonData = addonDoc.data();
+                    if (!addonData.available) {
+                        throw new Error(`Addon is not available: ${addonData.name}`);
+                    }
+
+                    const realAddonPrice = addonData.price;
+                    if (typeof realAddonPrice !== 'number' || realAddonPrice < 0) {
+                        throw new Error(`Invalid addon price: ${addonData.name}`);
+                    }
+
+                    itemTotal += realAddonPrice * addonItem.quantity;
+                }
+            }
+
+            calculatedTotal += itemTotal;
+
+            // Usar nome e preço REAL do banco para Mercado Pago
+            validatedItemsForMP.push({
+                title: productData.name, // Nome real do banco
+                unit_price: itemTotal / item.quantity, // Preço real calculado
+                quantity: item.quantity,
+                currency_id: 'BRL'
+            });
+        }
+
+        // Adicionar taxa de entrega como item separado se houver (validar também)
+        if (deliveryFee > 0) {
+            // Validar taxa de entrega usando configurações reais do Firestore
+            const deliverySettingsDoc = await admin.firestore().collection('settings').doc('delivery').get();
+            if (deliverySettingsDoc.exists) {
+                const deliverySettings = deliverySettingsDoc.data();
+                const minFee = deliverySettings.minFee || 0;
+                const pricePerKm = deliverySettings.pricePerKm || 0;
+
+                // Buscar pending_order para obter distância
+                const pendingOrderDoc = await admin.firestore().collection('pending_orders').doc(pendingOrderId).get();
+                if (pendingOrderDoc.exists) {
+                    const pendingData = pendingOrderDoc.data();
+                    const distance = pendingData.distance || 0;
+
+                    if (distance > 0 && pricePerKm > 0) {
+                        const adjustedPricePerKm = pricePerKm * 1.25;
+                        const calculatedFee = distance * adjustedPricePerKm;
+                        const recalculatedFee = Math.max(minFee, calculatedFee);
+
+                        // Validar que a taxa enviada não difere muito da calculada
+                        const feeDifference = Math.abs(deliveryFee - recalculatedFee);
+                        const feeTolerance = recalculatedFee * 0.10;
+                        if (feeDifference > feeTolerance) {
+                            throw new Error(`Delivery fee mismatch detected. Possible manipulation.`);
+                        }
+                    }
+                }
+            }
+
+            validatedItemsForMP.push({
+                title: 'Taxa de Entrega',
+                unit_price: deliveryFee,
+                quantity: 1,
+                currency_id: 'BRL'
+            });
+            calculatedTotal += deliveryFee;
+        }
+
+
+        // Gerar código secreto único para validação do webhook
+        const secretCode = generateSecretCode();
+
+        // Salvar código secreto no pending_order ANTES de criar a preference
+        await admin.firestore().collection('pending_orders').doc(pendingOrderId).update({
+            webhookSecretCode: secretCode,
+            preferenceCreatedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
 
         // Get Token
         const accessToken = await getAccessToken();
@@ -146,14 +641,9 @@ exports.createPreference = functions.https.onCall(async (data, context) => {
         const client = new MercadoPagoConfig({ accessToken: accessToken });
         const preference = new Preference(client);
 
-        // Build preference body
+        // Build preference body usando dados validados do banco
         const body = {
-            items: items.map(item => ({
-                title: item.title,
-                unit_price: Number(item.unit_price),
-                quantity: Number(item.quantity),
-                currency_id: 'BRL'
-            })),
+            items: validatedItemsForMP, // Usar itens validados com dados reais do banco
             payer: {
                 name: payer.name,
                 email: payer.email,
@@ -162,9 +652,10 @@ exports.createPreference = functions.https.onCall(async (data, context) => {
                     number: payer.phone.substring(2)
                 } : undefined
             },
-            // Metadata for redundancy
+            // Metadata - incluir código secreto para validação no webhook
             metadata: {
-                pending_order_id: pendingOrderId
+                pending_order_id: pendingOrderId,
+                secret_code: secretCode // Código secreto para validação
             },
             external_reference: pendingOrderId, // Link MP payment to pending_orders doc ID
             back_urls: {
@@ -178,13 +669,11 @@ exports.createPreference = functions.https.onCall(async (data, context) => {
                 excluded_payment_types: [
                     { id: "ticket" } // Exclude boleto
                 ],
-                installments: 12 // Allow up to 12 installments for credit cards
+                installments: 1 // Allow up to 1 installments for credit cards
             }
         };
 
-        console.log('Creating preference with body:', JSON.stringify(body, null, 2));
         const result = await preference.create({ body });
-        console.log('Preference created successfully. ID:', result.id);
 
         return {
             id: result.id,
@@ -196,21 +685,56 @@ exports.createPreference = functions.https.onCall(async (data, context) => {
         console.error("Error creating preference:", error);
         console.error('Error stack:', error.stack);
         // Provide more detailed error if possible, but keep it safe
-        throw new functions.https.HttpsError('internal', 'Unable to create payment preference: ' + error.message);
+        throw new Error('Unable to create payment preference: ' + error.message);
+    }
+});
+
+/**
+ * Get Mercado Pago Public Key (safe to expose to frontend)
+ * Returns only the public key, never the access token
+ * Public key is safe to expose - it's designed to be used in frontend
+ */
+exports.getMercadoPagoPublicKey = onCall({
+    ...defaultRegion,
+    secrets: ['MERCADOPAGO_PUBLIC_KEY']
+}, async (request) => {
+    // Verificar se usuário está autenticado (qualquer usuário autenticado pode obter a public key)
+    if (!request.auth) {
+        throw new Error('User must be authenticated to access payment configuration.');
+    }
+
+    try {
+        const publicKey = await getPublicKey();
+        return { success: true, publicKey };
+    } catch (error) {
+        console.error('Error getting public key:', error);
+        throw new Error('Unable to retrieve payment configuration: ' + error.message);
     }
 });
 
 /**
  * Webhook to receive payment notifications
  * Mercado Pago sends a POST here when payment status changes
+ *
+ * NOTA: Em produção, adicionar validação de assinatura do webhook do Mercado Pago
+ * usando o header 'x-signature' e o 'x-request-id' para evitar requisições falsas
  */
-exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
+exports.mercadoPagoWebhook = onRequest({
+    ...defaultRegion,
+    secrets: ['MERCADOPAGO_ACCESS_TOKEN']
+}, async (req, res) => {
+    // Validar método HTTP
+    if (req.method !== 'GET' && req.method !== 'POST') {
+        return res.status(405).send('Method Not Allowed');
+    }
+
     const topic = req.query.topic || req.query.type;
     const id = req.query.id || req.query['data.id'];
 
-    console.log('=== Webhook received ===');
-    console.log('Topic:', topic);
-    console.log('ID:', id);
+    // Validação básica de parâmetros
+    if (!topic || !id) {
+        return res.status(400).send('Bad Request: Missing topic or id');
+    }
 
     if (topic === 'payment') {
         try {
@@ -224,66 +748,227 @@ exports.mercadoPagoWebhook = functions.https.onRequest(async (req, res) => {
             const status = payment.status;
             const pendingOrderId = payment.external_reference;
             const preferenceId = payment.preference_id || null;
-
-            console.log(`Payment ${id} status: ${status}, external_reference: ${pendingOrderId}, preference_id: ${preferenceId}`);
+            const metadata = payment.metadata || {};
 
             if (status === 'approved' && pendingOrderId) {
-                console.log(`Processing Order with Pending ID: ${pendingOrderId}`);
-                    // Fetch the pending order from Firestore
-                    const pendingOrderRef = admin.firestore().collection('pending_orders').doc(pendingOrderId);
-                    const pendingOrderDoc = await pendingOrderRef.get();
+                try {
+                    // PRIMEIRA VERIFICAÇÃO: Verificar se já existe pedido (fora da transação)
+                    const existingByPaymentId = await admin.firestore().collection('orders')
+                        .where('mercadopagoReference', '==', String(id))
+                        .limit(1)
+                        .get();
 
-                    if (pendingOrderDoc.exists) {
-                        const orderData = pendingOrderDoc.data();
-                        console.log('Found pending order data for ID:', pendingOrderId);
-
-                        // Idempotency: avoid duplicate orders (MP may send multiple webhooks for same payment)
-                        const existingByPaymentId = await admin.firestore().collection('orders')
-                            .where('mercadopagoReference', '==', String(id))
-                            .limit(1)
-                            .get();
-                        const existingByPendingId = await admin.firestore().collection('orders')
-                            .where('originalPendingOrderId', '==', pendingOrderId)
-                            .limit(1)
-                            .get();
-
-                        if (!existingByPaymentId.empty) {
-                            console.log('Order already created for this payment id. Skipping.');
-                        } else if (!existingByPendingId.empty) {
-                            console.log('Order already created for this pending order id. Skipping.');
-                        } else {
-                            // Create the REAL order in Firestore
-                            const orderDoc = {
-                                userId: orderData.userId,
-                                customerName: orderData.customerName,
-                                customerPhone: orderData.customerPhone,
-                                customerAddress: orderData.customerAddress,
-                                items: orderData.items,
-                                total: orderData.total,
-                                status: 'pendente',
-                                paymentMethod: 'online_payment',
-                                paymentStatus: 'approved',
-                                paid: true,
-                                mercadopagoReference: String(id),
-                                originalPendingOrderId: pendingOrderId,
-                                createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                                updatedAt: admin.firestore.FieldValue.serverTimestamp()
-                            };
-
-                            const newOrderRef = await admin.firestore().collection('orders').add(orderDoc);
-                            console.log('REAL Order created successfully with ID:', newOrderRef.id);
-                        }
-                    } else {
-                        console.warn(`Pending order document ${pendingOrderId} not found!`);
+                    if (!existingByPaymentId.empty) {
+                        console.log('[WEBHOOK] Order already exists with payment ID:', id);
+                        return res.status(200).send("OK - Order already exists");
                     }
-            } else if (status === 'approved' && !pendingOrderId) {
-                console.warn('Payment approved but no external_reference, cannot link to pending order.');
+
+                    const existingByPendingId = await admin.firestore().collection('orders')
+                        .where('originalPendingOrderId', '==', pendingOrderId)
+                        .limit(1)
+                        .get();
+
+                    if (!existingByPendingId.empty) {
+                        console.log('[WEBHOOK] Order already exists with pending_order_id:', pendingOrderId);
+                        return res.status(200).send("OK - Order already exists");
+                    }
+
+                    // Usar transação para garantir idempotência e evitar duplicação
+                    await admin.firestore().runTransaction(async (transaction) => {
+                        // Fetch the pending order from Firestore dentro da transação
+                        const pendingOrderRef = admin.firestore().collection('pending_orders').doc(pendingOrderId);
+                        const pendingOrderDoc = await transaction.get(pendingOrderRef);
+
+                        if (!pendingOrderDoc.exists) {
+                            console.error('[WEBHOOK] Pending order not found:', pendingOrderId);
+                            throw new Error('Pending order not found');
+                        }
+
+                        const orderData = pendingOrderDoc.data();
+
+                        // VALIDAÇÃO DE CÓDIGO SECRETO - Proteção contra webhooks falsos
+                        const storedSecretCode = orderData.webhookSecretCode;
+                        const receivedSecretCode = metadata.secret_code;
+
+                        if (!storedSecretCode) {
+                            console.error('[SECURITY] Pending order missing secret code. Webhook rejected.');
+                            throw new Error('Forbidden: Invalid payment reference');
+                        }
+
+                        if (!receivedSecretCode || receivedSecretCode !== storedSecretCode) {
+                            throw new Error('Forbidden: Invalid secret code');
+                        }
+
+                        // Verificar se já foi processado (flag no pending_order) - dentro da transação
+                        if (orderData.orderCreated === true) {
+                            console.log('[WEBHOOK] Order already created for pending_order:', pendingOrderId);
+                            throw new Error('Order already created'); // Sair da transação
+                        }
+
+                        // SEGURANÇA CRÍTICA: Validar e buscar produtos reais do Firestore
+                        // Não confiar nos dados do pending_order (podem ter sido manipulados)
+                        const validatedItems = [];
+                        let calculatedTotal = 0;
+
+                        if (!orderData.items || !Array.isArray(orderData.items)) {
+                            throw new Error('Invalid items in pending order');
+                        }
+
+                        for (const item of orderData.items) {
+                            if (!item.id || typeof item.quantity !== 'number' || item.quantity <= 0) {
+                                throw new Error('Invalid item: missing id or invalid quantity');
+                            }
+
+                            // Buscar produto real no Firestore
+                            const productDoc = await admin.firestore().collection('products').doc(item.id).get();
+                            if (!productDoc.exists) {
+                                throw new Error(`Product not found: ${item.id}`);
+                            }
+
+                            const productData = productDoc.data();
+                            if (!productData.available) {
+                                throw new Error(`Product is not available: ${productData.name}`);
+                            }
+
+                            const realProductPrice = productData.price;
+                            if (typeof realProductPrice !== 'number' || realProductPrice <= 0) {
+                                throw new Error(`Invalid product price: ${productData.name}`);
+                            }
+
+                            let itemTotal = realProductPrice * item.quantity;
+
+                            // Validar e buscar adicionais reais do Firestore
+                            const validatedAddons = [];
+                            if (item.selectedAddons && Array.isArray(item.selectedAddons)) {
+                                for (const addonItem of item.selectedAddons) {
+                                    if (!addonItem.id || typeof addonItem.quantity !== 'number' || addonItem.quantity <= 0) {
+                                        throw new Error('Invalid addon: missing id or invalid quantity');
+                                    }
+
+                                    const addonDoc = await admin.firestore().collection('addons').doc(addonItem.id).get();
+                                    if (!addonDoc.exists) {
+                                        throw new Error(`Addon not found: ${addonItem.id}`);
+                                    }
+
+                                    const addonData = addonDoc.data();
+                                    if (!addonData.available) {
+                                        throw new Error(`Addon is not available: ${addonData.name}`);
+                                    }
+
+                                    const realAddonPrice = addonData.price;
+                                    if (typeof realAddonPrice !== 'number' || realAddonPrice < 0) {
+                                        throw new Error(`Invalid addon price: ${addonData.name}`);
+                                    }
+
+                                    itemTotal += realAddonPrice * addonItem.quantity;
+
+                                    validatedAddons.push({
+                                        id: addonItem.id,
+                                        name: addonData.name, // Nome real do banco
+                                        price: realAddonPrice, // Preço real do banco
+                                        quantity: addonItem.quantity
+                                    });
+                                }
+                            }
+
+                            calculatedTotal += itemTotal;
+
+                            validatedItems.push({
+                                id: item.id,
+                                productName: productData.name, // Nome real do banco
+                                quantity: item.quantity,
+                                price: realProductPrice, // Preço real do banco
+                                selectedAddons: validatedAddons
+                            });
+                        }
+
+                        // Recalcular taxa de entrega usando configurações reais do Firestore
+                        let recalculatedDeliveryFee = orderData.deliveryFee || 0;
+                        if (recalculatedDeliveryFee > 0) {
+                            const deliverySettingsDoc = await admin.firestore().collection('settings').doc('delivery').get();
+                            if (deliverySettingsDoc.exists) {
+                                const deliverySettings = deliverySettingsDoc.data();
+                                const minFee = deliverySettings.minFee || 0;
+                                const pricePerKm = deliverySettings.pricePerKm || 0;
+                                const distance = orderData.distance || 0;
+
+                                if (distance > 0 && pricePerKm > 0) {
+                                    const adjustedPricePerKm = pricePerKm * 1.25;
+                                    const calculatedFee = distance * adjustedPricePerKm;
+                                    recalculatedDeliveryFee = Math.max(minFee, calculatedFee);
+                                }
+                            }
+                        }
+
+                        // Calcular total final usando valores reais
+                        const finalCalculatedTotal = calculatedTotal + recalculatedDeliveryFee;
+
+                        // Validar que o total do pending_order corresponde ao calculado (tolerância de 0.50)
+                        if (Math.abs(orderData.total - finalCalculatedTotal) > 0.50) {
+                            throw new Error(`Total mismatch detected. Possible manipulation. Calculated: ${finalCalculatedTotal.toFixed(2)}, Received: ${orderData.total.toFixed(2)}`);
+                        }
+
+                        // Criar o pedido REAL no Firestore usando dados validados do banco
+                        const orderDoc = {
+                            userId: orderData.userId,
+                            customerName: orderData.customerName,
+                            customerPhone: orderData.customerPhone,
+                            customerAddress: orderData.customerAddress,
+                            items: validatedItems, // Usar itens validados com dados reais do banco
+                            total: finalCalculatedTotal, // Usar total recalculado
+                            deliveryFee: recalculatedDeliveryFee, // Usar taxa recalculada
+                            distance: orderData.distance || 0,
+                            status: 'pendente',
+                            paymentMethod: 'online_payment',
+                            paymentStatus: 'approved',
+                            paid: true,
+                            mercadopagoReference: String(id),
+                            originalPendingOrderId: pendingOrderId,
+                            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                        };
+
+                        const orderRef = admin.firestore().collection('orders').doc();
+                        transaction.set(orderRef, orderDoc);
+
+                        // Marcar pending_order como processado
+                        transaction.update(pendingOrderRef, {
+                            orderCreated: true,
+                            orderCreatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            orderId: orderRef.id
+                        });
+
+                        console.log('[WEBHOOK] Order created successfully:', orderRef.id);
+                    });
+                } catch (transactionError) {
+                    // Se for erro de validação, retornar erro apropriado
+                    if (transactionError.message.includes('Forbidden')) {
+                        console.error('[WEBHOOK] Security error:', transactionError.message);
+                        return res.status(403).send(transactionError.message);
+                    }
+                    // Se for erro de "já criado", apenas retornar OK
+                    if (transactionError.message.includes('already created') || transactionError.message.includes('not found')) {
+                        console.log('[WEBHOOK] Order processing skipped:', transactionError.message);
+                        return res.status(200).send("OK - Already processed");
+                    }
+                    // Outros erros de transação (concorrência, etc) - logar mas não falhar
+                    console.error('[WEBHOOK] Transaction error:', transactionError.message);
+                    // Verificar se o pedido foi criado mesmo assim (pode ter sido criado por outro webhook simultâneo)
+                    const existingCheck = await admin.firestore().collection('orders')
+                        .where('mercadopagoReference', '==', String(id))
+                        .limit(1)
+                        .get();
+                    if (!existingCheck.empty) {
+                        console.log('[WEBHOOK] Order exists despite transaction error (duplicate webhook handled)');
+                        return res.status(200).send("OK - Order exists");
+                    }
+                    // Se não existe e houve erro, retornar erro
+                    return res.status(500).send("Internal Server Error");
+                }
             }
 
             res.status(200).send("OK");
         } catch (error) {
-            console.error("Error handling webhook:", error);
-            console.error('Error stack:', error.stack);
             res.status(500).send("Internal Server Error");
         }
     } else {

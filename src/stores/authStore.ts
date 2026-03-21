@@ -56,6 +56,15 @@ export const useAuthStore = defineStore('auth', {
                     return { success: false, error: 'Acesso negado: Este login é restrito para administradores' };
                 }
 
+                // Verificar custom claims para admin
+                const tokenResult = await userCredential.user.getIdTokenResult();
+                const isAdminClaim = tokenResult.claims.admin === true;
+
+                if (!isAdminClaim) {
+                    await signOut(auth);
+                    return { success: false, error: 'Acesso negado: Você não tem permissão de administrador' };
+                }
+
                 this.user = userCredential.user;
                 this.isAdmin = true;
                 this.isDriver = false;
@@ -103,66 +112,108 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        // Inicializar listener de autenticação
-        initAuthListener() {
-            onAuthStateChanged(auth, async (user) => {
-                console.log('STATUS AUTH CHANGED:', {
-                    email: user?.email,
-                    uid: user?.uid
-                });
+        // Processar usuário autenticado (método auxiliar reutilizável)
+        async processAuthUser(user: User) {
+            try {
+                // Obter custom claims do token
+                const tokenResult = await user.getIdTokenResult();
+                const isAdminClaim = tokenResult.claims.admin === true;
 
-                this.user = user;
-
-                if (user) {
+                // SEGURANÇA: Usuários anônimos não podem ler drivers (regras do Firestore)
+                // Apenas verificar driver se não for usuário anônimo
+                if (!user.isAnonymous) {
                     try {
                         const driverDoc = await getDoc(doc(db, 'drivers', user.uid));
 
                         if (driverDoc.exists() && driverDoc.data()?.active) {
-                            console.log('>> SESSÃO MOTOQUEIRO RESTAURADA');
                             this.isDriver = true;
                             this.isAdmin = false;
                             this.driverData = { id: driverDoc.id, ...driverDoc.data() };
                             this.startDriverRealtimeListener(user.uid);
+                            this.initialized = true;
+                            return; // Sair cedo se for driver
                         } else if (driverDoc.exists() && !driverDoc.data()?.active) {
-                            console.log('>> MOTOQUEIRO INATIVO -> LOGOUT');
                             this.logout();
-                        } else {
-                            // Se não é motoqueiro e não é anônimo, é ADMIN
-                            if (!user.isAnonymous) {
-                                console.log('>> SESSÃO ADMIN RESTAURADA (Genérico)');
-                                this.isAdmin = true;
-                                this.isDriver = false;
-                                this.driverData = null;
-                                this.stopDriverRealtimeListener();
-                            } else {
-                                // Cliente Anônimo
-                                this.isAdmin = false;
-                                this.isDriver = false;
-                                this.driverData = null;
-                            }
+                            this.initialized = true;
+                            return;
                         }
-                    } catch (e) {
-                        console.error('Erro ao verificar usuário:', e);
-                        // Fallback seguro
-                        this.isAdmin = false;
-                        this.isDriver = false;
+                    } catch (driverError: any) {
+                        // Se for erro de permissão, apenas continuar (não é driver)
+                        if (driverError.code !== 'permission-denied') {
+                            console.warn('Erro ao verificar driver:', driverError);
+                        }
                     }
+                }
+
+                // Verificar se é admin usando custom claims
+                if (!user.isAnonymous && isAdminClaim) {
+                    this.isAdmin = true;
+                    this.isDriver = false;
+                    this.driverData = null;
+                    this.stopDriverRealtimeListener();
+                } else if (!user.isAnonymous && !isAdminClaim) {
+                    // Usuário autenticado mas sem permissão de admin
+                    this.isAdmin = false;
+                    this.isDriver = false;
+                    this.driverData = null;
                 } else {
-                    console.log('>> NENHUM USUÁRIO LOGADO');
+                    // Cliente Anônimo
+                    this.isAdmin = false;
+                    this.isDriver = false;
+                    this.driverData = null;
+                }
+            } catch (e) {
+                console.error('Erro ao verificar usuário:', e);
+                // Fallback seguro
+                this.isAdmin = false;
+                this.isDriver = false;
+            }
+            this.initialized = true;
+        },
+
+        // Inicializar listener de autenticação
+        initAuthListener() {
+            // Verificar estado atual imediatamente (pode ter usuário em cache)
+            const currentUser = auth.currentUser;
+            if (currentUser) {
+                // Processar usuário atual imediatamente para acelerar inicialização
+                this.processAuthUser(currentUser).catch(() => {
+                    // Se der erro, marca como inicializado mesmo assim
+                    this.initialized = true;
+                });
+            }
+
+            // Timeout de segurança: se o Firebase não responder em 2 segundos, marca como inicializado
+            const timeoutId = setTimeout(() => {
+                if (!this.initialized) {
+                    this.initialized = true;
+                }
+            }, 2000);
+
+            onAuthStateChanged(auth, async (user) => {
+                clearTimeout(timeoutId);
+                this.user = user;
+
+                if (user) {
+                    await this.processAuthUser(user);
+                } else {
                     this.isAdmin = false;
                     this.isDriver = false;
                     this.driverData = null;
                     this.stopDriverRealtimeListener();
+                    this.initialized = true;
                 }
-
-                this.initialized = true;
-                console.log('>> AUTH INITIALIZED COMPLETE. isAdmin:', this.isAdmin);
 
                 // Fluxo anônimo apenas se não for rota de login/admin/driver
                 const hash = window.location.hash;
                 if (!user && !hash.startsWith('#/admin') && !hash.startsWith('#/driver')) {
                     this.loginAnonymous();
                 }
+            }, (error) => {
+                // Em caso de erro no listener, marca como inicializado para não travar a aplicação
+                console.error('Erro no auth listener:', error);
+                clearTimeout(timeoutId);
+                this.initialized = true;
             });
         },
 
@@ -175,14 +226,11 @@ export const useAuthStore = defineStore('auth', {
 
             this.driverListenerUnsubscribe = onSnapshot(doc(db, 'drivers', uid), (docSnap) => {
                 const data = docSnap.data();
-                console.log('Real-time update for driver:', uid, 'Active:', data?.active);
 
                 // Se o documento sumiu ou ficou inativo
                 if (!docSnap.exists() || !data?.active) {
                     // SÓ desloga e redireciona se o usuário ainda for motoqueiro E NÃO FOR ADMIN
                     if (this.isDriver && !this.isAdmin) {
-                        console.log('SESSÃO FINALIZADA: Motoqueiro desativado/excluído.');
-
                         this.stopDriverRealtimeListener();
                         this.isDriver = false;
                         this.driverData = null;

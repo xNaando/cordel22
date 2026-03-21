@@ -159,7 +159,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useOrdersStore, OrderStatus } from 'src/stores/ordersStore';
@@ -184,6 +184,20 @@ const userOrders = computed(() => {
     .filter(order => order.userId === authStore.userId)
     .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds); // Sort by newest
 });
+
+// Observar mudanças na rota para atualizar o highlightedId
+watch(() => route.query.selected, (newSelected) => {
+  highlightedId.value = (newSelected as string) || null;
+  // Rolar para o pedido selecionado se existir
+  if (highlightedId.value) {
+    setTimeout(() => {
+      const el = document.getElementById(`order-${highlightedId.value}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 500);
+  }
+}, { immediate: true });
 
 onMounted(async () => {
   loading.value = true;
@@ -318,17 +332,20 @@ const getStatusLabel = (status: OrderStatus) => {
     }
 }
 
-.order-card {
+// Estilo específico para cards de pedidos - sobrescreve o estilo global glass-purple
+.orders-page .order-card.glass-purple {
   border-radius: 20px;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(44, 17, 55, 0.7) !important; // Slightly more transparent for glass effect
+  border: 1px solid rgba(241, 194, 7, 0.2) !important;
+  background: rgba(44, 17, 55, 0.8) !important; // Roxo semi-transparente
+  backdrop-filter: blur(8px);
   overflow: hidden;
+  will-change: transform, box-shadow;
 
   &:hover {
     transform: translateY(-8px) scale(1.02);
-    border-color: rgba(241, 194, 7, 0.6);
+    border-color: rgba(241, 194, 7, 0.6) !important;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(241, 194, 7, 0.2);
 
     .hover-gold-bg {
@@ -336,10 +353,51 @@ const getStatusLabel = (status: OrderStatus) => {
     }
   }
 
+  // O card selecionado fica com um roxo mais opaco e borda brilhante
   &.highlighted-order {
-    border: 2px solid #f1c207;
+    background: rgba(44, 17, 55, 0.95) !important;
+    border: 2px solid #f1c207 !important;
     box-shadow: 0 0 30px rgba(241, 194, 7, 0.5);
     animation: glow-pulse 2s infinite;
+
+    // Garantir textos brancos/dourados no card destacado
+    .text-white {
+      color: rgba(255, 255, 255, 1) !important;
+    }
+
+    .text-white-70 {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    .text-gold {
+      color: #f1c207 !important;
+      text-shadow: 0 0 8px rgba(241, 194, 7, 0.5);
+    }
+
+    // Ícones dourados mais brilhantes
+    .q-icon {
+      &[color="gold"] {
+        color: #f1c207 !important;
+        filter: drop-shadow(0 0 4px rgba(241, 194, 7, 0.6));
+      }
+    }
+
+    // Separadores mais visíveis com dourado
+    .q-separator {
+      background: rgba(241, 194, 7, 0.4) !important;
+    }
+
+    // Footer com fundo levemente mais escuro que o normal do card
+    .bg-white-05 {
+      background: rgba(0, 0, 0, 0.2) !important;
+    }
+
+    // Badge de quantidade com fundo dourado
+    .q-badge[color="grey-9"] {
+      background: rgba(241, 194, 7, 0.2) !important;
+      color: #f1c207 !important;
+      border: 1px solid rgba(241, 194, 7, 0.4);
+    }
   }
 }
 

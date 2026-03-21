@@ -1,69 +1,86 @@
 <template>
   <q-page class="admin-addons-page">
     <div class="page-header q-mb-lg">
-      <div class="container">
+      <div class="container container-mobile">
         <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
-          <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Gerenciar Acréscimos</h1>
-          <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold text-weight-bold" />
+           <h1 class="text-h4 text-weight-bold q-my-none text-gold text-shadow">Acréscimos</h1>
+           <div class="row q-gutter-md items-center">
+              <q-input
+                v-model="searchTerm"
+                placeholder="Buscar acréscimo..."
+                dense
+                outlined
+                color="gold"
+                class="input-premium"
+                style="min-width: 250px"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="search" color="gold" />
+                </template>
+              </q-input>
+              <q-btn icon="add" label="Novo Acréscimo" @click="openDialog()" class="btn-gold text-weight-bold" />
+           </div>
         </div>
       </div>
     </div>
 
-    <div class="container q-px-md">
+    <div class="container container-mobile q-px-md">
       <!-- Loading State -->
       <div v-if="loading" class="row justify-center q-pa-xl">
         <q-spinner color="primary" size="3em" />
       </div>
 
-      <!-- Addons List -->
-      <div v-else class="row q-col-gutter-md">
-        <div class="col-12">
-          <q-card class="glass-purple border-gold">
-            <q-list separator dark>
-              <q-item v-if="addons.length === 0" class="q-pa-md text-center">
-                <q-item-section class="text-white-70">Nenhum acréscimo cadastrado</q-item-section>
-              </q-item>
-
-              <q-item v-for="addon in addons" :key="addon.id">
-                <q-item-section avatar>
-                  <q-icon name="extension" class="text-gold" />
-                </q-item-section>
-
-                <q-item-section>
-                  <q-item-label class="text-h6 text-white">{{ addon.name }}</q-item-label>
-                  <q-item-label caption class="text-gold text-weight-bold">
-                     {{ formatCurrency(addon.price) }}
-                  </q-item-label>
-                </q-item-section>
-
-                <q-item-section side>
-                  <div class="row items-center q-gutter-sm">
+      <!-- Addons Data -->
+      <div v-else>
+        <div class="row q-col-gutter-md">
+          <div
+            v-for="addon in filteredAddons"
+            :key="addon.id"
+            class="col-12 col-sm-6 col-md-4 col-lg-3"
+          >
+            <!-- Desktop/Mobile Layout -->
+            <q-card class="product-card glass-purple border-gold">
+              <q-card-section class="q-pa-md">
+                <div class="row items-center justify-between q-mb-xs">
+                  <div class="text-subtitle1 text-gold text-weight-bold ellipsis col-grow block-limit">{{ addon.name }}</div>
+                  <div class="text-subtitle2 text-white text-weight-bold">{{ formatCurrency(addon.price) }}</div>
+                </div>
+                <div class="row items-center justify-end q-mt-sm">
+                  <div class="row q-gutter-x-sm items-center">
                     <q-toggle
                       :model-value="addon.available"
                       checked-icon="check"
                       unchecked-icon="clear"
                       color="gold"
+                      size="sm"
                       @update:model-value="(val) => toggleAddonAvailability(addon, val)"
                     >
-                        <q-tooltip>
-                            {{ addon.available ? 'Ativo' : 'Inativo' }}
-                        </q-tooltip>
+                      <q-tooltip>
+                        {{ addon.available ? 'Ativo' : 'Inativo' }}
+                      </q-tooltip>
                     </q-toggle>
-                    <q-separator vertical dark class="q-mx-sm" />
-                    <q-btn flat round class="text-white hover-gold" icon="edit" @click="openDialog(addon)" />
-                    <q-btn flat round color="negative" icon="delete" @click="confirmDelete(addon)" />
+                    <q-btn flat round dense size="sm" class="text-white hover-gold" icon="edit" @click="openDialog(addon)">
+                      <q-tooltip>Editar</q-tooltip>
+                    </q-btn>
+                    <q-btn flat round dense size="sm" color="negative" icon="delete" @click="confirmDelete(addon)">
+                      <q-tooltip>Excluir</q-tooltip>
+                    </q-btn>
                   </div>
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-card>
+                </div>
+              </q-card-section>
+            </q-card>
+          </div>
+        </div>
+
+        <div v-if="filteredAddons.length === 0" class="text-center q-pa-xl">
+            <h3 class="text-h6 text-grey-5">Nenhum acréscimo encontrado.</h3>
         </div>
       </div>
     </div>
 
     <!-- Addon Dialog -->
     <q-dialog v-model="dialogVisible" persistent>
-      <q-card :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 400px'" class="glass-purple border-gold">
+      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 400px'">
         <q-card-section class="border-gold text-white" style="border-bottom: 1px solid rgba(241, 194, 7, 0.3)">
           <div class="text-h6 text-gold">{{ isEditing ? 'Editar Acréscimo' : 'Novo Acréscimo' }}</div>
         </q-card-section>
@@ -73,15 +90,20 @@
             <div class="row q-col-gutter-md">
               <div class="col-12">
                 <q-input
-                  v-model="form.name"
-                  label="Nome do Acréscimo"
-                  outlined
-                  dark
-                  label-color="gold"
-                  :rules="[val => !!val || 'Obrigatório']"
+                    v-model="form.name"
+                    label="Nome do Acréscimo"
+                    placeholder="Ex: Bacon Extra"
+                    outlined
+                    dark
+                    dense
+                    color="gold"
+                    label-color="gold"
+                    class="q-mb-sm input-premium"
+                    :rules="[val => !!val || 'Obrigatório']"
                 />
               </div>
-              <div class="col-12">
+
+              <div class="col-12 col-md-6">
                 <q-input
                   v-model.number="form.price"
                   label="Preço"
@@ -89,17 +111,22 @@
                   step="0.01"
                   outlined
                   dark
+                  dense
+                  color="gold"
                   label-color="gold"
+                  class="input-premium"
                   :rules="[val => val >= 0 || 'Preço inválido']"
                   prefix="R$"
                 />
               </div>
-              <div class="col-12">
+
+              <div class="col-12 col-md-6 row items-center">
                 <q-toggle
-                  v-model="form.available"
-                  label="Disponível"
-                  color="gold"
-                  class="text-white"
+                    v-model="form.available"
+                    label="Habilitado"
+                    color="gold"
+                    keep-color
+                    class="text-weight-medium text-white"
                 />
               </div>
             </div>
@@ -107,7 +134,7 @@
 
           <q-card-actions align="right" class="q-pa-md">
             <q-btn push label="Voltar" v-close-popup :disable="submitting" class="shadow-3" color="white" text-color="dark" />
-            <q-btn label="Salvar" type="submit" :loading="submitting" push color="positive" text-color="white" class="shadow-3" />
+            <q-btn label="Salvar" type="submit" :loading="submitting" :disable="submitting" push color="gold" text-color="white" class="shadow-3 btn-gold text-weight-bold" />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -164,6 +191,19 @@ const addonsStore = useAddonsStore();
 const loading = computed(() => addonsStore.isLoading);
 const addons = computed(() => addonsStore.addons);
 
+// Search Logic
+const searchTerm = ref('');
+
+const filteredAddons = computed(() => {
+  const term = searchTerm.value.toLowerCase().trim();
+  let filtered = term ? addons.value.filter(a => a.name.toLowerCase().includes(term)) : addons.value;
+
+  // Sort alphabetically
+  return filtered.sort((a, b) => a.name.localeCompare(b.name));
+});
+
+
+// Dialog State
 const dialogVisible = ref(false);
 const confirmDeleteVisible = ref(false);
 const submitting = ref(false);
@@ -226,7 +266,7 @@ const handleSubmit = async () => {
       });
       dialogVisible.value = false;
     } else {
-        throw new Error('Falha na operação');
+      throw new Error('Falha na operação');
     }
   } catch (error) {
     $q.notify({
@@ -236,6 +276,37 @@ const handleSubmit = async () => {
     });
   } finally {
     submitting.value = false;
+  }
+};
+
+const confirmDelete = (addon: Addon) => {
+  addonToDelete.value = addon;
+  confirmDeleteVisible.value = true;
+};
+
+const handleDelete = async () => {
+  if (!addonToDelete.value) return;
+
+  try {
+    const result = await addonsStore.deleteAddon(addonToDelete.value.id);
+    if (result.success) {
+      $q.notify({
+        message: 'Acréscimo excluído',
+        color: 'positive',
+        icon: 'delete'
+      });
+      confirmDeleteVisible.value = false; // Close the dialog
+    } else {
+      throw new Error('Falha ao excluir');
+    }
+  } catch (error) {
+    $q.notify({
+      message: 'Erro ao excluir acréscimo',
+      color: 'negative',
+      icon: 'error'
+    });
+  } finally {
+    addonToDelete.value = null;
   }
 };
 
@@ -260,38 +331,52 @@ const toggleAddonAvailability = async (addon: Addon, newValue: boolean) => {
     });
   }
 };
-
-const confirmDelete = (addon: Addon) => {
-  addonToDelete.value = addon;
-  confirmDeleteVisible.value = true;
-};
-
-const handleDelete = async () => {
-  if (!addonToDelete.value) return;
-
-  try {
-    await addonsStore.deleteAddon(addonToDelete.value.id);
-    $q.notify({
-      message: 'Acréscimo excluído',
-      color: 'positive',
-      icon: 'delete'
-    });
-  } catch (error) {
-    $q.notify({
-      message: 'Erro ao excluir acréscimo',
-      color: 'negative',
-      icon: 'error'
-    });
-  } finally {
-    confirmDeleteVisible.value = false;
-    addonToDelete.value = null;
-  }
-};
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .container {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
+
+  @media (max-width: 599px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.container-mobile {
+  @media (max-width: 599px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.product-card {
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.block-limit {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.hover-gold:hover {
+  color: #f1c207 !important;
+}
+
+/* Estilo para campos em foco ficarem dourados ao invés de vermelhos */
+:deep(.input-premium.q-field--outlined.q-field--focused .q-field__control:after) {
+  border-color: #f1c207 !important;
+}
+
+:deep(.input-premium.q-field--outlined.q-field--focused .q-field__control:before) {
+  border-color: #f1c207 !important;
 }
 </style>

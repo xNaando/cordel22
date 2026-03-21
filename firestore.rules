@@ -1,50 +1,115 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Permitir leitura e escrita de pedidos para usuários autenticados (incluindo anônimos)
-    // Motoqueiros podem ler pedidos atribuídos a eles
+    
+    // Helper function para verificar se é admin usando custom claims
+    function isAdmin() {
+      return request.auth != null && 
+             request.auth.token.admin == true;
+    }
+    
+    // Helper function para verificar se é o próprio usuário
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Pedidos - Regras mais restritivas
     match /orders/{orderId} {
-      allow create: if request.auth != null;
-      allow read: if request.auth != null;
-      allow update: if request.auth != null;
+      // SEGURANÇA: Bloquear criação direta de pedidos por usuários
+      // Pedidos devem ser criados apenas via Cloud Function (createOrder)
+      // Isso garante que paid sempre será false e valores serão validados
+      allow create: if false; // Nenhum usuário pode criar diretamente
+      
+      // Clientes podem ler apenas seus próprios pedidos
+      // Motoqueiros podem ler pedidos atribuídos a eles (driverId)
+      // Admins podem ler todos
+      allow read: if request.auth != null && 
+                    (resource.data.userId == request.auth.uid || 
+                     resource.data.driverId == request.auth.uid || 
+                     isAdmin());
+      
+      // Admins podem atualizar qualquer pedido
+      // Motoqueiros podem atualizar apenas pedidos atribuídos a eles (para atualizar status)
+      // Nota: Cloud Functions (webhook) podem atualizar via bypass de regras
+      allow update: if isAdmin();
+      
+      // Apenas admins podem deletar pedidos
+      allow delete: if isAdmin();
     }
 
     // Pending Orders (Rascunhos para pagamento online)
     match /pending_orders/{pendingOrderId} {
-      allow create: if request.auth != null;
-      allow read: if request.auth != null;
+      // Clientes podem criar seus próprios pedidos pendentes
+      allow create: if request.auth != null && 
+                     request.resource.data.userId == request.auth.uid;
+      
+      // SEGURANÇA: Clientes NÃO podem ler pending_orders (contém webhookSecretCode)
+      // Apenas admins podem ler (para debug/monitoramento)
+      // O pedido real será criado pelo webhook e aparecerá em /orders
+      allow read: if isAdmin();
+      
+      // Apenas admins podem atualizar/deletar
+      // Nota: O backend atualiza via Cloud Functions (bypassa regras)
+      allow update, delete: if isAdmin();
     }
     
-    // Motoqueiros (drivers)
+    // Motoqueiros (drivers) - CORRIGIDO: Não mais público
     match /drivers/{driverId} {
-      allow read, write: if true;
+      // Motoqueiro pode ler apenas seus próprios dados
+      // Admins podem ler todos
+      allow read: if request.auth != null && 
+                    (isOwner(driverId) || isAdmin());
+      
+      // Apenas admins podem criar/atualizar/deletar motoqueiros
+      allow write: if isAdmin();
     }
 
     // Produtos são públicos para leitura
-    // Apenas usuários não-anônimos (admin) podem escrever
+    // Apenas admin pode escrever
     match /products/{productId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow write: if isAdmin();
     }
 
     // Categorias são públicas para leitura
     // Apenas admin pode escrever
     match /categories/{categoryId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow write: if isAdmin();
     }
 
     // Adicionais são públicos para leitura
     // Apenas admin pode escrever
     match /addons/{addonId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow write: if isAdmin();
     }
 
-    // Configurações (API Keys)
-    match /settings/{document=**} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    // Configurações
+    match /settings/{documentId} {
+      // Configurações de entrega: PÚBLICO para leitura (necessário para calcular taxa de entrega)
+      // Não contém dados sensíveis, apenas endereço e preços de entrega
+      // Configurações de global: PÚBLICO para leitura (necessário para verificar se a loja está aberta)
+      // Configurações de pagamento: apenas admins podem ler (contém dados sensíveis)
+      allow read: if documentId == 'delivery' || 
+                    documentId == 'global' || 
+                    (request.auth != null && isAdmin());
+      
+      // Apenas admins podem escrever qualquer configuração
+      allow write: if isAdmin();
+    }
+
+    // Coleção de Admins - Apenas admins podem ler/escrever
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Rate Limits - Apenas Cloud Functions podem escrever (bypass de regras)
+    // Usuários não podem ler nem escrever
+    match /rate_limits/{rateLimitId} {
+      allow read: if false; // Nenhum usuário pode ler
+      allow write: if false; // Apenas Cloud Functions (bypass de regras)
     }
   }
 }

@@ -14,7 +14,8 @@ export default defineConfig((/* ctx */) => {
     boot: [
       'axios',
       'firebase',
-      'apexcharts'
+      'apexcharts',
+      'uppercase-input'
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
@@ -87,7 +88,7 @@ export default defineConfig((/* ctx */) => {
       },
 
       // iconSet: 'material-icons', // Quasar icon set
-      // lang: 'en-US', // Quasar language pack
+      lang: 'pt-BR', // Quasar language pack - traduz textos como "Records per page:" para "Registros por página:"
 
       // For special cases outside of where the auto-import strategy can have an impact
       // (like functional components as one of the examples),

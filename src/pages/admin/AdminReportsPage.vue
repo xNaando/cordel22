@@ -30,7 +30,7 @@
                          <q-date
                             v-model="startDate"
                             mask="DD/MM/YYYY"
-                            color="gold"
+                            color="secondary"
                             dark
                             text-color="black"
                             class="glass-purple no-shadow"
@@ -38,7 +38,7 @@
                             @update:model-value="startDatePopup?.hide()"
                          >
                            <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                             <q-btn v-close-popup label="Fechar" color="gold" text-color="white" class="btn-gold text-weight-bold" dense />
                            </div>
                          </q-date>
                        </q-popup-proxy>
@@ -62,7 +62,7 @@
                          <q-date
                             v-model="endDate"
                             mask="DD/MM/YYYY"
-                            color="gold"
+                            color="secondary"
                             dark
                             text-color="black"
                             class="glass-purple no-shadow"
@@ -70,7 +70,7 @@
                             @update:model-value="endDatePopup?.hide()"
                          >
                            <div class="row items-center justify-end q-pa-sm" style="margin-top: -15px">
-                             <q-btn v-close-popup label="Fechar" color="white" flat dense />
+                             <q-btn v-close-popup label="Fechar" color="gold" text-color="white" class="btn-gold text-weight-bold" dense />
                            </div>
                          </q-date>
                        </q-popup-proxy>
@@ -91,6 +91,9 @@
                 color="gold"
                 popup-content-class="glass-purple text-white"
                 options-selected-class="text-gold text-weight-bold"
+                behavior="menu"
+                transition-show="scale"
+                transition-hide="scale"
                 emit-value
                 map-options
               />
@@ -107,6 +110,9 @@
                 color="gold"
                 popup-content-class="glass-purple text-white"
                 options-selected-class="text-gold text-weight-bold"
+                behavior="menu"
+                transition-show="scale"
+                transition-hide="scale"
                 emit-value
                 map-options
                 clearable
@@ -124,6 +130,9 @@
                 color="gold"
                 popup-content-class="glass-purple text-white"
                 options-selected-class="text-gold text-weight-bold"
+                behavior="menu"
+                transition-show="scale"
+                transition-hide="scale"
                 emit-value
                 map-options
                 clearable
@@ -234,7 +243,7 @@
         <q-card-section>
           <div class="text-h6 text-gold">Detalhamento de Pedidos</div>
         </q-card-section>
-        <q-card-section class="q-pa-none">
+        <q-card-section class="q-pa-none orders-detail-container">
           <q-table
             :rows="filteredOrders"
             :columns="columns"
@@ -244,6 +253,7 @@
             color="gold"
             card-class="bg-transparent"
             :grid="$q.screen.xs"
+            class="orders-table"
           >
              <!-- Mobile Custom Grid Item -->
              <template v-slot:item="props">
@@ -309,8 +319,9 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useOrdersStore, Order } from 'src/stores/ordersStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { useDriversStore } from 'src/stores/driversStore';
-import { date } from 'quasar';
+import { date, useQuasar } from 'quasar';
 
+const $q = useQuasar();
 const ordersStore = useOrdersStore();
 const categoriesStore = useCategoriesStore();
 const driversStore = useDriversStore();
@@ -534,7 +545,7 @@ const productsChartSeries = computed(() => {
     // Sort top 10
     const sortedProps = Object.keys(productSales).map(key => ({
         name: key,
-        qty: productSales[key]
+        qty: productSales[key] || 0
     })).sort((a,b) => b.qty - a.qty).slice(0, 10);
 
     return [{
@@ -628,19 +639,28 @@ onUnmounted(() => {
 }
 
 /* Custom Date Picker Styling */
-:deep(.q-date__calendar-item button.bg-gold) {
-    background: transparent !important;
+:deep(.q-date__calendar-item button.bg-secondary) {
+    background: #f1c207 !important;
     border: 2px solid #f1c207 !important;
-    color: #f1c207 !important;
+    color: #000000 !important;
     font-weight: bold;
 }
 
-:deep(.q-date__calendar-item button.bg-gold .q-btn__content) {
-    color: #f1c207 !important;
+:deep(.q-date__calendar-item button.bg-secondary .q-btn__content) {
+    color: #000000 !important;
 }
 
 :deep(.q-date__header) {
     color: white !important;
+    background: #f1c207 !important;
+}
+
+:deep(.q-date__header .q-btn) {
+    color: #000000 !important;
+}
+
+:deep(.q-date__header .q-btn--active) {
+    background: rgba(0, 0, 0, 0.1) !important;
 }
 
 .kpi-card {
@@ -651,5 +671,42 @@ onUnmounted(() => {
 .chart-card {
     border-radius: 12px;
     height: 100%;
+}
+
+.orders-detail-container {
+    max-height: 600px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    @media (min-width: 600px) {
+        max-height: 800px;
+    }
+
+    @media (min-width: 1024px) {
+        max-height: 1000px;
+    }
+}
+
+.orders-table {
+    max-height: 100%;
+}
+
+/* Custom scrollbar para a seção de detalhamento */
+.orders-detail-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.orders-detail-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.orders-detail-container::-webkit-scrollbar-thumb {
+    background: #f1c207;
+    border-radius: 4px;
+}
+
+.orders-detail-container::-webkit-scrollbar-thumb:hover {
+    background: #f1c207;
 }
 </style>

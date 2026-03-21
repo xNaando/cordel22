@@ -1,14 +1,14 @@
 <template>
   <q-page class="login-page flex flex-center q-pa-md">
-    <div class="overlay"></div>
+
 
     <q-card class="login-card glass-purple border-gold">
       <q-card-section class="text-center q-pb-none relative-position">
         <div class="logo-section column items-center">
-             <q-avatar size="100px" class="q-mb-md shadow-3" style="background: rgba(44, 17, 55, 0.8); border: 2px solid #f1c207;">
-                <q-icon name="store" size="60px" color="gold" />
+             <q-avatar size="100px" class="q-mb-md shadow-3" style="background: white; border: 2px solid #2c1137; overflow: hidden;">
+                <img src="/images/logo.png" style="width: 100%; height: 100%; object-fit: contain; transform: scale(1.5);">
             </q-avatar>
-          <h1 class="text-h4 text-weight-bold text-gold text-shadow q-my-sm">Cordel Luzia</h1>
+          <h1 class="text-h4 text-weight-bold text-secondary text-shadow q-my-sm">Cordel Luzia</h1>
           <p class="text-subtitle1 text-white-70 text-uppercase tracking-wider">Acesso Administrativo</p>
         </div>
       </q-card-section>
@@ -19,15 +19,15 @@
             v-model="email"
             type="email"
             label="Email"
-            filled
+            outlined
             dark
-            color="gold"
-            label-color="gold"
+            color="secondary"
+            label-color="secondary"
             class="input-premium"
             :rules="[val => !!val || 'Email é obrigatório']"
           >
             <template v-slot:prepend>
-              <q-icon name="email" color="gold" />
+              <q-icon name="email" color="secondary" />
             </template>
           </q-input>
 
@@ -35,21 +35,21 @@
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
             label="Senha"
-            filled
+            outlined
             dark
-            color="gold"
-            label-color="gold"
+            color="secondary"
+            label-color="secondary"
             class="input-premium"
             :rules="[val => !!val || 'Senha é obrigatória']"
           >
             <template v-slot:prepend>
-              <q-icon name="lock" color="gold" />
+              <q-icon name="lock" color="secondary" />
             </template>
             <template v-slot:append>
               <q-icon
                 :name="showPassword ? 'visibility_off' : 'visibility'"
                 class="cursor-pointer"
-                color="gold"
+                color="secondary"
                 @click="showPassword = !showPassword"
               />
             </template>
@@ -122,23 +122,12 @@ const handleLogin = async () => {
 
 <style scoped lang="scss">
 .login-page {
-  background-image: url('/images/fundo.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-color: transparent;
   min-height: 100vh;
   position: relative;
 }
 
-.overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.4); // Darken the background slightly for readability
-    backdrop-filter: blur(3px);
-}
+
 
 .login-card {
   width: 100%;
@@ -181,8 +170,15 @@ const handleLogin = async () => {
 }
 
 /* Override Quasar inputs for consistent premium dark look - FORCE NO HOVER/FOCUS CHANGE */
-:deep(.q-field--filled .q-field__control) {
-    background: #1F0C27 !important;
+:deep(.q-field--outlined .q-field__control) {
+    background: #321735 !important;
+    color: white !important; /* Ensure input text is white */
+}
+
+/* Ensure inner input text is white */
+:deep(.q-field__native),
+:deep(.q-field__input) {
+    color: white !important;
 }
 
 /* Remove Quasar's default hover overlay */
@@ -192,9 +188,9 @@ const handleLogin = async () => {
 }
 
 /* Ensure background stays solid on hover/focus */
-:deep(.q-field--filled .q-field__control:hover),
-:deep(.q-field--filled.q-field--focused .q-field__control) {
-    background: #1F0C27 !important;
+:deep(.q-field--outlined .q-field__control:hover),
+:deep(.q-field--outlined.q-field--focused .q-field__control) {
+    background: #321735 !important;
 }
 
 /* Fix Chrome Autofill White Background - Robust Hack */
@@ -203,7 +199,7 @@ const handleLogin = async () => {
 :deep(input:-webkit-autofill:focus),
 :deep(input:-webkit-autofill:active) {
     /* Match the solid background color above exactly */
-    -webkit-box-shadow: 0 0 0 1000px #1F0C27 inset !important;
+    -webkit-box-shadow: 0 0 0 1000px #321735 inset !important;
     -webkit-text-fill-color: #f1c207 !important;
     caret-color: #f1c207 !important;
     transition: background-color 5000s ease-in-out 0s;

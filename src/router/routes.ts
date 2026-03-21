@@ -37,11 +37,13 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/admin/AdminCategoriesPage.vue'),
         meta: { requiresAuth: true }
       },
+
       {
         path: 'addons',
         component: () => import('pages/admin/AdminAddonsPage.vue'),
         meta: { requiresAuth: true }
       },
+
       {
         path: 'reports',
         component: () => import('pages/admin/AdminReportsPage.vue'),
@@ -51,6 +53,11 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'drivers',
         component: () => import('pages/admin/AdminDriversPage.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'settings',
+        component: () => import('pages/admin/AdminSettingsPage.vue'),
         meta: { requiresAuth: true }
       }
     ],

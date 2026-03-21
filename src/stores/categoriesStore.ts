@@ -8,6 +8,7 @@ export interface Category {
     name: string;
     image: string;
     available?: boolean;
+    displayOrder?: number;
 }
 
 interface CategoriesState {
@@ -75,6 +76,21 @@ export const useCategoriesStore = defineStore('categories', {
                 return { success: true };
             } catch (error) {
                 console.error('Erro ao atualizar categoria:', error);
+                return { success: false, error };
+            }
+        },
+
+        async updateCategoriesOrder(categoryOrders: { id: string; displayOrder: number }[]) {
+            try {
+                const updatePromises = categoryOrders.map(({ id, displayOrder }) => {
+                    const categoryRef = doc(db, 'categories', id);
+                    return updateDoc(categoryRef, { displayOrder });
+                });
+
+                await Promise.all(updatePromises);
+                return { success: true };
+            } catch (error) {
+                console.error('Erro ao atualizar ordem das categorias:', error);
                 return { success: false, error };
             }
         },

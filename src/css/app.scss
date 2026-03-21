@@ -13,78 +13,108 @@ body {
 
 // Global text color adjustments for readability
 .text-white-70 {
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .text-white {
     color: #ffffff !important;
 }
 
+// PREMIUM SYNERGY: Gold and Red
 .text-gold {
-    color: #f1c207 !important;
+    color: #f1c207 !important; // Gold for prices/highlights
 }
 
-// Common glassmorphism effect for containers
+.text-secondary {
+    color: #f1c207 !important; // Gold
+}
+
+// Common solid/glass effect for containers
 .glass-container {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(44, 17, 55, 0.9);
     backdrop-filter: blur(4px);
+    border: 1px solid rgba(241, 194, 7, 0.2); // Subtle Gold hint
     border-radius: 12px;
 }
 
 .page-header {
     background: linear-gradient(135deg, rgba(44, 17, 55, 0.95) 0%, rgba(118, 75, 162, 0.8) 100%) !important;
+    border-bottom: 2px solid #f1c207; // Gold Synergy
 }
 
-// Cordel Luzia Design System
-.glass-purple {
+// Design System - Solidifying backgrounds
+.glass-purple,
+.glass-card,
+.glass-green {
     background: rgba(44, 17, 55, 0.9) !important;
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(241, 194, 7, 0.3) !important;
+    border: 1px solid rgba(241, 194, 7, 0.3) !important; // Subtle default border
     color: white !important;
+    opacity: 1 !important;
+    transition: all 0.3s ease;
+
+    &:hover {
+        border-color: #f1c207 !important; // Gold glow on hover
+        box-shadow: 0 4px 15px rgba(241, 194, 7, 0.2);
+    }
 }
 
-// Override Quasar Cards globally to use the glass-purple theme if requested
-// The user asked to use this background for all cards.
+// Override Quasar Cards
 .q-card {
     background: rgba(44, 17, 55, 0.9) !important;
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(241, 194, 7, 0.3) !important;
+    border: 1px solid rgba(241, 194, 7, 0.3) !important; // Subtle default
     color: white;
     border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .text-shadow {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-.btn-gold {
-    background: #f1c207 !important;
-    color: #2c1137 !important;
+// BUTTONS
+.btn-gold,
+.btn-secondary {
+    background: #f1c207 !important; // Gold Background
+    color: #2c1137 !important; // Purple text for contrast on Gold
     font-weight: bold !important;
 }
 
-// Additional helper classes for gold/white theme
-.border-gold {
+.btn-primary,
+.btn-red {
+    background: #2c1137 !important; // Purple Background
+    color: white !important;
+    font-weight: bold !important;
+}
+
+// Additional helper classes
+.border-gold,
+.border-secondary {
     border: 1px solid #f1c207 !important;
+}
+
+.border-red {
+    border: 1px solid #2c1137 !important;
 }
 
 // Quasar input adjustments for dark theme
 .q-field--outlined {
     .q-field__control {
-        border-color: rgba(241, 194, 7, 0.3) !important;
+        border-color: rgba(241, 194, 7, 0.3) !important; // Gold subtle default
 
         &:before {
             border-color: rgba(241, 194, 7, 0.3) !important;
         }
 
         &:hover:before {
-            border-color: #f1c207 !important;
+            border-color: #f1c207 !important; // Gold hover
         }
     }
 
     &.q-field--focused {
         .q-field__control:after {
-            border-color: #f1c207 !important;
+            border-color: #f1c207 !important; // Gold focus
         }
     }
 
@@ -96,8 +126,31 @@ body {
     }
 
     .q-field__marginal {
-        color: #f1c207 !important;
+        color: #f1c207 !important; // Gold icons
     }
+}
+
+// Transformar texto dos inputs em maiúsculas (exceto campos específicos)
+.q-field__native,
+.q-field__input {
+    text-transform: uppercase !important;
+}
+
+// Excluir campos que não devem ser transformados em maiúsculas
+.q-field input[type="email"],
+.q-field input[type="password"],
+.q-field input[type="number"],
+.q-field input[type="tel"],
+.q-field input[type="url"],
+.q-field input[type="search"],
+.q-field textarea {
+    text-transform: none !important;
+}
+
+// Excluir campos com máscara (que geralmente são numéricos)
+.q-field input[mask],
+.q-field input[unmasked-value] {
+    text-transform: none !important;
 }
 
 .q-item__label--caption {
@@ -123,9 +176,9 @@ body {
         content: "";
         height: 1px;
         width: 40px;
-        background: #f1c207;
+        background: #f1c207; // Gold
         margin: 0 10px;
-        opacity: 0.6;
+        opacity: 0.8;
     }
 }
 
@@ -134,9 +187,28 @@ body {
 }
 
 .border-gold-sm {
-    border: 1px solid rgba(241, 194, 7, 0.5) !important;
+    border: 1px solid #f1c207 !important;
 }
 
 .bg-black-20 {
     background: rgba(0, 0, 0, 0.2);
+}
+
+// Fix for dropdown menus - remove global transition effect
+.q-menu,
+.q-select__dialog,
+.q-menu .glass-purple,
+.q-select__dialog .glass-purple {
+    transition: none !important;
+}
+
+// Ensure dropdowns appear instantly without sliding animation
+.q-menu--square {
+    transition: none !important;
+}
+
+// Override any transform transitions on menu content
+.q-menu__content,
+.q-select__dropdown {
+    transition: none !important;
 }
