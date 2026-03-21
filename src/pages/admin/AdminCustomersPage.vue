@@ -293,9 +293,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
-import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import axios from 'axios';
 import { db } from 'src/boot/firebase';
 
@@ -380,17 +380,21 @@ const filteredCustomers = computed(() => {
   );
 });
 
-const loadCustomers = async () => {
+let unsubscribeCustomers: (() => void) | null = null;
+
+const loadCustomers = () => {
   loading.value = true;
-  try {
-    const snap = await getDocs(query(collection(db, 'customers'), orderBy('lastOrderAt', 'desc')));
-    customers.value = snap.docs.map(d => ({ id: d.id, ...d.data() } as Customer));
-  } catch {
-    // Se não há clientes ainda, sem erro
-    customers.value = [];
-  } finally {
-    loading.value = false;
-  }
+  unsubscribeCustomers = onSnapshot(
+    query(collection(db, 'customers'), orderBy('lastOrderAt', 'desc')),
+    (snap) => {
+      customers.value = snap.docs.map(d => ({ id: d.id, ...d.data() } as Customer));
+      loading.value = false;
+    },
+    () => {
+      customers.value = [];
+      loading.value = false;
+    }
+  );
 };
 
 const openAdd = () => {
@@ -571,6 +575,7 @@ const getStatusLabel = (status: string) => {
 };
 
 onMounted(loadCustomers);
+onUnmounted(() => { if (unsubscribeCustomers) unsubscribeCustomers(); });
 </script>
 
 <style scoped lang="scss">
