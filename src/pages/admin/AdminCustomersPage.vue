@@ -1,0 +1,354 @@
+<template>
+  <q-page class="admin-customers-page">
+    <div class="page-header q-mb-lg">
+      <div class="container">
+        <div :class="$q.screen.xs ? 'column items-center justify-center text-center q-gutter-y-sm' : 'row items-center justify-between'" class="q-py-md">
+          <h1 class="text-h3 text-weight-bold text-gold text-shadow q-my-none">Clientes</h1>
+          <div class="row q-gutter-sm">
+            <q-input
+              v-model="search"
+              placeholder="Buscar por nome ou telefone..."
+              outlined dark dense
+              color="gold" label-color="gold"
+              style="min-width: 260px"
+            >
+              <template #prepend><q-icon name="search" color="gold" /></template>
+              <template #append>
+                <q-icon v-if="search" name="close" color="gold" class="cursor-pointer" @click="search = ''" />
+              </template>
+            </q-input>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container q-px-md">
+      <!-- Loading -->
+      <div v-if="loading" class="row justify-center q-py-xl">
+        <q-spinner-orbit color="gold" size="60px" />
+      </div>
+
+      <!-- Empty -->
+      <div v-else-if="filteredCustomers.length === 0" class="column items-center q-py-xl text-white-70">
+        <q-icon name="people_outline" size="80px" color="gold" class="q-mb-md opacity-50" />
+        <div class="text-h6">Nenhum cliente encontrado</div>
+        <div class="text-caption">Os clientes aparecem automaticamente após realizarem um pagamento</div>
+      </div>
+
+      <!-- Cards -->
+      <div v-else class="row q-col-gutter-md">
+        <div v-for="customer in filteredCustomers" :key="customer.id" class="col-12 col-sm-6 col-md-4">
+          <q-card class="customer-card glass-purple border-gold">
+            <q-card-section>
+              <div class="row items-start no-wrap">
+                <q-avatar color="transparent" text-color="gold" icon="person" font-size="44px" />
+                <div class="q-ml-md full-width" style="min-width: 0">
+                  <div class="text-h6 text-gold text-weight-bold ellipsis">{{ customer.name }}</div>
+                  <div class="text-caption text-white-70">
+                    <q-icon name="phone" size="12px" class="q-mr-xs" />{{ customer.phone }}
+                  </div>
+                  <div class="text-caption text-white-70 ellipsis">
+                    <q-icon name="place" size="12px" class="q-mr-xs" />{{ customer.address }}
+                  </div>
+                </div>
+              </div>
+            </q-card-section>
+
+            <q-separator color="gold" style="opacity: 0.3" />
+
+            <q-card-section class="q-py-sm">
+              <div class="row justify-between text-center">
+                <div>
+                  <div class="text-h6 text-gold text-weight-bold">{{ customer.totalOrders }}</div>
+                  <div class="text-caption text-white-70">Pedidos</div>
+                </div>
+                <div>
+                  <div class="text-h6 text-gold text-weight-bold">{{ formatCurrency(customer.totalSpent) }}</div>
+                  <div class="text-caption text-white-70">Total gasto</div>
+                </div>
+                <div>
+                  <div class="text-caption text-gold text-weight-bold">{{ formatDate(customer.lastOrderAt) }}</div>
+                  <div class="text-caption text-white-70">Último pedido</div>
+                </div>
+              </div>
+            </q-card-section>
+
+            <q-separator color="gold" style="opacity: 0.3" />
+
+            <q-card-actions align="right">
+              <q-btn flat dense color="gold" icon="history" label="Pedidos" @click="openOrders(customer)" />
+              <q-btn flat dense color="secondary" icon="edit" @click="openEdit(customer)" />
+              <q-btn flat dense color="negative" icon="delete" @click="confirmDelete(customer)" />
+            </q-card-actions>
+          </q-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog Editar -->
+    <q-dialog v-model="showEditDialog" persistent backdrop-filter="blur(4px)">
+      <q-card class="glass-purple border-gold" :style="$q.screen.xs ? 'width: 90vw; max-width: 90vw' : 'min-width: 420px'">
+        <q-card-section>
+          <div class="text-h5 text-gold text-weight-bold">Editar Cliente</div>
+        </q-card-section>
+        <q-card-section class="q-pt-none q-gutter-md">
+          <q-input v-model="editForm.name" label="Nome Completo" outlined dark color="gold" label-color="gold" class="input-premium">
+            <template #prepend><q-icon name="person" color="gold" /></template>
+          </q-input>
+          <q-input v-model="editForm.phone" label="Telefone" outlined dark color="gold" label-color="gold" class="input-premium" mask="(##) #####-####">
+            <template #prepend><q-icon name="phone" color="gold" /></template>
+          </q-input>
+          <q-input v-model="editForm.address" label="Endereço" outlined dark color="gold" label-color="gold" class="input-premium" type="textarea" rows="2">
+            <template #prepend><q-icon name="place" color="gold" /></template>
+          </q-input>
+        </q-card-section>
+        <q-card-actions align="right" class="q-pb-md q-pr-md">
+          <q-btn flat label="Cancelar" color="white" v-close-popup />
+          <q-btn push label="Salvar" color="gold" text-color="dark" :loading="saving" @click="saveEdit" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Dialog Confirmar Delete -->
+    <q-dialog v-model="showDeleteDialog" persistent backdrop-filter="blur(4px)">
+      <q-card class="glass-purple border-gold" style="min-width: 320px">
+        <q-card-section class="column items-center q-pt-lg">
+          <q-avatar icon="warning" color="negative" text-color="white" size="56px" class="q-mb-md" />
+          <div class="text-h6 text-white text-center">Excluir cliente?</div>
+          <div class="text-caption text-white-70 text-center q-mt-xs">
+            <strong class="text-gold">{{ customerToDelete?.name }}</strong> será removido. Os pedidos não serão afetados.
+          </div>
+        </q-card-section>
+        <q-card-actions align="center" class="q-pb-lg">
+          <q-btn push label="Cancelar" color="white" text-color="dark" v-close-popup />
+          <q-btn push label="Excluir" color="negative" text-color="white" :loading="deleting" @click="deleteCustomer" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Dialog Pedidos do Cliente -->
+    <q-dialog v-model="showOrdersDialog" backdrop-filter="blur(4px)" maximized>
+      <q-card class="glass-purple" style="display: flex; flex-direction: column;">
+        <q-card-section class="row items-center border-bottom-secondary q-py-md">
+          <div>
+            <div class="text-h5 text-gold text-weight-bold">{{ selectedCustomer?.name }}</div>
+            <div class="text-caption text-white-70">{{ selectedCustomer?.phone }} · {{ selectedCustomer?.totalOrders }} pedidos · {{ formatCurrency(selectedCustomer?.totalSpent) }} total</div>
+          </div>
+          <q-space />
+          <q-btn icon="close" flat round dense color="white" v-close-popup />
+        </q-card-section>
+
+        <q-card-section style="flex: 1; overflow-y: auto;" class="q-pa-md">
+          <div v-if="loadingOrders" class="column items-center q-py-xl">
+            <q-spinner-orbit color="gold" size="50px" />
+          </div>
+          <div v-else-if="customerOrders.length === 0" class="column items-center q-py-xl text-white-70">
+            <q-icon name="receipt_long" size="60px" color="gold" class="opacity-50 q-mb-sm" />
+            <div>Nenhum pedido encontrado</div>
+          </div>
+          <div v-else class="row q-col-gutter-md">
+            <div v-for="order in customerOrders" :key="order.id" class="col-12 col-sm-6 col-md-4">
+              <q-card class="glass-card border-gold">
+                <q-card-section class="q-pb-sm">
+                  <div class="row items-center justify-between q-mb-xs">
+                    <div class="text-weight-bold text-gold">#{{ order.id.slice(-6).toUpperCase() }}</div>
+                    <q-chip dense :color="getStatusColor(order.status)" text-color="white" size="sm">
+                      {{ getStatusLabel(order.status) }}
+                    </q-chip>
+                  </div>
+                  <div class="text-caption text-white-70 q-mb-xs">{{ formatFullDate(order.createdAt) }}</div>
+
+                  <q-separator color="gold" style="opacity: 0.2" class="q-my-sm" />
+
+                  <div v-for="item in order.items" :key="item.id" class="text-caption text-white q-mb-xs">
+                    <span class="text-gold text-weight-bold">{{ item.quantity }}x</span> {{ item.productName }}
+                    <div v-if="item.selectedAddons?.length" class="text-white-70 q-ml-md">
+                      + {{ item.selectedAddons.map((a: any) => a.name).join(', ') }}
+                    </div>
+                  </div>
+
+                  <q-separator color="gold" style="opacity: 0.2" class="q-my-sm" />
+
+                  <div class="row justify-between text-caption">
+                    <span class="text-white-70">Entrega</span>
+                    <span class="text-white">{{ formatCurrency(order.deliveryFee) }}</span>
+                  </div>
+                  <div class="row justify-between text-weight-bold">
+                    <span class="text-gold">Total</span>
+                    <span class="text-gold">{{ formatCurrency(order.total) }}</span>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
+import { useQuasar } from 'quasar';
+import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { db } from 'src/boot/firebase';
+
+const $q = useQuasar();
+
+interface Customer {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  totalOrders: number;
+  totalSpent: number;
+  firstOrderAt: Timestamp | null;
+  lastOrderAt: Timestamp | null;
+}
+
+const customers = ref<Customer[]>([]);
+const customerOrders = ref<any[]>([]);
+const loading = ref(false);
+const loadingOrders = ref(false);
+const saving = ref(false);
+const deleting = ref(false);
+const search = ref('');
+
+const showEditDialog = ref(false);
+const showDeleteDialog = ref(false);
+const showOrdersDialog = ref(false);
+
+const selectedCustomer = ref<Customer | null>(null);
+const customerToDelete = ref<Customer | null>(null);
+const editForm = ref({ name: '', phone: '', address: '' });
+
+const filteredCustomers = computed(() => {
+  if (!search.value.trim()) return customers.value;
+  const q = search.value.toLowerCase();
+  return customers.value.filter(c =>
+    c.name.toLowerCase().includes(q) || c.phone.includes(q)
+  );
+});
+
+const loadCustomers = async () => {
+  loading.value = true;
+  try {
+    const snap = await getDocs(query(collection(db, 'customers'), orderBy('lastOrderAt', 'desc')));
+    customers.value = snap.docs.map(d => ({ id: d.id, ...d.data() } as Customer));
+  } finally {
+    loading.value = false;
+  }
+};
+
+const openEdit = (customer: Customer) => {
+  selectedCustomer.value = customer;
+  editForm.value = { name: customer.name, phone: customer.phone, address: customer.address };
+  showEditDialog.value = true;
+};
+
+const saveEdit = async () => {
+  if (!selectedCustomer.value) return;
+  saving.value = true;
+  try {
+    await updateDoc(doc(db, 'customers', selectedCustomer.value.id), {
+      name: editForm.value.name,
+      phone: editForm.value.phone,
+      address: editForm.value.address
+    });
+    const idx = customers.value.findIndex(c => c.id === selectedCustomer.value!.id);
+    if (idx !== -1) {
+      customers.value[idx] = { ...customers.value[idx], ...editForm.value };
+    }
+    showEditDialog.value = false;
+    $q.notify({ message: 'Cliente atualizado!', color: 'positive', icon: 'check_circle', position: 'bottom' });
+  } catch {
+    $q.notify({ message: 'Erro ao salvar', color: 'negative', position: 'bottom' });
+  } finally {
+    saving.value = false;
+  }
+};
+
+const confirmDelete = (customer: Customer) => {
+  customerToDelete.value = customer;
+  showDeleteDialog.value = true;
+};
+
+const deleteCustomer = async () => {
+  if (!customerToDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteDoc(doc(db, 'customers', customerToDelete.value.id));
+    customers.value = customers.value.filter(c => c.id !== customerToDelete.value!.id);
+    showDeleteDialog.value = false;
+    $q.notify({ message: 'Cliente removido!', color: 'positive', icon: 'check_circle', position: 'bottom' });
+  } catch {
+    $q.notify({ message: 'Erro ao excluir', color: 'negative', position: 'bottom' });
+  } finally {
+    deleting.value = false;
+  }
+};
+
+const openOrders = async (customer: Customer) => {
+  selectedCustomer.value = customer;
+  showOrdersDialog.value = true;
+  loadingOrders.value = true;
+  customerOrders.value = [];
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'orders'),
+        where('customerPhone', '==', customer.phone),
+        orderBy('createdAt', 'desc')
+      )
+    );
+    customerOrders.value = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } finally {
+    loadingOrders.value = false;
+  }
+};
+
+const formatCurrency = (value: number = 0) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+const formatDate = (ts: Timestamp | null) => {
+  if (!ts) return '-';
+  return ts.toDate().toLocaleDateString('pt-BR');
+};
+
+const formatFullDate = (ts: Timestamp | null) => {
+  if (!ts) return '-';
+  return ts.toDate().toLocaleString('pt-BR');
+};
+
+const getStatusColor = (status: string) => {
+  const map: Record<string, string> = {
+    pendente: 'orange', preparando: 'blue', saiu_para_entrega: 'purple',
+    entregue: 'positive', cancelado: 'negative'
+  };
+  return map[status] || 'grey';
+};
+
+const getStatusLabel = (status: string) => {
+  const map: Record<string, string> = {
+    pendente: 'Pendente', preparando: 'Preparando', saiu_para_entrega: 'Saiu p/ Entrega',
+    entregue: 'Entregue', cancelado: 'Cancelado'
+  };
+  return map[status] || status;
+};
+
+onMounted(loadCustomers);
+</script>
+
+<style scoped lang="scss">
+.customer-card {
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(241, 194, 7, 0.15);
+  }
+}
+.border-bottom-secondary {
+  border-bottom: 1px solid rgba(241, 194, 7, 0.3);
+}
+</style>

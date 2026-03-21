@@ -87,7 +87,6 @@
 
     <q-card-actions v-if="showActions" align="center" class="q-px-md q-pb-md column q-gutter-y-sm">
       <q-btn-dropdown
-        v-if="order.status !== 'entregue' && order.status !== 'cancelado'"
         label="Alterar Status"
         icon="update"
         class="full-width btn-gold"
@@ -113,7 +112,7 @@
       </q-btn-dropdown>
 
       <q-btn
-        v-if="order.driverId && order.status !== 'entregue' && order.status !== 'cancelado'"
+        v-if="order.driverId"
         color="negative"
         label="Desvincular Motoqueiro"
         icon="person_remove"

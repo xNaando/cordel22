@@ -785,6 +785,7 @@ exports.mercadoPagoWebhook = onRequest({
                         }
 
                         const orderData = pendingOrderDoc.data();
+                        let customerUpsertData = null;
 
                         // VALIDAÇÃO DE CÓDIGO SECRETO - Proteção contra webhooks falsos
                         const storedSecretCode = orderData.webhookSecretCode;
@@ -938,8 +939,49 @@ exports.mercadoPagoWebhook = onRequest({
                             orderId: orderRef.id
                         });
 
+                        // Capturar dados para upsert do cliente (fora da transação)
+                        customerUpsertData = {
+                            name: orderData.customerName,
+                            phone: orderData.customerPhone,
+                            address: orderData.customerAddress,
+                            total: finalCalculatedTotal,
+                            orderId: orderRef.id
+                        };
+
                         console.log('[WEBHOOK] Order created successfully:', orderRef.id);
                     });
+
+                    // Upsert do cliente após a transação
+                    if (customerUpsertData) {
+                        const phoneDigits = customerUpsertData.phone.replace(/\D/g, '');
+                        if (phoneDigits) {
+                            const customerRef = admin.firestore().collection('customers').doc(phoneDigits);
+                            const customerDoc = await customerRef.get();
+                            if (customerDoc.exists) {
+                                await customerRef.update({
+                                    name: customerUpsertData.name,
+                                    address: customerUpsertData.address,
+                                    totalOrders: admin.firestore.FieldValue.increment(1),
+                                    totalSpent: admin.firestore.FieldValue.increment(customerUpsertData.total),
+                                    lastOrderAt: admin.firestore.FieldValue.serverTimestamp(),
+                                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                                });
+                            } else {
+                                await customerRef.set({
+                                    name: customerUpsertData.name,
+                                    phone: customerUpsertData.phone,
+                                    address: customerUpsertData.address,
+                                    totalOrders: 1,
+                                    totalSpent: customerUpsertData.total,
+                                    firstOrderAt: admin.firestore.FieldValue.serverTimestamp(),
+                                    lastOrderAt: admin.firestore.FieldValue.serverTimestamp(),
+                                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                                });
+                            }
+                            console.log('[WEBHOOK] Customer upserted:', phoneDigits);
+                        }
+                    }
                 } catch (transactionError) {
                     // Se for erro de validação, retornar erro apropriado
                     if (transactionError.message.includes('Forbidden')) {

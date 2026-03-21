@@ -119,6 +119,17 @@
             flat
             round
             color="white"
+            icon="people"
+            to="/admin/customers"
+            :class="{ 'nav-btn-active': route.path === '/admin/customers' }"
+            class="nav-btn"
+          >
+            <q-tooltip class="bg-black">Clientes</q-tooltip>
+          </q-btn>
+          <q-btn
+            flat
+            round
+            color="white"
             icon="settings"
             to="/admin/settings"
             :class="{ 'nav-btn-active': route.path === '/admin/settings' }"
@@ -268,6 +279,18 @@
                 size="sm"
               >
                 <q-tooltip class="bg-black">Acréscimos</q-tooltip>
+              </q-btn>
+              <q-btn
+                flat
+                round
+                color="white"
+                icon="people"
+                to="/admin/customers"
+                :class="{ 'nav-btn-active': route.path === '/admin/customers' }"
+                class="nav-btn nav-btn-mobile"
+                size="sm"
+              >
+                <q-tooltip class="bg-black">Clientes</q-tooltip>
               </q-btn>
               <q-btn
                 flat

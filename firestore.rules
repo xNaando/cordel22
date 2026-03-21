@@ -105,6 +105,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Clientes - Apenas admins podem ler/escrever
+    match /customers/{customerId} {
+      allow read, write: if isAdmin();
+    }
+
     // Rate Limits - Apenas Cloud Functions podem escrever (bypass de regras)
     // Usuários não podem ler nem escrever
     match /rate_limits/{rateLimitId} {
