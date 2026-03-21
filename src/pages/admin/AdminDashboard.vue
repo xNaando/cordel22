@@ -228,48 +228,6 @@
       </div>
     </div>
 
-    <!-- Dialog para Selecionar Motoqueiro ao mudar status -->
-    <!-- Dialog de Confirmação de Status -->
-    <q-dialog v-model="showConfirmDialog" persistent backdrop-filter="blur(4px)">
-      <q-card class="glass-card border-secondary" style="min-width: 350px; border-radius: 20px;">
-        <q-card-section class="column items-center q-pb-none q-pt-lg">
-          <q-avatar icon="warning" color="warning" text-color="dark" size="60px" class="shadow-5 q-mb-md" />
-          <div class="text-h5 text-weight-bold text-white text-center">Atenção!</div>
-        </q-card-section>
-
-        <q-card-section class="q-px-lg text-center">
-          <p class="text-h6 text-white">
-            Esta ação é <span class="text-weight-bold text-negative">IRREVERSÍVEL</span>.
-          </p>
-          <p class="text-subtitle1 text-white">
-            Deseja realmente alterar o status para
-            <span class="text-weight-bold text-uppercase" :class="pendingNewStatus === 'entregue' ? 'text-positive' : 'text-negative'">"{{ pendingNewStatus }}"</span>?
-          </p>
-        </q-card-section>
-
-        <q-card-actions align="center" class="q-pb-lg q-px-lg">
-          <q-btn
-            push
-            label="Voltar"
-            color="white"
-            text-color="dark"
-            v-close-popup
-            class="q-mr-sm shadow-3"
-            no-caps
-          />
-          <q-btn
-            push
-            :label="pendingNewStatus === 'cancelado' ? 'Cancelar' : 'Confirmar'"
-            :color="pendingNewStatus === 'cancelado' ? 'negative' : 'positive'"
-            text-color="white"
-            class="q-px-lg shadow-3"
-            @click="confirmStatusChange"
-            no-caps
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
     <q-dialog v-model="showDriverSelector" persistent backdrop-filter="blur(4px)">
       <q-card class="glass-card border-secondary" style="min-width: 350px; border-radius: 16px;">
         <q-card-section class="row items-center border-bottom-secondary">
@@ -346,9 +304,7 @@ const endDatePopup = ref<any>(null);
 
 const filterTab = ref<string>('all');
 const showDriverSelector = ref(false);
-const showConfirmDialog = ref(false); // New dialog state
 const selectedOrderId = ref<string | null>(null);
-const pendingNewStatus = ref<OrderStatus | ''>(''); // Track status to confirm
 
 const ptBrLocale = {
   days: 'Domingo_Segunda_Terça_Quarta_Quinta_Sexta_Sábado'.split('_'),
@@ -411,24 +367,7 @@ const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
     return;
   }
 
-  // Confirmation for irreversible states
-  if (newStatus === 'entregue' || newStatus === 'cancelado') {
-      selectedOrderId.value = orderId;
-      pendingNewStatus.value = newStatus;
-      showConfirmDialog.value = true;
-      return;
-  }
-
   await processStatusUpdate(orderId, newStatus);
-};
-
-const confirmStatusChange = async () => {
-    if (selectedOrderId.value && pendingNewStatus.value) {
-        await processStatusUpdate(selectedOrderId.value, pendingNewStatus.value);
-        showConfirmDialog.value = false;
-        selectedOrderId.value = null;
-        pendingNewStatus.value = '';
-    }
 };
 
 const processStatusUpdate = async (orderId: string, newStatus: OrderStatus) => {
