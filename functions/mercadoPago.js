@@ -776,6 +776,7 @@ exports.mercadoPagoWebhook = onRequest({
                     }
 
                     // Usar transação para garantir idempotência e evitar duplicação
+                    let customerUpsertData = null;
                     await admin.firestore().runTransaction(async (transaction) => {
                         // Fetch the pending order from Firestore dentro da transação
                         const pendingOrderRef = admin.firestore().collection('pending_orders').doc(pendingOrderId);
@@ -787,7 +788,6 @@ exports.mercadoPagoWebhook = onRequest({
                         }
 
                         const orderData = pendingOrderDoc.data();
-                        let customerUpsertData = null;
 
                         // VALIDAÇÃO DE CÓDIGO SECRETO - Proteção contra webhooks falsos
                         const storedSecretCode = orderData.webhookSecretCode;
