@@ -108,9 +108,12 @@
         <div v-for="category in categories" :key="category.id" class="q-mb-xl">
            <div v-if="getProductsByCategory(category.id).length > 0">
               <div class="row items-center q-mb-md">
-                 <q-icon name="restaurant_menu" color="secondary" size="24px" class="q-mr-sm" />
-                 <h2 class="text-h5 text-weight-bold text-white q-my-none text-shadow">{{ category.name }}</h2>
-                 <q-separator color="secondary" class="q-ml-md col" style="opacity: 0.5" />
+                 <div class="category-line" />
+                 <q-chip color="purple-8" text-color="white" class="text-weight-bold text-subtitle1 category-chip q-mx-md">
+                   <q-icon name="restaurant_menu" size="sm" class="q-mr-xs" />
+                   {{ category.name }}
+                 </q-chip>
+                 <div class="category-line" />
               </div>
 
               <div class="row q-col-gutter-md">
@@ -558,6 +561,20 @@ const scrollCategories = (direction: 'left' | 'right') => {
 }
 
 
+
+.category-chip {
+  font-size: 1rem;
+  padding: 6px 14px;
+  height: auto;
+  border-radius: 16px;
+}
+
+.category-line {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #7B1FA2, transparent);
+  border-radius: 2px;
+}
 
 .category-item {
   opacity: 0.8;

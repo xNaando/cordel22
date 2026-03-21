@@ -53,9 +53,12 @@
         <div v-for="category in displayedCategories" :key="category.id" class="q-mb-xl">
           <!-- Category Header -->
           <div class="category-header q-mb-md">
-            <q-icon name="restaurant_menu" color="gold" size="sm" class="q-mr-sm" />
-            <span class="text-h5 text-gold text-weight-bold">{{ category.name }}</span>
-            <q-separator color="gold" class="q-ml-md" style="flex: 1; opacity: 0.3;" />
+            <div class="category-line" />
+            <q-chip color="purple-8" text-color="white" class="text-weight-bold text-subtitle1 category-chip q-mx-md">
+              <q-icon name="restaurant_menu" size="sm" class="q-mr-xs" />
+              {{ category.name }}
+            </q-chip>
+            <div class="category-line" />
           </div>
 
           <!-- Products Grid for this Category -->
@@ -760,6 +763,20 @@ const toggleProductAvailability = async (product: Product, newValue: boolean) =>
     padding-left: 0;
     padding-right: 0;
   }
+}
+
+.category-chip {
+  font-size: 1rem;
+  padding: 6px 14px;
+  height: auto;
+  border-radius: 16px;
+}
+
+.category-line {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #7B1FA2, transparent);
+  border-radius: 2px;
 }
 
 /* Estilo para opções não selecionadas do select de categorias */
