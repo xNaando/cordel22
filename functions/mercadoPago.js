@@ -943,10 +943,15 @@ exports.mercadoPagoWebhook = onRequest({
                         });
 
                         // Capturar dados para upsert do cliente (fora da transação)
+                        const fallbackEmail = (orderData.customerEmail && orderData.customerEmail.trim())
+                          ? orderData.customerEmail.trim()
+                          : `${(orderData.customerName || 'cliente').replace(/\s+/g, '').toLowerCase()}@cliente.com`;
+
                         customerUpsertData = {
                             name: orderData.customerName,
                             phone: orderData.customerPhone,
                             address: orderData.customerAddress,
+                            email: fallbackEmail,
                             total: finalCalculatedTotal,
                             orderId: orderRef.id
                         };
@@ -964,6 +969,7 @@ exports.mercadoPagoWebhook = onRequest({
                                 await customerRef.update({
                                     name: customerUpsertData.name,
                                     address: customerUpsertData.address,
+                                    email: customerUpsertData.email,
                                     totalOrders: admin.firestore.FieldValue.increment(1),
                                     totalSpent: admin.firestore.FieldValue.increment(customerUpsertData.total),
                                     lastOrderAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -974,6 +980,7 @@ exports.mercadoPagoWebhook = onRequest({
                                     name: customerUpsertData.name,
                                     phone: customerUpsertData.phone,
                                     address: customerUpsertData.address,
+                                    email: customerUpsertData.email,
                                     totalOrders: 1,
                                     totalSpent: customerUpsertData.total,
                                     firstOrderAt: admin.firestore.FieldValue.serverTimestamp(),
