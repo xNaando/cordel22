@@ -230,8 +230,8 @@
     </q-dialog>
 
     <!-- Dialog Pedidos do Cliente -->
-    <q-dialog v-model="showOrdersDialog" backdrop-filter="blur(4px)" maximized>
-      <q-card class="glass-purple" style="display: flex; flex-direction: column;">
+    <q-dialog v-model="showOrdersDialog" backdrop-filter="blur(4px)">
+      <q-card class="glass-purple" style="display: flex; flex-direction: column; width: 90vw; max-width: 900px; max-height: 80vh;">
         <q-card-section class="row items-center border-bottom-secondary q-py-md">
           <div>
             <div class="text-h5 text-gold text-weight-bold">{{ selectedCustomer?.name }}</div>
@@ -533,13 +533,14 @@ const openOrders = async (customer: Customer) => {
   customerOrders.value = [];
   try {
     const snap = await getDocs(
-      query(
-        collection(db, 'orders'),
-        where('customerPhone', '==', customer.phone),
-        orderBy('createdAt', 'desc')
-      )
+      query(collection(db, 'orders'), where('customerPhone', '==', customer.phone))
     );
-    customerOrders.value = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    customerOrders.value = snap.docs
+      .map(d => ({ id: d.id, ...d.data() as any }))
+      .sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+  } catch (err) {
+    console.error('[openOrders] Erro ao buscar pedidos:', err);
+    $q.notify({ message: 'Erro ao carregar pedidos', color: 'negative', position: 'bottom' });
   } finally {
     loadingOrders.value = false;
   }
