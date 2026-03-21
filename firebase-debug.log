@@ -1,27 +1,16 @@
-[debug] [2026-03-21T16:01:40.630Z] ----------------------------------------------------------------------
-[debug] [2026-03-21T16:01:40.632Z] Command:       C:\nvm4w\nodejs\node.exe C:\nvm4w\nodejs\node_modules\firebase-tools\lib\bin\firebase.js deploy
-[debug] [2026-03-21T16:01:40.632Z] CLI Version:   15.5.1
-[debug] [2026-03-21T16:01:40.632Z] Platform:      win32
-[debug] [2026-03-21T16:01:40.633Z] Node Version:  v24.12.0
-[debug] [2026-03-21T16:01:40.633Z] Time:          Sat Mar 21 2026 13:01:40 GMT-0300 (Horário Padrão de Brasília)
-[debug] [2026-03-21T16:01:40.633Z] ----------------------------------------------------------------------
+[debug] [2026-03-21T16:17:24.331Z] ----------------------------------------------------------------------
+[debug] [2026-03-21T16:17:24.333Z] Command:       C:\nvm4w\nodejs\node.exe C:\nvm4w\nodejs\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2026-03-21T16:17:24.333Z] CLI Version:   15.5.1
+[debug] [2026-03-21T16:17:24.333Z] Platform:      win32
+[debug] [2026-03-21T16:17:24.333Z] Node Version:  v24.12.0
+[debug] [2026-03-21T16:17:24.333Z] Time:          Sat Mar 21 2026 13:17:24 GMT-0300 (Horário Padrão de Brasília)
+[debug] [2026-03-21T16:17:24.333Z] ----------------------------------------------------------------------
 [debug] 
-[debug] [2026-03-21T16:01:41.718Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
-[debug] [2026-03-21T16:01:41.718Z] > authorizing via signed-in user (xnandoh@gmail.com)
-[debug] [2026-03-21T16:01:41.718Z] [iam] checking project cordel-luzia-acai for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
-[debug] [2026-03-21T16:01:41.719Z] Checked if tokens are valid: false, expires at: 1774109657323
-[debug] [2026-03-21T16:01:41.719Z] Checked if tokens are valid: false, expires at: 1774109657323
-[debug] [2026-03-21T16:01:41.720Z] > refreshing access token with scopes: []
-[debug] [2026-03-21T16:01:41.721Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
-[debug] [2026-03-21T16:01:41.721Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
-[debug] [2026-03-21T16:01:41.898Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
-[debug] [2026-03-21T16:01:41.898Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
-[debug] [2026-03-21T16:01:41.920Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions [none]
-[debug] [2026-03-21T16:01:41.920Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions  x-goog-user-project=cordel-luzia-acai
-[debug] [2026-03-21T16:01:41.920Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
-[debug] [2026-03-21T16:01:42.846Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions 200
-[debug] [2026-03-21T16:01:42.846Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
-[debug] [2026-03-21T16:01:42.846Z] Checked if tokens are valid: true, expires at: 1774112500898
-[debug] [2026-03-21T16:01:42.846Z] Checked if tokens are valid: true, expires at: 1774112500898
-[debug] [2026-03-21T16:01:42.847Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/cordel-luzia-acai/serviceAccounts/cordel-luzia-acai@appspot.gserviceaccount.com:testIamPermissions [none]
-[debug] [2026-03-21T16:01:42.847Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/cordel-luzia-acai/serviceAccounts/cordel-luzia-acai@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2026-03-21T16:17:25.370Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-03-21T16:17:25.370Z] > authorizing via signed-in user (xnandoh@gmail.com)
+[debug] [2026-03-21T16:17:25.370Z] [iam] checking project cordel-luzia-acai for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]
+[debug] [2026-03-21T16:17:25.371Z] Checked if tokens are valid: true, expires at: 1774112500898
+[debug] [2026-03-21T16:17:25.371Z] Checked if tokens are valid: true, expires at: 1774112500898
+[debug] [2026-03-21T16:17:25.372Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions [none]
+[debug] [2026-03-21T16:17:25.372Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions  x-goog-user-project=cordel-luzia-acai
+[debug] [2026-03-21T16:17:25.372Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cordel-luzia-acai:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update","firebaserules.releases.create","firebaserules.releases.update","firebaserules.rulesets.create"]}
