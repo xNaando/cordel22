@@ -83,8 +83,18 @@
                                 />
                              </div>
 
+                             <!-- Acompanhamentos -->
+                             <div v-if="item.selectedAccompaniments?.length > 0" class="text-caption text-purple-3 q-mt-sm">
+                                <div class="text-caption text-weight-bold text-purple-3 q-mb-xs">Acompanhamentos:</div>
+                                <div v-for="acc in item.selectedAccompaniments" :key="acc.id" class="row items-center">
+                                    <q-icon name="restaurant_menu" size="12px" color="purple-3" class="q-mr-xs" />
+                                    {{ acc.quantity }}x {{ acc.name }}
+                                </div>
+                             </div>
+
                              <!-- Addons -->
                              <div v-if="item.selectedAddons?.length > 0" class="text-caption text-white-70 q-my-sm">
+                                <div class="text-caption text-weight-bold text-white-70 q-mb-xs" v-if="item.selectedAccompaniments?.length > 0">Acréscimos:</div>
                                 <div v-for="addon in item.selectedAddons" :key="addon.id" class="row items-center">
                                     <q-icon name="add_circle" size="12px" color="secondary" class="q-mr-xs" />
                                     {{ addon.quantity }}x {{ addon.name }}
@@ -963,6 +973,10 @@ const submitOrder = async () => {
              id: item.product.id, // Only ID
              quantity: item.quantity,
              observation: item.observation || '',
+             selectedAccompaniments: item.selectedAccompaniments ? item.selectedAccompaniments.map(acc => ({
+               id: acc.id,
+               quantity: acc.quantity
+             })) : [],
              selectedAddons: item.selectedAddons ? item.selectedAddons.map(addon => ({
                id: addon.id, // Only ID
                quantity: addon.quantity

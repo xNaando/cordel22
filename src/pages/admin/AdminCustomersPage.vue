@@ -267,6 +267,9 @@
 
                   <div v-for="item in order.items" :key="item.id" class="text-caption text-white q-mb-xs">
                     <span class="text-gold text-weight-bold">{{ item.quantity }}x</span> {{ item.productName }}
+                    <div v-if="item.selectedAccompaniments?.length" class="text-purple-3 q-ml-md">
+                      <q-icon name="restaurant_menu" size="10px" /> {{ item.selectedAccompaniments.map((a: any) => a.name).join(', ') }}
+                    </div>
                     <div v-if="item.selectedAddons?.length" class="text-white-70 q-ml-md">
                       + {{ item.selectedAddons.map((a: any) => a.name).join(', ') }}
                     </div>

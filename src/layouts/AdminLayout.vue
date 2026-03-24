@@ -108,6 +108,17 @@
             flat
             round
             color="white"
+            icon="restaurant_menu"
+            to="/admin/accompaniments"
+            :class="{ 'nav-btn-active': route.path === '/admin/accompaniments' }"
+            class="nav-btn"
+          >
+            <q-tooltip class="bg-black">Acompanhamentos</q-tooltip>
+          </q-btn>
+          <q-btn
+            flat
+            round
+            color="white"
             icon="add_circle"
             to="/admin/addons"
             :class="{ 'nav-btn-active': route.path === '/admin/addons' }"
@@ -267,6 +278,18 @@
                 size="sm"
               >
                 <q-tooltip class="bg-black">Motoqueiros</q-tooltip>
+              </q-btn>
+              <q-btn
+                flat
+                round
+                color="white"
+                icon="restaurant_menu"
+                to="/admin/accompaniments"
+                :class="{ 'nav-btn-active': route.path === '/admin/accompaniments' }"
+                class="nav-btn nav-btn-mobile"
+                size="sm"
+              >
+                <q-tooltip class="bg-black">Acompanhamentos</q-tooltip>
               </q-btn>
               <q-btn
                 flat

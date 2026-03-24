@@ -109,6 +109,17 @@
                     <span class="text-ellipsis">{{ item.productName }}</span>
                   </div>
 
+                  <!-- Accompaniments Preview -->
+                  <div v-if="item.selectedAccompaniments && item.selectedAccompaniments.length > 0" class="q-pl-lg row wrap">
+                     <span
+                        v-for="(acc, idx) in item.selectedAccompaniments"
+                        :key="acc.id"
+                        class="text-caption text-purple-3 q-mr-sm"
+                     >
+                        <q-icon name="restaurant_menu" size="10px" /> {{ acc.quantity }}x {{ acc.name }}{{ idx < item.selectedAccompaniments.length - 1 ? ',' : '' }}
+                     </span>
+                  </div>
+
                   <!-- Addons Preview -->
                   <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-lg row wrap">
                      <span

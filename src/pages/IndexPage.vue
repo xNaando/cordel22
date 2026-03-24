@@ -191,9 +191,47 @@
 
             <q-separator color="white" dark class="opacity-20" />
 
+            <!-- Acompanhamentos (ANTES dos acréscimos) -->
+            <q-card-section v-if="productAccompaniments.length > 0" class="q-pb-sm">
+              <div class="row items-center justify-between q-mb-md">
+                <div class="text-subtitle2 text-weight-bold text-purple-3">
+                  <q-icon name="restaurant_menu" size="sm" class="q-mr-xs" />
+                  Acompanhamentos
+                </div>
+                <div
+                  class="accompaniment-counter"
+                  :class="selectedAccompanimentsCount >= accompanimentLimit ? 'accompaniment-counter--full' : ''"
+                >
+                  <q-icon :name="selectedAccompanimentsCount >= accompanimentLimit ? 'check_circle' : 'radio_button_unchecked'" size="14px" class="q-mr-xs" />
+                  {{ selectedAccompanimentsCount }}/{{ accompanimentLimit }}
+                </div>
+              </div>
+              <div class="row q-gutter-sm">
+                <div
+                  v-for="acc in productAccompaniments"
+                  :key="acc.id"
+                  class="accompaniment-chip"
+                  :class="{
+                    'accompaniment-chip--selected': (selectedAccompanimentsQuantities[acc.id] || 0) > 0,
+                    'accompaniment-chip--disabled': selectedAccompanimentsCount >= accompanimentLimit && !(selectedAccompanimentsQuantities[acc.id] || 0)
+                  }"
+                  @click="toggleAccompaniment(acc.id)"
+                >
+                  <q-icon
+                    :name="(selectedAccompanimentsQuantities[acc.id] || 0) > 0 ? 'check_circle' : 'add_circle_outline'"
+                    size="15px"
+                    class="q-mr-xs accompaniment-chip-icon"
+                  />
+                  {{ acc.name }}
+                </div>
+              </div>
+            </q-card-section>
+
+            <q-separator v-if="productAccompaniments.length > 0 && productAddons.length > 0" color="white" dark class="opacity-20" />
+
             <q-card-section v-if="productAddons.length > 0">
-            <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Adicionais</div>
-            <div class="scroll-y"> <!-- Removed max-height here as the parent scrolls now -->
+            <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Acréscimos</div>
+            <div class="scroll-y">
                 <q-list separator dark>
                     <q-item v-for="addon in productAddons" :key="addon.id">
                     <q-item-section>
@@ -265,6 +303,41 @@
     </q-dialog>
 
     <!-- Success Confirmation Dialog -->
+    <!-- Accompaniment Warning Dialog -->
+    <q-dialog v-model="accompanimentWarningVisible" transition-show="jump-up" transition-hide="jump-down">
+      <q-card class="accompaniment-warning-card">
+        <q-card-section class="column items-center q-pa-lg">
+          <div class="warning-icon-wrapper q-mb-md">
+            <q-icon name="restaurant_menu" size="48px" color="gold" />
+          </div>
+          <div class="text-h6 text-white text-center text-weight-bold q-mb-xs">
+            Monte seu pedido completo!
+          </div>
+          <div class="text-body2 text-center text-white-70 q-mb-lg" style="line-height: 1.6">
+            Você escolheu <span class="text-gold text-weight-bold">{{ selectedAccompanimentsCount }}</span>
+            de <span class="text-gold text-weight-bold">{{ accompanimentLimit }}</span> acompanhamentos.<br/>
+            Selecione todos para continuar.
+          </div>
+
+          <div class="accompaniment-progress-bar q-mb-lg">
+            <div
+              class="accompaniment-progress-fill"
+              :style="{ width: `${(selectedAccompanimentsCount / accompanimentLimit) * 100}%` }"
+            />
+          </div>
+
+          <q-btn
+            unelevated
+            rounded
+            label="Entendi, vou escolher!"
+            icon="arrow_back"
+            class="full-width btn-gold-warning text-weight-bold"
+            v-close-popup
+          />
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+
     <q-dialog v-model="successDialogVisible">
       <q-card class="glass-purple" style="width: 90vw; max-width: 400px; border-radius: 20px;">
         <q-card-section class="column items-center q-pb-none">
@@ -302,9 +375,10 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
-import { useProductsStore, Product, CartAddon } from 'src/stores/productsStore';
+import { useProductsStore, Product, CartAddon, CartAccompaniment } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { useAddonsStore, Addon } from 'src/stores/addonsStore';
+import { useAccompanimentsStore } from 'src/stores/accompanimentsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import ProductCard from 'src/components/ProductCard.vue';
 
@@ -313,6 +387,7 @@ const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
 const addonsStore = useAddonsStore();
+const accompanimentsStore = useAccompanimentsStore();
 const settingsStore = useSettingsStore();
 
 const selectedCategory = ref('all');
@@ -320,8 +395,11 @@ const searchTerm = ref('');
 
 // Dialog State
 const dialogVisible = ref(false);
-const successDialogVisible = ref(false); // New dialog state
+const successDialogVisible = ref(false);
+const accompanimentWarningVisible = ref(false);
 const selectedProduct = ref<Product | null>(null);
+// Map accompanimentId -> quantity
+const selectedAccompanimentsQuantities = ref<Record<string, number>>({});
 // Map addonId -> quantity
 const selectedAddonsQuantities = ref<Record<string, number>>({});
 const quantity = ref(1);
@@ -378,6 +456,25 @@ const getProductsByCategory = (categoryId: string) => {
     return categoryProducts;
 };
 
+const productAccompaniments = computed(() => {
+  if (!selectedProduct.value || !selectedProduct.value.accompanimentIds) return [];
+
+  return accompanimentsStore.accompaniments.filter(acc =>
+      selectedProduct.value?.accompanimentIds?.some((id: any) => {
+          const val = typeof id === 'object' ? id.value : id;
+          return val === acc.id;
+      })
+  );
+});
+
+const selectedAccompanimentsCount = computed(() => {
+  return Object.values(selectedAccompanimentsQuantities.value).reduce((sum, qty) => sum + qty, 0);
+});
+
+const accompanimentLimit = computed(() => {
+  return selectedProduct.value?.accompanimentLimit || productAccompaniments.value.length;
+});
+
 const productAddons = computed(() => {
   if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
 
@@ -403,6 +500,7 @@ onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
   addonsStore.startAddonsListener();
+  accompanimentsStore.startAccompanimentsListener();
   settingsStore.startSettingsListener();
 });
 
@@ -410,6 +508,7 @@ onUnmounted(() => {
   productsStore.stopProductsListener();
   categoriesStore.stopCategoriesListener();
   addonsStore.stopAddonsListener();
+  accompanimentsStore.stopAccompanimentsListener();
   settingsStore.stopSettingsListener();
 });
 
@@ -429,6 +528,7 @@ const openProductDialog = (product: Product) => {
       return;
   }
   selectedProduct.value = product;
+  selectedAccompanimentsQuantities.value = {};
   selectedAddonsQuantities.value = {};
   quantity.value = 1;
   observation.value = '';
@@ -437,6 +537,23 @@ const openProductDialog = (product: Product) => {
 
 const formatCurrency = (value: number) => {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
+
+const updateAccompanimentQuantity = (accompanimentId: string, delta: number) => {
+    const current = selectedAccompanimentsQuantities.value[accompanimentId] || 0;
+    if (delta > 0 && selectedAccompanimentsCount.value >= accompanimentLimit.value) return;
+    const newQty = Math.max(0, current + delta);
+    selectedAccompanimentsQuantities.value[accompanimentId] = newQty;
+};
+
+const toggleAccompaniment = (accompanimentId: string) => {
+    const current = selectedAccompanimentsQuantities.value[accompanimentId] || 0;
+    if (current > 0) {
+        selectedAccompanimentsQuantities.value[accompanimentId] = 0;
+    } else {
+        if (selectedAccompanimentsCount.value >= accompanimentLimit.value) return;
+        selectedAccompanimentsQuantities.value[accompanimentId] = 1;
+    }
 };
 
 const updateAddonQuantity = (addonId: string, delta: number) => {
@@ -448,7 +565,21 @@ const updateAddonQuantity = (addonId: string, delta: number) => {
 const confirmAddToCart = () => {
   if (!selectedProduct.value) return;
 
-  // Convert map back to CartAddon[]
+  if (productAccompaniments.value.length > 0 && selectedAccompanimentsCount.value < accompanimentLimit.value) {
+    accompanimentWarningVisible.value = true;
+    return;
+  }
+
+  // Convert accompaniment map to CartAccompaniment[]
+  const accompanimentsToAdd: CartAccompaniment[] = productAccompaniments.value
+    .filter(acc => (selectedAccompanimentsQuantities.value[acc.id] || 0) > 0)
+    .map(acc => ({
+        id: acc.id,
+        name: acc.name,
+        quantity: selectedAccompanimentsQuantities.value[acc.id] ?? 0
+    }));
+
+  // Convert addon map to CartAddon[]
   const addonsToAdd: CartAddon[] = productAddons.value
     .filter(addon => (selectedAddonsQuantities.value[addon.id] || 0) > 0)
     .map(addon => ({
@@ -456,7 +587,7 @@ const confirmAddToCart = () => {
         quantity: selectedAddonsQuantities.value[addon.id] ?? 0
     }));
 
-  productsStore.addToCart(selectedProduct.value, quantity.value, addonsToAdd, observation.value.trim());
+  productsStore.addToCart(selectedProduct.value, quantity.value, accompanimentsToAdd, addonsToAdd, observation.value.trim());
 
   // Close product details dialog
   dialogVisible.value = false;
@@ -522,6 +653,123 @@ const scrollCategories = (direction: 'left' | 'right') => {
 </script>
 
 <style scoped lang="scss">
+.accompaniment-warning-card {
+  width: 88vw;
+  max-width: 360px;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, #1e0836 0%, #2d1054 60%, #1a0628 100%);
+  border: 1.5px solid rgba(241, 194, 7, 0.4);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(241, 194, 7, 0.15);
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #f1c207, transparent);
+  }
+}
+
+.warning-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(241, 194, 7, 0.12);
+  border: 2px solid rgba(241, 194, 7, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(241, 194, 7, 0.2);
+}
+
+.accompaniment-progress-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.accompaniment-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9c27b0, #f1c207);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 8px rgba(241, 194, 7, 0.4);
+}
+
+.btn-gold-warning {
+  background: linear-gradient(135deg, #b8860b, #f1c207) !important;
+  color: #1a0628 !important;
+  font-size: 0.95rem;
+  padding: 10px 20px;
+  box-shadow: 0 4px 15px rgba(241, 194, 7, 0.35);
+}
+
+.accompaniment-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(74, 20, 140, 0.5);
+  border: 1.5px solid rgba(149, 117, 205, 0.5);
+  color: rgba(255, 255, 255, 0.75);
+  transition: all 0.3s ease;
+
+  &--full {
+    background: rgba(241, 194, 7, 0.2);
+    border-color: #f1c207;
+    color: #f1c207;
+    box-shadow: 0 0 8px rgba(241, 194, 7, 0.3);
+  }
+}
+
+.accompaniment-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(149, 117, 205, 0.45);
+  background: rgba(74, 20, 140, 0.25);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+
+  .accompaniment-chip-icon {
+    transition: transform 0.22s ease;
+    color: rgba(149, 117, 205, 0.8);
+  }
+
+  &:active:not(.accompaniment-chip--disabled) {
+    transform: scale(0.93);
+  }
+
+  &--selected {
+    border-color: #f1c207;
+    background: rgba(241, 194, 7, 0.15);
+    color: #f1c207;
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(241, 194, 7, 0.3), inset 0 0 8px rgba(241, 194, 7, 0.08);
+
+    .accompaniment-chip-icon {
+      color: #f1c207;
+      transform: scale(1.15);
+    }
+  }
+
+  &--disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
 .gold-border {
   border: 1px solid #d4af37 !important;
   border-radius: 12px;

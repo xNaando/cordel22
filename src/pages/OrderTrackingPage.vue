@@ -67,6 +67,14 @@
                       </q-item-section>
                   </div>
 
+                   <!-- Accompaniments Display -->
+                  <div v-if="item.selectedAccompaniments && item.selectedAccompaniments.length > 0" class="q-pl-md full-width">
+                        <div v-for="acc in item.selectedAccompaniments" :key="acc.id" class="text-caption text-purple-3 row items-center">
+                            <q-icon name="restaurant_menu" size="10px" color="purple-3" class="q-mr-xs" />
+                            {{ acc.quantity }}x {{ acc.name }}
+                        </div>
+                  </div>
+
                    <!-- Addons Display -->
                   <div v-if="item.selectedAddons && item.selectedAddons.length > 0" class="q-pl-md full-width">
                         <div v-for="addon in item.selectedAddons" :key="addon.id" class="text-caption text-white-70 row items-center">

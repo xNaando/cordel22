@@ -235,6 +235,57 @@
 
               <div class="col-12">
                 <q-select
+                    v-model="form.accompanimentIds"
+                    :options="accompanimentOptions"
+                    label="Acompanhamentos (Opcional)"
+                    multiple
+                    outlined
+                    dark
+                    dense
+                    color="gold"
+                    label-color="gold"
+                    class="input-premium"
+                    popup-content-class="glass-purple text-white"
+                    options-selected-class="text-gold text-weight-bold"
+                    behavior="menu"
+                    emit-value
+                    map-options
+                    use-chips
+                >
+                  <template v-slot:selected-item="scope">
+                    <q-chip
+                      removable
+                      dense
+                      @remove="scope.removeAtIndex(scope.index)"
+                      :tabindex="scope.tabindex"
+                      color="purple-8"
+                      text-color="white"
+                      class="text-weight-bold"
+                    >
+                      {{ scope.opt.label }}
+                    </q-chip>
+                  </template>
+                </q-select>
+              </div>
+
+              <div v-if="form.accompanimentIds && form.accompanimentIds.length > 0" class="col-12">
+                <q-input
+                  v-model.number="form.accompanimentLimit"
+                  label="Nº máximo de acompanhamentos"
+                  type="number"
+                  min="1"
+                  outlined
+                  dark
+                  dense
+                  color="gold"
+                  label-color="gold"
+                  class="input-premium"
+                  hint="Quantos acompanhamentos o cliente pode escolher"
+                />
+              </div>
+
+              <div class="col-12">
+                <q-select
                     v-model="form.addonIds"
                     :options="addonOptions"
                     label="Acréscimos (Opcional)"
@@ -362,17 +413,20 @@ import { useQuasar } from 'quasar';
 import { useProductsStore, Product } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
 import { useAddonsStore } from 'src/stores/addonsStore';
+import { useAccompanimentsStore } from 'src/stores/accompanimentsStore';
 import { uploadImageToFirebase } from 'src/services/firebaseStorage';
 
 const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
 const addonsStore = useAddonsStore();
+const accompanimentsStore = useAccompanimentsStore();
 
-const loading = computed(() => productsStore.isLoading || categoriesStore.isLoading || addonsStore.isLoading);
+const loading = computed(() => productsStore.isLoading || categoriesStore.isLoading || addonsStore.isLoading || accompanimentsStore.isLoading);
 const products = computed(() => productsStore.products);
 const categories = computed(() => categoriesStore.categories);
 const addons = computed(() => addonsStore.addons);
+const accompaniments = computed(() => accompanimentsStore.accompaniments);
 
 // Category Filter & Search Logic
 const searchTerm = ref('');
@@ -519,6 +573,13 @@ const addonOptions = computed(() => {
   }));
 });
 
+const accompanimentOptions = computed(() => {
+  return accompaniments.value.map(acc => ({
+    label: acc.name,
+    value: acc.id
+  }));
+});
+
 const form = reactive<Omit<Product, 'id'>>({
   name: '',
   description: '',
@@ -526,6 +587,8 @@ const form = reactive<Omit<Product, 'id'>>({
   category: '',
   image: '',
   available: true,
+  accompanimentIds: [],
+  accompanimentLimit: undefined as number | undefined,
   addonIds: []
 });
 
@@ -536,12 +599,14 @@ onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
   addonsStore.startAddonsListener();
+  accompanimentsStore.startAccompanimentsListener();
 });
 
 onUnmounted(() => {
   productsStore.stopProductsListener();
   categoriesStore.stopCategoriesListener();
   addonsStore.stopAddonsListener();
+  accompanimentsStore.stopAccompanimentsListener();
 });
 
 const formatCurrency = (value: number) => {
@@ -560,6 +625,8 @@ const resetForm = () => {
   form.category = '';
   form.image = '';
   form.available = true;
+  form.accompanimentIds = [];
+  form.accompanimentLimit = undefined;
   form.addonIds = [];
   editingId.value = null;
   imageFile.value = null;
@@ -575,6 +642,8 @@ const openDialog = (product?: Product) => {
     form.category = product.category;
     form.image = product.image;
     form.available = product.available;
+    form.accompanimentIds = product.accompanimentIds || [];
+    form.accompanimentLimit = product.accompanimentLimit;
     form.addonIds = product.addonIds || [];
   }
   dialogVisible.value = true;

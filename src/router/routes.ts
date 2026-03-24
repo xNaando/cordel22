@@ -39,6 +39,11 @@ const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: 'accompaniments',
+        component: () => import('pages/admin/AdminAccompanimentsPage.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
         path: 'addons',
         component: () => import('pages/admin/AdminAddonsPage.vue'),
         meta: { requiresAuth: true }

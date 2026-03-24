@@ -188,6 +188,29 @@ exports.createOrder = onCall({
 
             let itemTotal = realProductPrice * item.quantity;
 
+            // Validar acompanhamentos (são gratuitos, apenas armazenar)
+            let validatedAccompaniments = [];
+            if (item.selectedAccompaniments && Array.isArray(item.selectedAccompaniments)) {
+                for (const acc of item.selectedAccompaniments) {
+                    if (!acc.id || typeof acc.quantity !== 'number' || acc.quantity <= 0) {
+                        continue; // Ignorar acompanhamentos inválidos
+                    }
+
+                    // Buscar acompanhamento no Firestore para validar que existe
+                    const accDoc = await admin.firestore().collection('accompaniments').doc(acc.id).get();
+                    if (!accDoc.exists) {
+                        continue; // Ignorar acompanhamentos que não existem mais
+                    }
+
+                    const accData = accDoc.data();
+                    validatedAccompaniments.push({
+                        id: acc.id,
+                        name: accData.name,
+                        quantity: acc.quantity
+                    });
+                }
+            }
+
             // Validar e recalcular adicionais usando preços reais
             if (item.selectedAddons && Array.isArray(item.selectedAddons)) {
                 const validatedAddons = [];
@@ -236,6 +259,7 @@ exports.createOrder = onCall({
                     quantity: item.quantity,
                     price: realProductPrice,
                     observation: item.observation || '',
+                    selectedAccompaniments: validatedAccompaniments,
                     selectedAddons: validatedAddons
                 });
             } else {
@@ -245,6 +269,7 @@ exports.createOrder = onCall({
                     quantity: item.quantity,
                     price: realProductPrice,
                     observation: item.observation || '',
+                    selectedAccompaniments: validatedAccompaniments,
                     selectedAddons: []
                 });
             }
@@ -840,6 +865,24 @@ exports.mercadoPagoWebhook = onRequest({
 
                             let itemTotal = realProductPrice * item.quantity;
 
+                            // Validar acompanhamentos (são gratuitos, apenas armazenar)
+                            const validatedAccompaniments = [];
+                            if (item.selectedAccompaniments && Array.isArray(item.selectedAccompaniments)) {
+                                for (const accItem of item.selectedAccompaniments) {
+                                    if (!accItem.id || typeof accItem.quantity !== 'number' || accItem.quantity <= 0) {
+                                        continue;
+                                    }
+                                    const accDoc = await admin.firestore().collection('accompaniments').doc(accItem.id).get();
+                                    if (!accDoc.exists) continue;
+                                    const accData = accDoc.data();
+                                    validatedAccompaniments.push({
+                                        id: accItem.id,
+                                        name: accData.name,
+                                        quantity: accItem.quantity
+                                    });
+                                }
+                            }
+
                             // Validar e buscar adicionais reais do Firestore
                             const validatedAddons = [];
                             if (item.selectedAddons && Array.isArray(item.selectedAddons)) {
@@ -867,8 +910,8 @@ exports.mercadoPagoWebhook = onRequest({
 
                                     validatedAddons.push({
                                         id: addonItem.id,
-                                        name: addonData.name, // Nome real do banco
-                                        price: realAddonPrice, // Preço real do banco
+                                        name: addonData.name,
+                                        price: realAddonPrice,
                                         quantity: addonItem.quantity
                                     });
                                 }
@@ -882,6 +925,7 @@ exports.mercadoPagoWebhook = onRequest({
                                 quantity: item.quantity,
                                 price: realProductPrice,
                                 observation: item.observation || '',
+                                selectedAccompaniments: validatedAccompaniments,
                                 selectedAddons: validatedAddons
                             });
                         }

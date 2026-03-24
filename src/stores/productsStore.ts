@@ -13,6 +13,8 @@ export interface Product {
     image: string;
     available: boolean;
     addonIds?: string[];
+    accompanimentIds?: string[];
+    accompanimentLimit?: number;
     displayOrder?: number;
 }
 
@@ -20,9 +22,16 @@ export interface CartAddon extends Addon {
     quantity: number;
 }
 
+export interface CartAccompaniment {
+    id: string;
+    name: string;
+    quantity: number;
+}
+
 export interface CartItem {
     product: Product;
     quantity: number;
+    selectedAccompaniments: CartAccompaniment[];
     selectedAddons: CartAddon[];
     observation?: string;
 }
@@ -41,9 +50,10 @@ const loadCartFromStorage = (): CartItem[] => {
         if (!savedCart) return [];
 
         const parsedCart = JSON.parse(savedCart);
-        // Sanitize cart items to ensure selectedAddons exists
+        // Sanitize cart items to ensure selectedAccompaniments and selectedAddons exist
         return parsedCart.map((item: any) => ({
             ...item,
+            selectedAccompaniments: Array.isArray(item.selectedAccompaniments) ? item.selectedAccompaniments : [],
             selectedAddons: Array.isArray(item.selectedAddons) ? item.selectedAddons : [],
             observation: typeof item.observation === 'string' ? item.observation : ''
         }));
@@ -180,10 +190,13 @@ export const useProductsStore = defineStore('products', {
             }
         },
 
-        addToCart(product: Product, quantity: number = 1, selectedAddons: CartAddon[] = [], observation: string = '') {
-            // Check for existing item with SAME product ID AND SAME addons (ids and quantities)
+        addToCart(product: Product, quantity: number = 1, selectedAccompaniments: CartAccompaniment[] = [], selectedAddons: CartAddon[] = [], observation: string = '') {
+            // Check for existing item with SAME product ID AND SAME accompaniments AND SAME addons
             const existingItem = this.cart.find(item => {
                 if (item.product.id !== product.id) return false;
+
+                // Compare accompaniments: same length
+                if ((item.selectedAccompaniments || []).length !== selectedAccompaniments.length) return false;
 
                 // Compare addons: same length
                 if (item.selectedAddons.length !== selectedAddons.length) return false;
@@ -192,6 +205,15 @@ export const useProductsStore = defineStore('products', {
                 const currentObservation = item.observation || '';
                 const newObservation = observation || '';
                 if (currentObservation !== newObservation) return false;
+
+                // Sort and compare each accompaniment
+                const itemAccomps = [...(item.selectedAccompaniments || [])].sort((a, b) => a.id.localeCompare(b.id));
+                const newAccomps = [...selectedAccompaniments].sort((a, b) => a.id.localeCompare(b.id));
+                const accompsMatch = itemAccomps.every((acc, index) => {
+                    const newAcc = newAccomps[index];
+                    return newAcc && acc.id === newAcc.id && acc.quantity === newAcc.quantity;
+                });
+                if (!accompsMatch) return false;
 
                 // Sort and compare each addon
                 const itemAddons = [...item.selectedAddons].sort((a, b) => a.id.localeCompare(b.id));
@@ -206,7 +228,7 @@ export const useProductsStore = defineStore('products', {
             if (existingItem) {
                 existingItem.quantity += quantity;
             } else {
-                this.cart.push({ product, quantity, selectedAddons, observation });
+                this.cart.push({ product, quantity, selectedAccompaniments, selectedAddons, observation });
             }
 
             saveCartToStorage(this.cart);

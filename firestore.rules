@@ -78,6 +78,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Acompanhamentos são públicos para leitura
+    // Apenas admin pode escrever
+    match /accompaniments/{accompanimentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Adicionais são públicos para leitura
     // Apenas admin pode escrever
     match /addons/{addonId} {

@@ -26,6 +26,11 @@ export interface OrderItem {
   productName: string;
   quantity: number;
   price: number;
+  selectedAccompaniments?: {
+    id: string;
+    name: string;
+    quantity: number;
+  }[];
   selectedAddons?: {
     id: string;
     name: string;
@@ -108,11 +113,16 @@ export const useOrdersStore = defineStore('orders', {
       this.loading = true;
       try {
         const items: OrderItem[] = cartItems.map(item => ({
-          id: item.product.id, // Map product.id to OrderItem.id
+          id: item.product.id,
           productName: item.product.name,
           quantity: item.quantity,
           price: item.product.price,
           observation: item.observation || '',
+          selectedAccompaniments: item.selectedAccompaniments ? item.selectedAccompaniments.map(acc => ({
+            id: acc.id,
+            name: acc.name,
+            quantity: acc.quantity
+          })) : [],
           selectedAddons: item.selectedAddons ? item.selectedAddons.map(addon => ({
             id: addon.id,
             name: addon.name,
