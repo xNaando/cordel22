@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { db } from 'src/boot/firebase';
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, onSnapshot, Unsubscribe } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, onSnapshot, Unsubscribe, deleteField } from 'firebase/firestore';
 import { Notify } from 'quasar';
 import { Addon } from './addonsStore';
 
@@ -155,7 +155,10 @@ export const useProductsStore = defineStore('products', {
         async updateProduct(id: string, updates: Partial<Product>) {
             try {
                 const productRef = doc(db, 'products', id);
-                await updateDoc(productRef, updates);
+                const cleanUpdates = Object.fromEntries(
+                    Object.entries(updates).map(([k, v]) => [k, v === undefined ? deleteField() : v])
+                );
+                await updateDoc(productRef, cleanUpdates);
                 // Listener handles state update
                 return { success: true };
             } catch (error) {
