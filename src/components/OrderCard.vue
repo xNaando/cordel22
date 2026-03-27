@@ -297,10 +297,12 @@ const printOrder = () => {
       font-family: 'Courier New', Courier, monospace;
       font-size: 15px;
       font-weight: bold;
-      width: 80mm;
-      padding: 4mm 2mm;
+      width: 100%;
+      padding: 2mm 0;
       color: #000;
       background: #fff;
+      word-break: break-word;
+      overflow-wrap: break-word;
     }
     .center { text-align: center; }
     .right { text-align: right; }
