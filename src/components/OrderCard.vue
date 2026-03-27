@@ -24,6 +24,17 @@
             >
               {{ getStatusLabel(order.status) }}
             </q-chip>
+            <q-btn
+              flat
+              round
+              dense
+              icon="print"
+              color="white"
+              size="sm"
+              @click.stop="printOrder"
+            >
+              <q-tooltip>Imprimir pedido</q-tooltip>
+            </q-btn>
         </div>
       </div>
     </q-card-section>
@@ -226,6 +237,129 @@ const formatDate = (timestamp: Timestamp): string => {
     hour: '2-digit',
     minute: '2-digit'
   });
+};
+
+const paymentLabels: Record<string, string> = {
+  money: 'Dinheiro',
+  pix: 'PIX',
+  card: 'Cartão',
+  online: 'Online',
+  online_pix: 'PIX Online',
+  online_credit_card: 'Cartão de Crédito',
+  delivery_money: 'Dinheiro na Entrega',
+  delivery: 'Entrega',
+  online_payment: 'Pagamento Online'
+};
+
+const printOrder = () => {
+  const order = props.order;
+  const orderId = order.id.slice(-6).toUpperCase();
+
+  let itemsHtml = '';
+  let subtotal = 0;
+
+  for (const item of order.items) {
+    const addonsTotal = (item.selectedAddons || []).reduce((a, b) => a + (b.price * b.quantity), 0);
+    const itemTotal = (item.price + addonsTotal) * item.quantity;
+    subtotal += itemTotal;
+
+    itemsHtml += `
+      <div class="item-row">
+        <span>${item.quantity}x ${item.productName}</span>
+        <span>R$${itemTotal.toFixed(2).replace('.', ',')}</span>
+      </div>`;
+
+    for (const acc of (item.selectedAccompaniments || [])) {
+      itemsHtml += `<div class="item-detail">&bull; ${acc.quantity}x ${acc.name}</div>`;
+    }
+
+    for (const addon of (item.selectedAddons || [])) {
+      itemsHtml += `<div class="item-detail">+ ${addon.quantity}x ${addon.name} (R$${addon.price.toFixed(2).replace('.', ',')})</div>`;
+    }
+
+    if (item.observation) {
+      itemsHtml += `<div class="item-obs">Obs: ${item.observation}</div>`;
+    }
+  }
+
+  const deliveryFee = order.deliveryFee || 0;
+  const paymentLabel = paymentLabels[order.paymentMethod] || order.paymentMethod;
+  const isPaid = order.paymentStatus === 'approved' || order.paid === true;
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedido #${orderId}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      width: 80mm;
+      padding: 4mm 6mm;
+      color: #000;
+      background: #fff;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .store-name { font-size: 15px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+    .order-id { font-size: 22px; font-weight: bold; text-align: center; margin: 6px 0; }
+    .customer-name { font-size: 17px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+    .delivery-type { font-size: 12px; text-align: center; margin-bottom: 4px; }
+    .divider { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+    .label-row { display: flex; justify-content: space-between; margin: 2px 0; }
+    .address-block { margin: 2px 0; }
+    .address-block .label { font-weight: bold; }
+    .item-row { display: flex; justify-content: space-between; margin: 4px 0 1px 0; font-weight: bold; }
+    .item-detail { padding-left: 12px; font-size: 11px; margin: 1px 0; }
+    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #333; margin: 1px 0; }
+    .subtotal-row { display: flex; justify-content: space-between; margin: 2px 0; }
+    .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin: 4px 0; }
+    .footer { font-size: 11px; margin-top: 2px; }
+    @media print {
+      body { margin: 0; }
+      @page { margin: 0; size: 80mm auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="store-name">Açaí Cordel de Luzia</div>
+  <hr class="divider">
+  <div class="order-id">#${orderId}</div>
+  <div class="customer-name">${order.customerName}</div>
+  <div class="delivery-type">Entrega</div>
+  <hr class="divider">
+  <div class="address-block">
+    <span class="label">Endereço  </span>${order.customerAddress}
+  </div>
+  ${order.customerPhone ? `<div class="address-block"><span class="label">Telefone  </span>${order.customerPhone}</div>` : ''}
+  <hr class="divider">
+  ${itemsHtml}
+  <hr class="divider">
+  <div class="subtotal-row"><span>Subtotal</span><span>R$${subtotal.toFixed(2).replace('.', ',')}</span></div>
+  <div class="subtotal-row"><span>Taxa de entrega</span><span>R$${deliveryFee.toFixed(2).replace('.', ',')}</span></div>
+  <hr class="divider">
+  <div class="total-row"><span>Total do pedido</span><span>R$${order.total.toFixed(2).replace('.', ',')}</span></div>
+  <div class="subtotal-row"><span>Pagamento via ${paymentLabel}</span><span>R$${order.total.toFixed(2).replace('.', ',')}</span></div>
+  <div class="subtotal-row"><span>Cobrar do cliente</span><span>${isPaid ? 'R$0,00' : `R$${order.total.toFixed(2).replace('.', ',')}`}</span></div>
+  <hr class="divider">
+  <div class="footer">Horário do pedido: ${formatDate(order.createdAt)}</div>
+  <div style="margin-top: 16px;"></div>
+</body>
+</html>`;
+
+  const printWindow = window.open('', '_blank', 'width=400,height=700');
+  if (printWindow) {
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 500);
+  }
 };
 </script>
 
