@@ -298,7 +298,7 @@ const printOrder = () => {
       font-size: 15px;
       font-weight: bold;
       width: 100%;
-      padding: 2mm 0;
+      padding: 2mm 3mm;
       color: #000;
       background: #fff;
       word-break: break-word;
@@ -322,8 +322,8 @@ const printOrder = () => {
     .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 4px 0; }
     .footer { font-size: 15px; margin-top: 2px; }
     @media print {
-      body { margin: 0; }
-      @page { margin: 0; size: 80mm auto; }
+      body { margin: 0; padding: 0; }
+      @page { margin: 3mm 2mm; size: 58mm auto; }
     }
   </style>
 </head>
