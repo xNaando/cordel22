@@ -307,17 +307,17 @@ const printOrder = () => {
     .store-name { font-size: 15px; font-weight: bold; text-align: center; margin-bottom: 2px; }
     .order-id { font-size: 22px; font-weight: bold; text-align: center; margin: 6px 0; }
     .customer-name { font-size: 17px; font-weight: bold; text-align: center; margin-bottom: 2px; }
-    .delivery-type { font-size: 12px; text-align: center; margin-bottom: 4px; }
+    .delivery-type { font-size: 13px; text-align: center; margin-bottom: 4px; }
     .divider { border: none; border-top: 1px dashed #000; margin: 6px 0; }
     .label-row { display: flex; justify-content: space-between; margin: 2px 0; }
     .address-block { margin: 2px 0; }
     .address-block .label { font-weight: bold; }
     .item-row { display: flex; justify-content: space-between; margin: 4px 0 1px 0; font-weight: bold; }
-    .item-detail { padding-left: 12px; font-size: 11px; margin: 1px 0; }
-    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #333; margin: 1px 0; }
+    .item-detail { padding-left: 12px; font-size: 13px; margin: 1px 0; }
+    .item-obs { padding-left: 12px; font-size: 13px; font-style: italic; color: #000; margin: 1px 0; }
     .subtotal-row { display: flex; justify-content: space-between; margin: 2px 0; }
     .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin: 4px 0; }
-    .footer { font-size: 11px; margin-top: 2px; }
+    .footer { font-size: 13px; margin-top: 2px; }
     @media print {
       body { margin: 0; }
       @page { margin: 0; size: 80mm auto; }
