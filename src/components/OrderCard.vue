@@ -296,7 +296,7 @@ const printOrder = () => {
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
-      width: 80mm;
+      width: 58mm;
       padding: 4mm 6mm;
       color: #000;
       background: #fff;
@@ -320,7 +320,7 @@ const printOrder = () => {
     .footer { font-size: 11px; margin-top: 2px; }
     @media print {
       body { margin: 0; }
-      @page { margin: 0; size: 80mm auto; }
+      @page { margin: 0; size: 58mm auto; }
     }
   </style>
 </head>
