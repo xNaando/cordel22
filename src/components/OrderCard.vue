@@ -295,35 +295,32 @@ const printOrder = () => {
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Courier New', Courier, monospace;
-      font-size: 15px;
-      font-weight: bold;
-      width: 100%;
-      padding: 2mm 3mm;
+      font-size: 13px;
+      width: 80mm;
+      padding: 4mm 6mm;
       color: #000;
       background: #fff;
-      word-break: break-word;
-      overflow-wrap: break-word;
     }
     .center { text-align: center; }
     .right { text-align: right; }
     .bold { font-weight: bold; }
-    .store-name { font-size: 17px; font-weight: bold; text-align: center; margin-bottom: 2px; }
-    .order-id { font-size: 26px; font-weight: bold; text-align: center; margin: 6px 0; }
-    .customer-name { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 2px; }
-    .delivery-type { font-size: 15px; text-align: center; margin-bottom: 4px; }
+    .store-name { font-size: 15px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+    .order-id { font-size: 22px; font-weight: bold; text-align: center; margin: 6px 0; }
+    .customer-name { font-size: 17px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+    .delivery-type { font-size: 12px; text-align: center; margin-bottom: 4px; }
     .divider { border: none; border-top: 1px dashed #000; margin: 6px 0; }
     .label-row { display: flex; justify-content: space-between; margin: 2px 0; }
     .address-block { margin: 2px 0; }
     .address-block .label { font-weight: bold; }
     .item-row { display: flex; justify-content: space-between; margin: 4px 0 1px 0; font-weight: bold; }
-    .item-detail { padding-left: 12px; font-size: 15px; margin: 1px 0; }
-    .item-obs { padding-left: 12px; font-size: 15px; font-style: italic; color: #000; margin: 1px 0; }
+    .item-detail { padding-left: 12px; font-size: 11px; margin: 1px 0; }
+    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #333; margin: 1px 0; }
     .subtotal-row { display: flex; justify-content: space-between; margin: 2px 0; }
-    .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin: 4px 0; }
-    .footer { font-size: 15px; margin-top: 2px; }
+    .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin: 4px 0; }
+    .footer { font-size: 11px; margin-top: 2px; }
     @media print {
-      body { margin: 0; padding: 0; }
-      @page { margin: 3mm 2mm; size: 58mm auto; }
+      body { margin: 0; }
+      @page { margin: 0; size: 80mm auto; }
     }
   </style>
 </head>
