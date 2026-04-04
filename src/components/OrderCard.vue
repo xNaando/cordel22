@@ -292,13 +292,13 @@ const printOrder = () => {
   <meta charset="UTF-8">
   <title>Pedido #${orderId}</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-weight: 700; color: #000 !important; }
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
       width: 58mm;
       padding: 4mm 6mm;
-      color: #000;
+      color: #000 !important;
       background: #fff;
     }
     .center { text-align: center; }
@@ -314,7 +314,7 @@ const printOrder = () => {
     .address-block .label { font-weight: bold; }
     .item-row { display: flex; justify-content: space-between; margin: 4px 0 1px 0; font-weight: bold; }
     .item-detail { padding-left: 12px; font-size: 11px; margin: 1px 0; }
-    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #333; margin: 1px 0; }
+    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #000 !important; margin: 1px 0; }
     .subtotal-row { display: flex; justify-content: space-between; margin: 2px 0; }
     .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin: 4px 0; }
     .footer { font-size: 11px; margin-top: 2px; }
@@ -332,7 +332,7 @@ const printOrder = () => {
   <div class="delivery-type">Entrega</div>
   <hr class="divider">
   <div class="address-block">
-    <span class="label">Endereço  </span>${order.customerAddress}
+    <span class="label">Endereço:  </span>${order.customerAddress}
   </div>
   ${order.customerPhone ? `<div class="address-block"><span class="label">Telefone  </span>${order.customerPhone}</div>` : ''}
   <hr class="divider">
