@@ -297,7 +297,7 @@ const printOrder = () => {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
       width: 58mm;
-      padding: 4mm 6mm;
+      padding: 4mm 3mm 0 0;
       color: #000 !important;
       background: #fff;
     }
@@ -313,8 +313,8 @@ const printOrder = () => {
     .address-block { margin: 2px 0; }
     .address-block .label { font-weight: bold; }
     .item-row { display: flex; justify-content: space-between; margin: 4px 0 1px 0; font-weight: bold; }
-    .item-detail { padding-left: 12px; font-size: 11px; margin: 1px 0; }
-    .item-obs { padding-left: 12px; font-size: 11px; font-style: italic; color: #000 !important; margin: 1px 0; }
+    .item-detail { padding-left: 0; font-size: 11px; margin: 1px 0; }
+    .item-obs { padding-left: 0; font-size: 11px; font-style: italic; color: #000 !important; margin: 1px 0; }
     .subtotal-row { display: flex; justify-content: space-between; margin: 2px 0; }
     .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin: 4px 0; }
     .footer { font-size: 11px; margin-top: 2px; }
