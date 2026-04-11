@@ -55,9 +55,11 @@
             class="chat-bubble q-px-md q-py-sm"
             :class="message.senderType === currentSenderType ? 'chat-bubble--self' : 'chat-bubble--other'"
           >
-            <div class="text-body2 text-white pre-wrap">{{ message.text }}</div>
-            <div class="text-caption q-mt-xs text-right" :class="message.senderType === currentSenderType ? 'text-white-80' : 'text-white-60'">
-              {{ formatDate(message.createdAt) }}
+            <div class="chat-bubble__content">
+              <div class="text-body2 text-white pre-wrap chat-bubble__text">{{ message.text }}</div>
+              <div class="text-caption chat-bubble__time" :class="message.senderType === currentSenderType ? 'text-white-80' : 'text-white-60'">
+                {{ formatDate(message.createdAt) }}
+              </div>
             </div>
           </div>
         </div>
@@ -191,6 +193,33 @@ const formatDate = (timestamp: ChatMessage['createdAt']) => {
   max-width: min(80%, 420px);
   border-radius: 18px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: inline-flex;
+  width: fit-content;
+  min-width: 0;
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+
+.chat-bubble__content {
+  position: relative;
+  display: block;
+}
+
+.chat-bubble__text {
+  line-height: 1.35;
+  padding-right: 0;
+  padding-bottom: 0;
+  min-width: 0;
+}
+
+.chat-bubble__time {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  line-height: 1;
+  font-size: 0.82rem;
+  margin-top: 0;
+  white-space: nowrap;
 }
 
 .chat-bubble--self {
