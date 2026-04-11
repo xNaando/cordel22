@@ -276,30 +276,6 @@
         </div>
       </div>
 
-      <!-- Mobile Fixed Footer -->
-      <transition appear enter-active-class="animated slideInUp" leave-active-class="animated slideOutDown">
-        <div v-if="$q.screen.lt.sm && cart.length > 0" class="fixed-bottom cart-mobile-footer glass-purple-solid shadow-up-10 z-top">
-          <div class="row justify-between items-center q-px-md q-py-sm">
-             <div class="column">
-                <span class="text-caption text-white-70 leading-tight">Total c/ Entrega</span>
-                <span class="text-h5 text-gold text-weight-bolder leading-tight text-shadow" style="line-height: 1">{{ formatCurrency(finalTotal) }}</span>
-             </div>
-
-             <!-- Botão que apenas scrola para a seção de finalizar do form. -->
-             <q-btn
-              v-if="!loading"
-              label="Continuar"
-              icon-right="arrow_downward"
-              class="btn-gold q-px-md shadow-3 text-weight-bold"
-              rounded
-              size="md"
-              @click="scrollToBottom"
-            />
-            <q-spinner v-if="loading" color="gold" size="2em" class="q-mr-sm" />
-          </div>
-        </div>
-      </transition>
-
       <!-- Spacer for footer -->
       <div class="q-pa-xl"></div>
     </div>
@@ -1084,10 +1060,6 @@ const submitOrder = async () => {
   }
 };
 
-const scrollToBottom = () => {
-  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-};
-
 </script>
 
 <style scoped lang="scss">
@@ -1182,19 +1154,7 @@ const scrollToBottom = () => {
     backdrop-filter: blur(10px);
 }
 
-// Mobile optimization for sticky footer safe area
 @media (max-width: 599px) {
-    .cart-page {
-        padding-bottom: 90px;
-    }
-
-    .cart-mobile-footer {
-        border-top-left-radius: 20px;
-        border-top-right-radius: 20px;
-        border-top: 1px solid rgba(255, 193, 7, 0.3);
-        padding-bottom: env(safe-area-inset-bottom);
-    }
-
     // Ajusta o card de pagamento em mobile
     .glass-card.q-pa-md {
         padding: 12px !important;
