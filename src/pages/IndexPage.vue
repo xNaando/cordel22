@@ -543,6 +543,10 @@ const scrollCategories = (direction: 'left' | 'right') => {
     border-radius: 12px;
   }
 
+  :deep(.q-field__input) {
+    color: #ffffff !important;
+  }
+
   :deep(.q-field__native) {
     color: #ffffff;
     font-size: 1rem;
@@ -574,7 +578,11 @@ const scrollCategories = (direction: 'left' | 'right') => {
   }
 
   :deep(input::placeholder) {
-    color: rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+  }
+
+  :deep(.q-placeholder) {
+    color: #ffffff !important;
   }
 }
 
