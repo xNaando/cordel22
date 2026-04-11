@@ -109,7 +109,12 @@
            <div v-if="getProductsByCategory(category.id).length > 0">
               <div class="row items-center q-mb-md">
                  <div class="category-line" />
-                 <q-chip color="purple-8" text-color="white" class="text-weight-bold text-subtitle1 category-chip q-mx-md">
+                 <q-chip
+                   color="purple-8"
+                   text-color="white"
+                   class="text-weight-bold text-subtitle1 category-chip q-mx-md"
+                   :class="{ 'category-chip--compact': isLongCategoryName(category.name) }"
+                 >
                    <q-icon name="restaurant_menu" size="sm" class="q-mr-xs" />
                    {{ category.name }}
                  </q-chip>
@@ -252,6 +257,10 @@ const selectCategory = (id: string) => {
 
 const goToProductDetails = (product: Product) => {
   router.push(`/produto/${product.id}`);
+};
+
+const isLongCategoryName = (name: string) => {
+  return name.trim().length > 28;
 };
 
 const goToCart = () => {
@@ -458,6 +467,14 @@ const scrollCategories = (direction: 'left' | 'right') => {
   padding: 6px 14px;
   height: auto;
   border-radius: 16px;
+  max-width: min(100%, 100vw - 32px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.category-chip--compact {
+  font-size: 0.9rem;
 }
 
 .category-line {
@@ -614,6 +631,18 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
   .category-avatar {
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+  }
+
+  .category-chip {
+    max-width: calc(100vw - 24px);
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+    line-height: 1.2;
+  }
+
+  .category-chip--compact {
+    font-size: 0.78rem;
+    padding: 6px 10px;
   }
 }
 </style>
