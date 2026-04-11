@@ -13,6 +13,19 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    function isOwnChat(chatId) {
+      return request.auth != null && chatId == request.auth.uid;
+    }
+
+    function chatDoc(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId));
+    }
+
+    function isChatOwner(chatId) {
+      return request.auth != null &&
+             chatDoc(chatId).data.customerUserId == request.auth.uid;
+    }
+
     // Pedidos - Regras mais restritivas
     match /orders/{orderId} {
       // SEGURANÇA: Bloquear criação direta de pedidos por usuários
@@ -115,6 +128,71 @@ service cloud.firestore {
     // Clientes - Apenas admins podem ler/escrever
     match /customers/{customerId} {
       allow read, write: if isAdmin();
+    }
+
+    match /chats/{chatId} {
+      allow create: if request.auth != null &&
+                    (
+                      isAdmin() ||
+                      (
+                        isOwnChat(chatId) &&
+                        request.resource.data.customerUserId == request.auth.uid &&
+                        request.resource.data.status == 'open' &&
+                        request.resource.data.unreadByAdmin is int &&
+                        request.resource.data.unreadByCustomer is int
+                      )
+                    );
+
+      allow read: if request.auth != null &&
+                  (isAdmin() || isOwnChat(chatId) || isChatOwner(chatId));
+
+      allow update: if request.auth != null &&
+                    (
+                      isAdmin() ||
+                      (
+                        isChatOwner(chatId) &&
+                        request.resource.data.customerUserId == resource.data.customerUserId &&
+                        request.resource.data.customerId == resource.data.customerId &&
+                        request.resource.data.customerPhone == resource.data.customerPhone &&
+                        request.resource.data.customerEmail == resource.data.customerEmail &&
+                        request.resource.data.createdAt == resource.data.createdAt &&
+                        request.resource.data.diff(resource.data).changedKeys().hasOnly([
+                          'customerName',
+                          'lastMessage',
+                          'lastMessageAt',
+                          'lastMessageSender',
+                          'unreadByAdmin',
+                          'unreadByCustomer',
+                          'updatedAt',
+                          'status'
+                        ])
+                      )
+                    );
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if request.auth != null &&
+                    (isAdmin() || isChatOwner(chatId));
+
+        allow create: if request.auth != null &&
+                      (
+                        (
+                          isAdmin() &&
+                          request.resource.data.senderType == 'admin'
+                        ) ||
+                        (
+                          isChatOwner(chatId) &&
+                          request.resource.data.senderType == 'customer' &&
+                          request.resource.data.senderId == request.auth.uid
+                        )
+                      ) &&
+                      request.resource.data.text is string &&
+                      request.resource.data.text.size() > 0 &&
+                      request.resource.data.text.size() <= 1000;
+
+        allow update, delete: if isAdmin();
+      }
     }
 
     // Rate Limits - Apenas Cloud Functions podem escrever (bypass de regras)

@@ -141,6 +141,20 @@
             flat
             round
             color="white"
+            icon="forum"
+            to="/admin/chats"
+            :class="{ 'nav-btn-active': route.path === '/admin/chats' }"
+            class="nav-btn"
+          >
+            <q-badge v-if="chatStore.adminUnreadTotal > 0" color="negative" floating rounded>
+              {{ chatStore.adminUnreadTotal }}
+            </q-badge>
+            <q-tooltip class="bg-black">Conversas</q-tooltip>
+          </q-btn>
+          <q-btn
+            flat
+            round
+            color="white"
             icon="settings"
             to="/admin/settings"
             :class="{ 'nav-btn-active': route.path === '/admin/settings' }"
@@ -319,6 +333,21 @@
                 flat
                 round
                 color="white"
+                icon="forum"
+                to="/admin/chats"
+                :class="{ 'nav-btn-active': route.path === '/admin/chats' }"
+                class="nav-btn nav-btn-mobile"
+                size="sm"
+              >
+                <q-badge v-if="chatStore.adminUnreadTotal > 0" color="negative" floating rounded>
+                  {{ chatStore.adminUnreadTotal }}
+                </q-badge>
+                <q-tooltip class="bg-black">Conversas</q-tooltip>
+              </q-btn>
+              <q-btn
+                flat
+                round
+                color="white"
                 icon="settings"
                 to="/admin/settings"
                 :class="{ 'nav-btn-active': route.path === '/admin/settings' }"
@@ -355,11 +384,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useNotifications } from 'src/composables/useNotifications';
 import { useAuthStore } from 'src/stores/authStore';
+import { useChatStore } from 'src/stores/chatStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 
 const route = useRoute();
@@ -367,6 +397,7 @@ const router = useRouter();
 const $q = useQuasar();
 const { requestPermission } = useNotifications();
 const authStore = useAuthStore();
+const chatStore = useChatStore();
 const settingsStore = useSettingsStore();
 
 const showBackButton = computed(() => {
@@ -437,6 +468,11 @@ onMounted(async () => {
   if (!settingsStore.unsubscribe) {
     settingsStore.startSettingsListener();
   }
+  chatStore.startAdminChatsListener();
+});
+
+onUnmounted(() => {
+  chatStore.stopAdminChatsListener();
 });
 </script>
 

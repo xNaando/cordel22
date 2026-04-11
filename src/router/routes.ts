@@ -66,6 +66,11 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true }
       },
       {
+        path: 'chats',
+        component: () => import('pages/admin/AdminChatsPage.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
         path: 'settings',
         component: () => import('pages/admin/AdminSettingsPage.vue'),
         meta: { requiresAuth: true }

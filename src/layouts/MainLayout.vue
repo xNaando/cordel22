@@ -60,11 +60,13 @@
       <router-view />
     </q-page-container>
 
+    <CustomerChatWidget />
+
     <q-footer :class="['text-white', { 'footer-not-fixed': isFooterNotFixed }]" style="background-color: #3a1e34; border-top: 2px solid #f1c207;">
       <q-toolbar>
         <q-toolbar-title class="text-center">
           <div class="text-caption">
-            © 2026 Cordel Luzia - Todos os direitos reservados
+            2026 Cordel Luzia - Todos os direitos reservados
           </div>
         </q-toolbar-title>
       </q-toolbar>
@@ -76,12 +78,15 @@
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useQuasar } from 'quasar';
 import { useRoute } from 'vue-router';
+import CustomerChatWidget from 'src/components/CustomerChatWidget.vue';
+import { useChatStore } from 'src/stores/chatStore';
 import { useProductsStore } from 'src/stores/productsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import StoreClosedBanner from 'src/components/StoreClosedBanner.vue';
 
 const $q = useQuasar();
 const route = useRoute();
+const chatStore = useChatStore();
 const productsStore = useProductsStore();
 const settingsStore = useSettingsStore();
 const cartItemsCount = computed(() => productsStore.cartItemsCount);
@@ -101,10 +106,12 @@ const isFooterNotFixed = computed(() => {
 // Initialize settings listener to load Mercado Pago keys
 onMounted(() => {
   settingsStore.startSettingsListener();
+  chatStore.startCustomerChatListener();
 });
 
 onUnmounted(() => {
   settingsStore.stopSettingsListener();
+  chatStore.cleanupCustomerChat();
 });
 </script>
 
