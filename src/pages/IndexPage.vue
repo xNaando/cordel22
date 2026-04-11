@@ -793,7 +793,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  transition: all 0.3s ease;
+  transition: width 0.2s ease;
 
   &.has-overflow {
     width: 100%;
@@ -826,7 +826,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
 .category-item {
   opacity: 0.8;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: opacity 0.2s ease;
   min-width: 90px;
 
   &:hover {
@@ -853,7 +853,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
 }
 
 .category-avatar {
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
   box-sizing: border-box;
   transform-origin: center;
@@ -863,7 +863,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
 .cart-fab {
   box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease;
 
   &:hover {
     transform: scale(1.1);
@@ -919,6 +919,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
   :deep(.q-field__control) {
     background: rgba(44, 17, 55, 0.7);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-radius: 12px;
   }
 
@@ -954,6 +955,37 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
   :deep(input::placeholder) {
     color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+@media (max-width: 600px) {
+  .categories-wrapper,
+  .category-item,
+  .category-avatar,
+  .cart-fab,
+  .accompaniment-counter,
+  .accompaniment-chip,
+  .accompaniment-chip .accompaniment-chip-icon {
+    transition: none !important;
+  }
+
+  .category-item:hover,
+  .cart-fab:hover {
+    transform: none;
+  }
+
+  .category-item.active .category-avatar {
+    transform: none;
+    box-shadow: 0 0 0 2px #f1c207;
+  }
+
+  .product-search-input :deep(.q-field__control) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .category-avatar {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
   }
 }
 </style>

@@ -119,6 +119,7 @@ onUnmounted(() => {
 .q-header {
   background: rgba(58, 30, 52, 0.95) !important;
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 2px solid #f1c207;
 }
 
@@ -132,6 +133,11 @@ onUnmounted(() => {
 
 // Ajusta o layout em dispositivos móveis para dar mais espaço à logo
 @media (max-width: 599px) {
+  .q-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   // Remove o espaço reservado à direita em mobile
   .balance-space {
     min-width: 0 !important;

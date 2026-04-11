@@ -1,14 +1,6 @@
 body {
-    background-image: url('/images/fundo.png');
-    background-size: 100% 100%;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+    background-color: #2c1137;
     color: white; // Default text color for the app
-
-    @media (max-width: 600px) {
-        background-image: url('/images/fundo-celular.png');
-    }
 }
 
 // Global text color adjustments for readability
@@ -33,6 +25,7 @@ body {
 .glass-container {
     background: rgba(44, 17, 55, 0.9);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     border: 1px solid rgba(241, 194, 7, 0.2); // Subtle Gold hint
     border-radius: 12px;
 }
@@ -48,6 +41,7 @@ body {
 .glass-green {
     background: rgba(44, 17, 55, 0.9) !important;
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(241, 194, 7, 0.3) !important; // Subtle default border
     color: white !important;
     opacity: 1 !important;
@@ -63,6 +57,7 @@ body {
 .q-card {
     background: rgba(44, 17, 55, 0.9) !important;
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(241, 194, 7, 0.3) !important; // Subtle default
     color: white;
     border-radius: 20px;
@@ -211,4 +206,17 @@ body {
 .q-menu__content,
 .q-select__dropdown {
     transition: none !important;
+}
+
+@media (max-width: 600px) {
+    .glass-container,
+    .glass-purple,
+    .glass-card,
+    .glass-green,
+    .q-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+        transition: none !important;
+    }
 }

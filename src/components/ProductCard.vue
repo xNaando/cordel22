@@ -70,7 +70,7 @@ const addToCart = () => {
 <style scoped lang="scss">
 .product-card {
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   border-radius: 20px;
   overflow: hidden;
   position: relative;
@@ -94,11 +94,11 @@ const addToCart = () => {
   }
 
   .product-image {
-    transition: all 0.4s ease;
+    transition: filter 0.25s ease;
   }
 
   .add-btn {
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
 }
 
@@ -129,6 +129,31 @@ const addToCart = () => {
 @media (min-width: 1024px) {
   .product-title {
     font-size: 0.95rem !important; /* Smaller, more compact title on desktop */
+  }
+}
+
+@media (max-width: 600px) {
+  .product-card {
+    transition: none;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+
+      .add-btn {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .product-image {
+        filter: none;
+      }
+    }
+
+    .product-image,
+    .add-btn {
+      transition: none;
+    }
   }
 }
 </style>
