@@ -152,12 +152,12 @@ service cloud.firestore {
                       (
                         isChatOwner(chatId) &&
                         request.resource.data.customerUserId == resource.data.customerUserId &&
-                        request.resource.data.customerId == resource.data.customerId &&
-                        request.resource.data.customerPhone == resource.data.customerPhone &&
-                        request.resource.data.customerEmail == resource.data.customerEmail &&
                         request.resource.data.createdAt == resource.data.createdAt &&
                         request.resource.data.diff(resource.data).changedKeys().hasOnly([
+                          'customerId',
                           'customerName',
+                          'customerPhone',
+                          'customerEmail',
                           'lastMessage',
                           'lastMessageAt',
                           'lastMessageSender',
