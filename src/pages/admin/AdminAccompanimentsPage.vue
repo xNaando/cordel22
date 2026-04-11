@@ -41,10 +41,7 @@
             <q-card class="accompaniment-card glass-purple border-gold">
               <q-card-section class="q-pa-md">
                 <div class="row items-center justify-between q-mb-xs">
-                  <div class="row items-center q-gutter-sm">
-                    <q-icon name="restaurant_menu" color="gold" size="sm" />
-                    <div class="text-subtitle1 text-gold text-weight-bold ellipsis col-grow block-limit">{{ accompaniment.name }}</div>
-                  </div>
+                  <div class="text-subtitle1 text-gold text-weight-bold col-grow">{{ accompaniment.name }}</div>
                 </div>
                 <div class="row items-center justify-end q-mt-sm">
                   <div class="row q-gutter-x-sm items-center">
