@@ -188,7 +188,7 @@
             label="Continuar comprando"
             class="full-width text-weight-bold shadow-3"
             v-close-popup
-            @click="closeSuccessDialog"
+            @click="continueShopping"
           />
           <q-btn
             push
@@ -343,6 +343,19 @@ const confirmAddToCart = () => {
 
 const closeSuccessDialog = () => {
   successDialogVisible.value = false;
+};
+
+const continueShopping = () => {
+  successDialogVisible.value = false;
+
+  const previousRoute = window.history.state?.back as string | undefined;
+
+  if (previousRoute === '/' || previousRoute?.startsWith('/?')) {
+    router.back();
+    return;
+  }
+
+  router.push('/');
 };
 
 const goToCart = () => {
