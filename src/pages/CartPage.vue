@@ -206,7 +206,7 @@
                     <input type="email" autocomplete="off" style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;" tabindex="-1" />
                     <q-input
                       v-model="customerEmail"
-                      label="Email (para pagamento online)"
+                      label="Email"
                       outlined dark color="secondary"
                       class="input-premium"
                       type="email"
