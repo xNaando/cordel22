@@ -488,6 +488,7 @@ const scrollCategories = (direction: 'left' | 'right') => {
   opacity: 0.8;
   transition: opacity 0.2s ease;
   min-width: 90px;
+  text-align: center;
 
   &:hover {
     opacity: 1;
@@ -519,6 +520,12 @@ const scrollCategories = (direction: 'left' | 'right') => {
   transform-origin: center;
   overflow: hidden;
   background-color: white; /* Fallback */
+}
+
+.category-text {
+  text-align: center;
+  width: 100%;
+  line-height: 1.2;
 }
 
 .cart-fab {
