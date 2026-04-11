@@ -98,6 +98,7 @@ const showBackButton = computed(() => {
 const isFooterNotFixed = computed(() => {
   const path = route.path;
   return path === '/' ||
+         path.startsWith('/produto/') ||
          path === '/pedidos' ||
          path === '/carrinho' ||
          path.startsWith('/pedido/');

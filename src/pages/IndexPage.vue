@@ -124,8 +124,8 @@
                 >
                   <product-card
                     :product="product"
-                    @add-to-cart="openProductDialog"
-                    @click="openProductDialog(product)"
+                    @add-to-cart="goToProductDetails"
+                    @click="goToProductDetails(product)"
                   />
                 </div>
               </div>
@@ -149,241 +149,28 @@
             >
               <product-card
                 :product="product"
-                @add-to-cart="openProductDialog"
-                @click="openProductDialog(product)"
+                @add-to-cart="goToProductDetails"
+                @click="goToProductDetails(product)"
               />
             </div>
           </div>
       </div>
 
     </div>
-
-    <!-- Product Details Dialog -->
-    <q-dialog v-model="dialogVisible">
-      <q-card class="glass-purple column no-wrap relative-position product-detail-card">
-        <q-btn
-          icon="close"
-          round
-          flat
-          dense
-          color="white"
-          class="absolute-top-right q-ma-md"
-          style="background: rgba(0, 0, 0, 0.4); z-index: 99;"
-          v-close-popup
-        />
-
-        <!-- Scrollable Content -->
-        <div class="col scroll">
-            <div class="relative-position">
-                <img
-                    :src="selectedProduct?.image"
-                    class="product-detail-image"
-                />
-                <div class="absolute-bottom text-h6 text-shadow q-pa-md" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
-                    {{ selectedProduct?.name }}
-                </div>
-            </div>
-
-            <q-card-section>
-            <div class="text-subtitle1 q-mb-sm text-white">{{ selectedProduct?.description }}</div>
-            <div class="text-h6 text-gold text-weight-bold text-shadow">{{ formatCurrency(basePrice) }}</div>
-            </q-card-section>
-
-            <q-separator color="white" dark class="opacity-20" />
-
-            <!-- Acompanhamentos (ANTES dos acréscimos) -->
-            <q-card-section v-if="productAccompaniments.length > 0" class="q-pb-sm">
-              <div class="row items-center justify-between q-mb-md">
-                <div class="text-subtitle2 text-weight-bold text-purple-3">
-                  <q-icon name="restaurant_menu" size="sm" class="q-mr-xs" />
-                  Acompanhamentos
-                </div>
-                <div
-                  class="accompaniment-counter"
-                  :class="selectedAccompanimentsCount >= accompanimentLimit ? 'accompaniment-counter--full' : ''"
-                >
-                  <q-icon :name="selectedAccompanimentsCount >= accompanimentLimit ? 'check_circle' : 'radio_button_unchecked'" size="14px" class="q-mr-xs" />
-                  {{ selectedAccompanimentsCount }}/{{ accompanimentLimit }}
-                </div>
-              </div>
-              <div class="row q-gutter-sm">
-                <div
-                  v-for="acc in productAccompaniments"
-                  :key="acc.id"
-                  class="accompaniment-chip"
-                  :class="{
-                    'accompaniment-chip--selected': (selectedAccompanimentsQuantities[acc.id] || 0) > 0,
-                    'accompaniment-chip--disabled': selectedAccompanimentsCount >= accompanimentLimit && !(selectedAccompanimentsQuantities[acc.id] || 0)
-                  }"
-                  @click="toggleAccompaniment(acc.id)"
-                >
-                  <q-icon
-                    :name="(selectedAccompanimentsQuantities[acc.id] || 0) > 0 ? 'check_circle' : 'add_circle_outline'"
-                    size="15px"
-                    class="q-mr-xs accompaniment-chip-icon"
-                  />
-                  {{ acc.name }}
-                </div>
-              </div>
-            </q-card-section>
-
-            <q-separator v-if="productAccompaniments.length > 0 && productAddons.length > 0" color="white" dark class="opacity-20" />
-
-            <q-card-section v-if="productAddons.length > 0">
-            <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Acréscimos</div>
-            <div class="scroll-y">
-                <q-list separator dark>
-                    <q-item v-for="addon in productAddons" :key="addon.id">
-                    <q-item-section>
-                        <q-item-label class="text-white">{{ addon.name }}</q-item-label>
-                        <q-item-label caption class="text-white-70">+ {{ formatCurrency(addon.price) }}</q-item-label>
-                    </q-item-section>
-
-                    <q-item-section side>
-                        <div class="row items-center q-gutter-sm">
-                            <q-btn
-                                round dense flat icon="remove_circle_outline"
-                                color="white"
-                                @click="updateAddonQuantity(addon.id, -1)"
-                                :disable="(selectedAddonsQuantities[addon.id] || 0) <= 0"
-                            />
-                            <span class="text-subtitle1 text-weight-bold text-white" style="min-width: 20px; text-align: center;">
-                                {{ selectedAddonsQuantities[addon.id] || 0 }}
-                            </span>
-                            <q-btn
-                                round dense flat icon="add_circle_outline"
-                                class="text-secondary"
-                                @click="updateAddonQuantity(addon.id, 1)"
-                            />
-                        </div>
-                    </q-item-section>
-                    </q-item>
-                </q-list>
-            </div>
-            </q-card-section>
-
-            <q-separator color="white" dark class="opacity-20" />
-
-            <q-card-section>
-              <div class="text-subtitle2 text-weight-bold q-mb-sm text-gold">Observação do item (opcional)</div>
-              <q-input
-                v-model="observation"
-                type="textarea"
-                autogrow
-                standout="bg-transparent text-white"
-                color="secondary"
-                label="Ex.: sem banana, ponto da carne, molho à parte"
-                label-color="secondary"
-                input-style="color: white"
-                maxlength="140"
-                :counter="false"
-                class="text-white gold-border"
-              />
-            </q-card-section>
-        </div>
-
-        <q-separator color="white" dark class="opacity-20" />
-
-        <!-- Fixed Actions Footer -->
-        <q-card-actions align="between" class="q-pa-md col-auto bg-black-20">
-           <div class="row items-center">
-             <q-btn round flat icon="remove" color="white" @click="quantity > 1 ? quantity-- : null" :disable="quantity <= 1" />
-             <span class="text-h6 q-mx-md text-white">{{ quantity }}</span>
-             <q-btn round flat icon="add" color="white" @click="quantity++" />
-           </div>
-
-           <q-btn
-            rounded
-            :label="`Adicionar - ${formatCurrency(totalPrice)}`"
-            @click="confirmAddToCart"
-            class="q-px-lg btn-gold shadow-3 text-weight-bold"
-           />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <!-- Success Confirmation Dialog -->
-    <!-- Accompaniment Warning Dialog -->
-    <q-dialog v-model="accompanimentWarningVisible" transition-show="jump-up" transition-hide="jump-down">
-      <q-card class="accompaniment-warning-card">
-        <q-card-section class="column items-center q-pa-lg">
-          <div class="warning-icon-wrapper q-mb-md">
-            <q-icon name="restaurant_menu" size="48px" color="gold" />
-          </div>
-          <div class="text-h6 text-white text-center text-weight-bold q-mb-xs">
-            Monte seu pedido completo!
-          </div>
-          <div class="text-body2 text-center text-white-70 q-mb-lg" style="line-height: 1.6">
-            Você escolheu <span class="text-gold text-weight-bold">{{ selectedAccompanimentsCount }}</span>
-            de <span class="text-gold text-weight-bold">{{ accompanimentLimit }}</span> acompanhamentos.<br/>
-            Selecione todos para continuar.
-          </div>
-
-          <div class="accompaniment-progress-bar q-mb-lg">
-            <div
-              class="accompaniment-progress-fill"
-              :style="{ width: `${(selectedAccompanimentsCount / accompanimentLimit) * 100}%` }"
-            />
-          </div>
-
-          <q-btn
-            unelevated
-            rounded
-            label="Entendi, vou escolher!"
-            icon="arrow_back"
-            class="full-width btn-gold-warning text-weight-bold"
-            v-close-popup
-          />
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="successDialogVisible">
-      <q-card class="glass-purple" style="width: 90vw; max-width: 400px; border-radius: 20px;">
-        <q-card-section class="column items-center q-pb-none">
-          <q-avatar icon="check_circle" color="positive" text-color="white" size="lg" class="shadow-3" />
-          <div class="text-h6 text-white text-center q-mt-md text-shadow">Adicionado com sucesso!</div>
-          <div class="text-white-70 text-center q-mt-sm">O que deseja fazer agora?</div>
-        </q-card-section>
-
-        <q-card-actions align="center" class="column q-ma-md q-gutter-y-sm">
-           <q-btn
-            push
-            color="white"
-            text-color="dark"
-            label="Continuar comprando"
-            class="full-width text-weight-bold shadow-3"
-            v-close-popup
-            @click="closeAllDialogs"
-           />
-           <q-btn
-            push
-            label="Ir para o carrinho"
-            class="full-width btn-gold text-weight-bold shadow-3"
-            @click="goToCart"
-           />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-
-
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
-import { useProductsStore, Product, CartAddon, CartAccompaniment } from 'src/stores/productsStore';
+import { useProductsStore, Product } from 'src/stores/productsStore';
 import { useCategoriesStore } from 'src/stores/categoriesStore';
-import { useAddonsStore, Addon } from 'src/stores/addonsStore';
+import { useAddonsStore } from 'src/stores/addonsStore';
 import { useAccompanimentsStore } from 'src/stores/accompanimentsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import ProductCard from 'src/components/ProductCard.vue';
 
 const router = useRouter();
-const $q = useQuasar();
 const productsStore = useProductsStore();
 const categoriesStore = useCategoriesStore();
 const addonsStore = useAddonsStore();
@@ -392,18 +179,6 @@ const settingsStore = useSettingsStore();
 
 const selectedCategory = ref('all');
 const searchTerm = ref('');
-
-// Dialog State
-const dialogVisible = ref(false);
-const successDialogVisible = ref(false);
-const accompanimentWarningVisible = ref(false);
-const selectedProduct = ref<Product | null>(null);
-// Map accompanimentId -> quantity
-const selectedAccompanimentsQuantities = ref<Record<string, number>>({});
-// Map addonId -> quantity
-const selectedAddonsQuantities = ref<Record<string, number>>({});
-const quantity = ref(1);
-const observation = ref('');
 
 // Bindable data
 const categories = computed(() => {
@@ -416,7 +191,6 @@ const categories = computed(() => {
     });
 });
 const products = computed(() => productsStore.products.filter(p => p.available));
-const cartItemsCount = computed(() => productsStore.cartItemsCount);
 
 const filteredProducts = computed(() => {
   let filtered = [];
@@ -456,46 +230,6 @@ const getProductsByCategory = (categoryId: string) => {
     return categoryProducts;
 };
 
-const productAccompaniments = computed(() => {
-  if (!selectedProduct.value || !selectedProduct.value.accompanimentIds) return [];
-
-  return accompanimentsStore.accompaniments.filter(acc =>
-      selectedProduct.value?.accompanimentIds?.some((id: any) => {
-          const val = typeof id === 'object' ? id.value : id;
-          return val === acc.id;
-      })
-  );
-});
-
-const selectedAccompanimentsCount = computed(() => {
-  return Object.values(selectedAccompanimentsQuantities.value).reduce((sum, qty) => sum + qty, 0);
-});
-
-const accompanimentLimit = computed(() => {
-  return selectedProduct.value?.accompanimentLimit || productAccompaniments.value.length;
-});
-
-const productAddons = computed(() => {
-  if (!selectedProduct.value || !selectedProduct.value.addonIds) return [];
-
-  return addonsStore.addons.filter(addon =>
-      selectedProduct.value?.addonIds?.some((id: any) => {
-          const val = typeof id === 'object' ? id.value : id;
-          return val === addon.id;
-      }) && addon.available
-  );
-});
-
-const basePrice = computed(() => selectedProduct.value ? selectedProduct.value.price : 0);
-
-const totalPrice = computed(() => {
-  const addonsTotal = productAddons.value.reduce((sum, addon) => {
-    const qty = selectedAddonsQuantities.value[addon.id] || 0;
-    return sum + (addon.price * qty);
-  }, 0);
-  return (basePrice.value + addonsTotal) * quantity.value;
-});
-
 onMounted(() => {
   productsStore.startProductsListener();
   categoriesStore.startCategoriesListener();
@@ -516,102 +250,11 @@ const selectCategory = (id: string) => {
   selectedCategory.value = id;
 };
 
-
-const openProductDialog = (product: Product) => {
-  if (!settingsStore.storeOpen) {
-      $q.notify({
-          message: 'A loja está fechada no momento.',
-          color: 'warning',
-          icon: 'lock',
-          position: 'bottom'
-      });
-      return;
-  }
-  selectedProduct.value = product;
-  selectedAccompanimentsQuantities.value = {};
-  selectedAddonsQuantities.value = {};
-  quantity.value = 1;
-  observation.value = '';
-  dialogVisible.value = true;
-};
-
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-};
-
-const updateAccompanimentQuantity = (accompanimentId: string, delta: number) => {
-    const current = selectedAccompanimentsQuantities.value[accompanimentId] || 0;
-    if (delta > 0 && selectedAccompanimentsCount.value >= accompanimentLimit.value) return;
-    const newQty = Math.max(0, current + delta);
-    selectedAccompanimentsQuantities.value[accompanimentId] = newQty;
-};
-
-const toggleAccompaniment = (accompanimentId: string) => {
-    const current = selectedAccompanimentsQuantities.value[accompanimentId] || 0;
-    if (current > 0) {
-        selectedAccompanimentsQuantities.value[accompanimentId] = 0;
-    } else {
-        if (selectedAccompanimentsCount.value >= accompanimentLimit.value) return;
-        selectedAccompanimentsQuantities.value[accompanimentId] = 1;
-    }
-};
-
-const updateAddonQuantity = (addonId: string, delta: number) => {
-    const current = selectedAddonsQuantities.value[addonId] || 0;
-    const newQty = Math.max(0, current + delta);
-    selectedAddonsQuantities.value[addonId] = newQty;
-};
-
-const confirmAddToCart = () => {
-  if (!selectedProduct.value) return;
-
-  if (productAccompaniments.value.length > 0 && selectedAccompanimentsCount.value < accompanimentLimit.value) {
-    accompanimentWarningVisible.value = true;
-    return;
-  }
-
-  // Convert accompaniment map to CartAccompaniment[]
-  const accompanimentsToAdd: CartAccompaniment[] = productAccompaniments.value
-    .filter(acc => (selectedAccompanimentsQuantities.value[acc.id] || 0) > 0)
-    .map(acc => ({
-        id: acc.id,
-        name: acc.name,
-        quantity: selectedAccompanimentsQuantities.value[acc.id] ?? 0
-    }));
-
-  // Convert addon map to CartAddon[]
-  const addonsToAdd: CartAddon[] = productAddons.value
-    .filter(addon => (selectedAddonsQuantities.value[addon.id] || 0) > 0)
-    .map(addon => ({
-        ...addon,
-        quantity: selectedAddonsQuantities.value[addon.id] ?? 0
-    }));
-
-  productsStore.addToCart(selectedProduct.value, quantity.value, accompanimentsToAdd, addonsToAdd, observation.value.trim());
-
-  // Close product details dialog
-  dialogVisible.value = false;
-
-  // Show success dialog
-  successDialogVisible.value = true;
-};
-
-const closeAllDialogs = () => {
-    dialogVisible.value = false;
-    successDialogVisible.value = false;
-    observation.value = '';
+const goToProductDetails = (product: Product) => {
+  router.push(`/produto/${product.id}`);
 };
 
 const goToCart = () => {
-  if (cartItemsCount.value === 0) {
-    $q.notify({
-      message: 'Seu carrinho está vazio',
-      color: 'warning',
-      icon: 'shopping_cart',
-      position: 'bottom'
-    });
-    return;
-  }
   router.push('/carrinho');
 };
 
@@ -889,29 +532,6 @@ const scrollCategories = (direction: 'left' | 'right') => {
 
   &:hover, &:active, &:focus {
     background: transparent !important;
-  }
-}
-
-.product-detail-card {
-  width: 90vw;
-  max-width: 500px;
-  max-height: 80vh;
-  border-radius: 20px;
-
-  @media (max-width: 600px) {
-    max-height: 90vh;
-    width: 95vw;
-  }
-}
-
-.product-detail-image {
-  width: 100%;
-  height: 450px;
-  object-fit: cover;
-  display: block;
-
-  @media (max-width: 600px) {
-    height: 220px;
   }
 }
 

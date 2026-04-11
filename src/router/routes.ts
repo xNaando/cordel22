@@ -7,6 +7,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       { path: '', component: () => import('pages/IndexPage.vue') },
+      { path: 'produto/:id', component: () => import('pages/ProductDetailsPage.vue') },
       { path: 'carrinho', component: () => import('pages/CartPage.vue') },
       { path: 'pedidos', component: () => import('pages/OrdersPage.vue') },
       { path: 'pedido/:id', component: () => import('pages/OrderTrackingPage.vue') }
