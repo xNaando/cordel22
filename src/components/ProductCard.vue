@@ -1,16 +1,20 @@
 <template>
   <q-card class="product-card glass-purple shadow-10" @click="$emit('click')">
-    <q-img
-      :src="product.image"
-      :ratio="1"
-      class="product-image"
-    >
+    <div class="product-image-wrapper">
+      <img
+        :src="product.image"
+        :alt="product.name"
+        class="product-image"
+        loading="eager"
+        decoding="sync"
+        draggable="false"
+      />
       <div v-if="!product.available" class="absolute-full flex flex-center bg-black-50">
         <q-chip color="red" text-color="white" icon="block">
           Indisponível
         </q-chip>
       </div>
-    </q-img>
+    </div>
 
     <q-card-section class="q-pa-sm"> <!-- Reduced padding -->
       <div class="column">
@@ -100,6 +104,21 @@ const addToCart = () => {
   .add-btn {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
+}
+
+.product-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .product-description {
