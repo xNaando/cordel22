@@ -7,6 +7,7 @@ interface SettingsState {
     // Delivery Settings
     deliveryMinFee: number;
     deliveryPricePerKm: number;
+    deliveryMaxDistanceKm: number;
     storeAddress: string;
     // Structured Address
     addressCep: string;
@@ -31,6 +32,7 @@ export const useSettingsStore = defineStore('settings', {
 
         deliveryMinFee: 0,
         deliveryPricePerKm: 0,
+        deliveryMaxDistanceKm: 0,
         storeAddress: '',
 
         addressCep: '',
@@ -87,6 +89,7 @@ export const useSettingsStore = defineStore('settings', {
                     const data = docSnap.data();
                     this.deliveryMinFee = data.minFee || 0;
                     this.deliveryPricePerKm = data.pricePerKm || 0;
+                    this.deliveryMaxDistanceKm = data.maxDistanceKm || 0;
                     this.storeAddress = data.storeAddress || '';
 
                     this.addressCep = data.addressCep || '';
@@ -141,6 +144,7 @@ export const useSettingsStore = defineStore('settings', {
         async updateDeliverySettings(
             minFee: number,
             pricePerKm: number,
+            maxDistanceKm: number,
             address: string,
             lat: number | null,
             lng: number | null,
@@ -163,6 +167,7 @@ export const useSettingsStore = defineStore('settings', {
                 const data = {
                     minFee,
                     pricePerKm,
+                    maxDistanceKm,
                     storeAddress: address,
                     storeLat: lat,
                     storeLng: lng,

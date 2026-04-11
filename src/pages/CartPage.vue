@@ -166,6 +166,10 @@
                  </span>
               </div>
 
+              <div v-if="distanceLimitExceeded" class="q-mb-md text-negative text-caption text-right">
+                 Endereço fora da área de entrega.
+              </div>
+
               <div class="row justify-end items-baseline">
                  <span class="text-h4 text-secondary q-mr-md text-weight-bold text-shadow">Total:</span>
                  <span class="text-h4 text-secondary text-weight-bolder text-shadow">{{ formatCurrency(finalTotal) }}</span>
@@ -262,7 +266,7 @@
                     rounded
                     size="lg"
                     :loading="loading"
-                    :disable="!settingsStore.storeOpen || calculatingFee"
+                    :disable="!canSubmitOrder"
                     @click="submitOrder"
                   />
                 </div>
@@ -350,6 +354,36 @@ const searchingCep = ref(false);
 const distance = ref(0);
 const deliveryFee = ref(0);
 const calculatingFee = ref(false);
+
+const hasMaxDeliveryDistance = computed(() => settingsStore.deliveryMaxDistanceKm > 0);
+const distanceLimitExceeded = computed(() => {
+    if (!hasMaxDeliveryDistance.value) {
+        return false;
+    }
+
+    if (distance.value <= 0 || calculatingFee.value) {
+        return false;
+    }
+
+    return distance.value > settingsStore.deliveryMaxDistanceKm;
+});
+
+const requiredFieldsFilled = computed(() => {
+    return Boolean(
+        customerName.value.trim()
+        && customerPhone.value.trim()
+        && addressStreet.value.trim()
+        && addressNumber.value.trim()
+        && addressNeighborhood.value.trim()
+    );
+});
+
+const canSubmitOrder = computed(() => {
+    return settingsStore.storeOpen
+        && requiredFieldsFilled.value
+        && !calculatingFee.value
+        && !distanceLimitExceeded.value;
+});
 
 const finalTotal = computed(() => {
     return productsStore.cartTotal + deliveryFee.value;
@@ -488,8 +522,12 @@ watch([addressCep, addressStreet, addressNumber, addressCity, addressState], () 
 
     const fullAddress = `${addressStreet.value}, ${addressNumber.value} - ${addressCity.value}, ${addressState.value}`;
 
+    distance.value = 0;
+    deliveryFee.value = 0;
+
     // Initial validation to fail fast if empty
     if (!addressStreet.value || !addressNumber.value || !addressCity.value) {
+         calculatingFee.value = false;
          return;
     }
 
@@ -532,11 +570,15 @@ watch([addressCep, addressStreet, addressNumber, addressCity, addressState], () 
                 deliveryFee.value = Math.max(settingsStore.deliveryMinFee, calculated);
             } else {
                 // Could not find address
+                distance.value = 0;
+                deliveryFee.value = 0;
                 console.warn(`CartPage: [Req #${requestId}] Address not found during calculation`);
                 $q.notify({ message: 'Endereço não localizado para cálculo da taxa.', color: 'warning', timeout: 2000 });
             }
         } catch (e) {
             if (requestId === latestRequestId) {
+                distance.value = 0;
+                deliveryFee.value = 0;
                 console.error(`CartPage: [Req #${requestId}] Error calculating delivery:`, e);
             }
         } finally {
@@ -905,6 +947,20 @@ const submitOrder = async () => {
     // Basic validation
   if (!customerName.value || !customerPhone.value || !addressStreet.value || !addressNumber.value || !addressNeighborhood.value) {
       $q.notify({ message: 'Preencha todos os campos obrigatórios', color: 'warning', icon: 'warning' });
+      return;
+  }
+
+  if (distanceLimitExceeded.value) {
+      $q.notify({
+          message: 'Endereço fora da área de entrega.',
+          color: 'negative',
+          icon: 'warning'
+      });
+      return;
+  }
+
+  if (calculatingFee.value) {
+      $q.notify({ message: 'Aguarde o cálculo da taxa de entrega.', color: 'warning', icon: 'hourglass_top' });
       return;
   }
 

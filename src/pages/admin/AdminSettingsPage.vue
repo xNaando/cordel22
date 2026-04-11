@@ -15,7 +15,7 @@
 
         <!-- Delivery Fee Settings -->
         <div class="row q-col-gutter-md q-mb-md">
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <q-input
               v-model.number="minFee"
               label="Taxa Mínima"
@@ -26,7 +26,7 @@
               step="0.50"
             />
           </div>
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <q-input
               v-model.number="pricePerKm"
               label="Preço / Km"
@@ -35,6 +35,18 @@
               type="number"
               prefix="R$"
               step="0.50"
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <q-input
+              v-model.number="maxDistanceKm"
+              label="Distância máxima (Km)"
+              outlined dark color="gold"
+              class="input-premium"
+              type="number"
+              suffix="km"
+              min="0"
+              step="0.1"
             />
           </div>
         </div>
@@ -133,6 +145,7 @@ const $q = useQuasar();
 // Delivery Settings
 const minFee = ref(0);
 const pricePerKm = ref(0);
+const maxDistanceKm = ref(0);
 const storeAddress = ref('');
 
 // Structured Address
@@ -170,6 +183,7 @@ watch(() => settingsStore.loading, (loading) => {
 // Also watch specific fields if they update in background
 watch(() => settingsStore.deliveryMinFee, (val) => minFee.value = val);
 watch(() => settingsStore.deliveryPricePerKm, (val) => pricePerKm.value = val);
+watch(() => settingsStore.deliveryMaxDistanceKm, (val) => maxDistanceKm.value = val);
 watch(() => settingsStore.storeAddress, (val) => storeAddress.value = val);
 watch(() => settingsStore.storeLat, (val) => storeLat.value = val);
 watch(() => settingsStore.storeLng, (val) => storeLng.value = val);
@@ -185,6 +199,7 @@ watch(() => settingsStore.addressComplement, (val) => addressComplement.value = 
 const syncState = () => {
     minFee.value = settingsStore.deliveryMinFee;
     pricePerKm.value = settingsStore.deliveryPricePerKm;
+    maxDistanceKm.value = settingsStore.deliveryMaxDistanceKm;
     storeAddress.value = settingsStore.storeAddress;
     storeLat.value = settingsStore.storeLat;
     storeLng.value = settingsStore.storeLng;
@@ -265,6 +280,7 @@ const saveDeliverySettings = async () => {
         const res = await settingsStore.updateDeliverySettings(
             minFee.value,
             pricePerKm.value,
+            Math.max(0, maxDistanceKm.value || 0),
             storeAddress.value,
             storeLat.value,
             storeLng.value,
