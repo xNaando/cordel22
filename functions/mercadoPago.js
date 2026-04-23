@@ -6,7 +6,7 @@ const crypto = require("crypto");
 admin.initializeApp();
 
 // Configuração padrão para funções v2
-const defaultRegion = { region: "us-central1" };
+const defaultRegion = { region: "us-central1" }; // Updated for secret manager permissions
 
 /**
  * Rate Limiting Helper

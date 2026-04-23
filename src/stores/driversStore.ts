@@ -13,6 +13,7 @@ import {
 
 export interface Driver {
     id: string;
+    uid: string; // Firebase Auth UID
     name: string;
     email: string;
     phone: string;
@@ -48,6 +49,36 @@ export const useDriversStore = defineStore('drivers', {
                 return { success: false, error: error.message };
             } finally {
                 this.loading = false;
+            }
+        },
+
+        async deleteDriverWithAuth(id: string, uid: string) {
+            try {
+                const { httpsCallable } = await import('firebase/functions');
+                const { functions } = await import('src/boot/firebase');
+
+                const deleteDriverFn = httpsCallable(functions, 'deleteDriver');
+                await deleteDriverFn({ driverId: id, uid });
+
+                return { success: true };
+            } catch (error: any) {
+                console.error('Erro ao excluir motoqueiro:', error);
+                return { success: false, error: error.message };
+            }
+        },
+
+        async updateDriverPassword(uid: string, newPassword: string) {
+            try {
+                const { httpsCallable } = await import('firebase/functions');
+                const { functions } = await import('src/boot/firebase');
+
+                const updatePasswordFn = httpsCallable(functions, 'updateDriverPassword');
+                await updatePasswordFn({ uid, newPassword });
+
+                return { success: true };
+            } catch (error: any) {
+                console.error('Erro ao atualizar senha:', error);
+                return { success: false, error: error.message };
             }
         },
 

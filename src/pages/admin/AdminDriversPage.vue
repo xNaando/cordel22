@@ -91,9 +91,8 @@
             :disable="isEditing"
           />
           <q-input
-            v-if="!isEditing"
             v-model="form.password"
-            label="Senha Inicial"
+            :label="isEditing ? 'Nova Senha (deixe vazio para não alterar)' : 'Senha Inicial'"
             type="password"
             outlined
             dark
@@ -181,6 +180,7 @@ const showDeleteDialog = ref(false);
 const driverToDelete = ref<Driver | null>(null);
 const isEditing = ref(false);
 const editingId = ref<string | null>(null);
+const editingUid = ref<string | null>(null);
 
 const drivers = computed(() => driversStore.drivers);
 
@@ -195,6 +195,7 @@ const resetForm = () => {
   form.value = { name: '', email: '', phone: '', password: '' };
   isEditing.value = false;
   editingId.value = null;
+  editingUid.value = null;
 };
 
 const handleSave = async () => {
@@ -206,10 +207,25 @@ const handleSave = async () => {
   $q.loading.show();
   try {
     if (isEditing.value && editingId.value) {
+      // Update driver info
       await driversStore.updateDriver(editingId.value, {
         name: form.value.name,
         phone: form.value.phone
       });
+
+      // Update password if provided
+      if (form.value.password && form.value.password.length > 0) {
+        const driver = drivers.value.find(d => d.id === editingId.value);
+        if (driver) {
+          const result = await driversStore.updateDriverPassword(driver.uid, form.value.password);
+          if (!result.success) {
+            $q.notify({ message: 'Erro ao atualizar senha: ' + result.error, color: 'negative' });
+            $q.loading.hide();
+            return;
+          }
+        }
+      }
+
       $q.notify({ message: 'Motoqueiro atualizado!', color: 'positive' });
     } else {
       // 1. Criar usuário no Firebase Auth usando uma instância secundária
@@ -232,6 +248,7 @@ const handleSave = async () => {
         const userCredential = await createUserWithEmailAndPassword(secondaryAuth, form.value.email, form.value.password);
 
         await driversStore.addDriver(userCredential.user.uid, {
+          uid: userCredential.user.uid,
           name: form.value.name,
           email: form.value.email,
           phone: form.value.phone,
@@ -261,6 +278,7 @@ const editDriver = (driver: Driver) => {
     phone: driver.phone,
     password: ''
   };
+  editingUid.value = driver.uid;
   showAddDialog.value = true;
 };
 
@@ -280,11 +298,11 @@ const confirmDelete = (driver: Driver) => {
 const executeDelete = async () => {
     if (!driverToDelete.value) return;
 
-    const result = await driversStore.deleteDriver(driverToDelete.value.id);
+    const result = await driversStore.deleteDriverWithAuth(driverToDelete.value.id, driverToDelete.value.uid);
     if (result.success) {
-      $q.notify({ message: 'Motoqueiro excluído', color: 'positive' });
+      $q.notify({ message: 'Motoqueiro excluído completamente', color: 'positive' });
     } else {
-      $q.notify({ message: 'Erro ao excluir', color: 'negative' });
+      $q.notify({ message: 'Erro ao excluir: ' + result.error, color: 'negative' });
     }
     showDeleteDialog.value = false;
     driverToDelete.value = null;
