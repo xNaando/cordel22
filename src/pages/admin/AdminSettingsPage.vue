@@ -99,6 +99,7 @@
               push
               :loading="searchingLocation"
               @click="findLocation"
+              style="display: none;"
             />
           </div>
 
@@ -275,6 +276,23 @@ const saveDeliverySettings = async () => {
         // Construct composite address for backward compatibility / display
         if (addressStreet.value) {
              storeAddress.value = `${addressStreet.value}, ${addressNumber.value} - ${addressNeighborhood.value}, ${addressCity.value} - ${addressState.value}`;
+        }
+
+        // Find location coordinates before saving
+        if (addressStreet.value && addressNumber.value && addressCity.value && (!storeLat.value || !storeLng.value)) {
+            searchingLocation.value = true;
+            const coords = await geocodeAddress(storeAddress.value);
+            searchingLocation.value = false;
+
+            if (coords) {
+                storeLat.value = coords.lat;
+                storeLng.value = coords.lng;
+                $q.notify({ message: 'Coordenadas encontradas!', color: 'positive', icon: 'check', timeout: 1500 });
+            } else {
+                $q.notify({ message: 'Endereço não encontrado. Verifique os dados.', color: 'negative' });
+                savingDelivery.value = false;
+                return;
+            }
         }
 
         const res = await settingsStore.updateDeliverySettings(
